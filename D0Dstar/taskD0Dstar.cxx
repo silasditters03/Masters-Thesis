@@ -247,12 +247,6 @@ struct HfTaskD0Dstar {
     registry.add("hTccInputs", "Input counts;counter;count", {HistType::kTH1D, {{3, -0.5, 2.5}}});
     registry.add("hTccDstarFlow", "D* selection for pairing;stage;count", {HistType::kTH1D, {{4, -0.5, 3.5}}});
     registry.add("hTccPairFlow", "D0-D* pairing selections;stage;count", {HistType::kTH1D, {{5, -0.5, 4.5}}});
-    registry.add("hMcPairTruthStatus", "Selected reconstructed pairs;constituent matching category;entries", {HistType::kTH1F, {{4, -0.5, 3.5}}});
-    registry.add("hMassTccBothMatched", "Reconstructed pairs with both constituents truth matched;M(D^{0}D*) (GeV/c^{2});Entries", {HistType::kTH1F, {{1300, 3., 16.}}});
-    
-    registry.add("hMcGenCounts", "Generated particle counts;category;entries", {HistType::kTH1F, {{3, -0.5, 2.5}}});
-    registry.add("hMassGenD0DstarParent", "Generated parents decaying directly to D0-D*;parent mass (GeV/#it{c}^{2});entries", {HistType::kTH1F, {{1000, 0., 10.}}});
-    registry.add("hPtGenD0DstarParent", "Generated parents decaying directly to D0-D*;parent #it{p}_{T} (GeV/#it{c});entries", {HistType::kTH1F, {{200, 0., 100.}}});
     registry.add("hTccPairFlowGen", "Generated D0-Dstar pair cut flow;Stage;Pairs", {HistType::kTH1D, {{6, 0.5, 6.5}}});
 
     auto* genPairFlowAxis = registry.get<TH1>(HIST("hTccPairFlowGen"))->GetXaxis();
@@ -341,6 +335,7 @@ struct HfTaskD0Dstar {
       // Dstar: signal and background.
       registry.add("QA/Dstar/Sig/ptDstar", "D* signal;D* p_{T} (GeV/c);Candidates", HistType::kTH1F, {{240, 0., 60.}});
       registry.add("QA/Dstar/Bkg/ptDstar", "D* background;D* p_{T} (GeV/c);Candidates", HistType::kTH1F, {{240, 0., 60.}});
+      registry.add("QA/Dstar/Sig/ptDstarSelected", "Truth-matched D* after selection;D* p_{T} (GeV/c);Candidates", HistType::kTH1F, {{240, 0., 60.}});
 
       registry.add("QA/Dstar/Sig/deltaM", "D* signal;|M(K#pi#pi_{s})-M(K#pi)| (GeV/c^{2});D* p_{T} (GeV/c)", HistType::kTH2F, {{400, 0.12, 0.32}, axisPtDstarQA});
       registry.add("QA/Dstar/Bkg/deltaM", "D* background;|M(K#pi#pi_{s})-M(K#pi)| (GeV/c^{2});D* p_{T} (GeV/c)", HistType::kTH2F, {{400, 0.12, 0.32}, axisPtDstarQA});
@@ -1108,6 +1103,10 @@ struct HfTaskD0Dstar {
       const double massDstar = expectedDstarSign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
       registry.fill(HIST("hMassDstarRecoSelected"), massDstar);
 
+      if (dstar.isRecoD0Flag() && static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar) {
+        registry.fill(HIST("QA/Dstar/Sig/ptDstarSelected"), dstar.pt());
+      }
+
       const auto pDstar = dstar.pVector();
 
       const ROOT::Math::PxPyPzMVector fourVectorDstar(pDstar[0], pDstar[1], pDstar[2], massDstar);
@@ -1182,107 +1181,11 @@ struct HfTaskD0Dstar {
           const bool matchedD0 = static_cast<int>(d0.flagMcMatchRec()) == expectedD0Sign * channelD0;
           const bool matchedDstar = static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar;
 
-          const int truthStatus = static_cast<int>(matchedD0) + 2 * static_cast<int>(matchedDstar);
-          registry.fill(HIST("hMcPairTruthStatus"), truthStatus);
-
-          if (matchedD0 && matchedDstar) {
-            registry.fill(HIST("hMassTccBothMatched"), massTcc);
-
-            //Get on daugther track from independant D0, and soft pion from D*
-            const auto d0Track = d0.template prong0_as<TracksSelQuality>();
-            const auto softPiTrack = dstar.template prongPi_as<TracksSelQuality>();
-
-            if (!d0Track.has_mcParticle() || !softPiTrack.has_mcParticle()) {
-              continue;
-            }
-
-            //Follow the daugther tracks MC ancestry to their meson parents
-            //"True" also accepts the charge-conjugate particles.
-            const int indexMcD0 = RecoDecay::getMother(mcParticles, d0Track.template mcParticle_as<aod::McParticles>(), o2::constants::physics::Pdg::kD0, true);
-            const int indexMcDstar = RecoDecay::getMother(mcParticles, softPiTrack.template mcParticle_as<aod::McParticles>(), o2::constants::physics::Pdg::kDStar, true);
-
-            if (indexMcD0 < 0 || indexMcDstar < 0) {
-              continue;
-            }
-
-            //getMother returns global indices; rawIteratorAt uses local row indices
-            const auto mcD0 = mcParticles.rawIteratorAt(indexMcD0 - mcParticles.offset());
-            const auto mcDstar = mcParticles.rawIteratorAt(indexMcDstar - mcParticles.offset());
-
-            //Check generated flavour against reconstructed hypothesis
-            if (mcD0.pdgCode() != expectedD0Sign * o2::constants::physics::Pdg::kD0 ||
-                mcDstar.pdgCode() != expectedDstarSign * o2::constants::physics::Pdg::kDStar){
-                  continue;
-                }
-
-            //Both candidates must have same generated collision
-            if (mcD0.mcCollisionId() != mcDstar.mcCollisionId()) {
-              continue;
-            }
-
-            //Check if they share the same mother
-            //IndexCommonMother, default = -1, means "no found"
-            int indexCommonMother = -1;
-            for (const auto& motherD0 : mcD0.mothers_as<aod::McParticles>()) {
-              for (const auto& motherDstar : mcDstar.mothers_as<aod::McParticles>()) {
-                if (motherD0.globalIndex() == motherDstar.globalIndex()) {
-                  indexCommonMother = motherD0.globalIndex();
-                  break;
-                }
-              }
-              if (indexCommonMother >= 0) {
-                break;
-              }
-            }
-            if (indexCommonMother < 0) {
-              continue;
-            }
-
-            //Common mother of D0 and D*
-            const auto commonMother = mcParticles.rawIteratorAt(indexCommonMother - mcParticles.offset());
-
-            // Temporary diagnostic: identify what actually produced the pair.
-            LOGP(info, "Matched D0-Dstar pair: common mother PDG={}, pT={}", commonMother.pdgCode(), commonMother.pt());
-          } //Close if(matchedD0 && matchedDstar)
         } //Close flavour-hypothesis loop
       } //Close D0 candidate Loop
     } //Close Dstar candidate loop
 
     //Generated level
-    for (const auto& particle : mcParticles) {
-      const int absPdg = std::abs(particle.pdgCode());
-
-      if (absPdg == o2::constants::physics::Pdg::kD0) {
-        registry.fill(HIST("hMcGenCounts"), 0.);
-      }
-
-      if (absPdg == o2::constants::physics::Pdg::kDStar) {
-        registry.fill(HIST("hMcGenCounts"), 1.);
-      }
-
-      if (!particle.has_daughters()) {
-        continue;
-      }
-
-      //Check if MC particle has parent -> D0 + D* decay
-      const bool hasD0DstarDecay = RecoDecay::isMatchedMCGen(mcParticles, particle, absPdg, std::array<int,2>{o2::constants::physics::Pdg::kD0, o2::constants::physics::Pdg::kDStar}, true, nullptr, 1);
-
-      if (!hasD0DstarDecay) {
-        continue;
-      }
-
-      registry.fill(HIST("hMcGenCounts"), 2.);
-
-      //Get parents 4-momentum
-      const ROOT::Math::PxPyPzEVector fourVectorParent(particle.px(), particle.py(), particle.pz(), particle.e());
-
-      registry.fill(HIST("hMassGenD0DstarParent"), fourVectorParent.M());
-      registry.fill(HIST("hPtGenD0DstarParent"), fourVectorParent.Pt());
-
-       // Temporary diagnostic to establish the parent's identity.
-      LOGP(info, "Generated D0-Dstar parent: PDG={}, mass={}, pT={}", particle.pdgCode(), fourVectorParent.M(), fourVectorParent.Pt());  
-    }
-     
     //Generated D0 D* pairs without common parent
 
     struct GenD0DecayInfo {
