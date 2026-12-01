@@ -1,7 +1,7 @@
 {
     "internal-dpl-clock": "",
     "internal-dpl-aod-reader": {
-        "aod-file-private": "\/Users\/ml2024\/SilasThesis\/Masters-Thesis\/data\/002\/AO2D.root",
+        "aod-file-private": "@\/Users\/ml2024\/SilasThesis\/Masters-Thesis\/D0Dstar\/input_files_20.txt",
         "aod-max-io-rate": "0",
         "time-limit": "0",
         "orbit-offset-enumeration": "0",
