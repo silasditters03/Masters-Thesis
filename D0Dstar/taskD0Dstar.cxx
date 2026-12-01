@@ -263,6 +263,11 @@ struct HfTaskD0Dstar {
     genPairFlowAxis->SetBinLabel(5, "Rapidity");
     genPairFlowAxis->SetBinLabel(6, "Meson eta");
 
+    registry.add("hMassD0RecoSelected", "Selected reconstructed D^{0} and #bar{D}^{0};M(K#pi) (GeV/c^{2});Selected hypotheses", HistType::kTH1F, {{500, 1.4, 2.4}});
+    registry.add("hMassDstarRecoSelected", "Selected reconstructed D*^{#pm};M(K#pi#pi_{s}) (GeV/c^{2});Candidates", HistType::kTH1F, {{600, 1.5, 2.7}});
+
+    registry.add("hMassD0GenSelected", "Selected generated D^{0} and #bar{D}^{0};M(D^{0}) (GeV/c^{2});Particles", HistType::kTH1F, {{500, 1.4, 2.4}});
+    registry.add("hMassDstarGenSelected", "Selected generated D*^{#pm};M(D*) (GeV/c^{2});Particles", HistType::kTH1F, {{600, 1.5, 2.7}});
     registry.add("hMassD0DstarGen", "Selected generated D0-Dstar pairs;#it{M}(D^{0}D*) (GeV/#it{c}^{2});Pairs", {HistType::kTH1D, {{1200, 3.6, 15.6}}});
     registry.add("hPtD0DstarGen", "Selected generated D0-Dstar pairs;#it{p}_{T} (GeV/#it{c});Pairs", {HistType::kTH1D, {{200, 0., 100.}}});
     registry.add("hMassVsPtD0DstarGen", "Selected generated D0-Dstar pairs;#it{M}(D^{0}D*) (GeV/#it{c}^{2});#it{p}_{T} (GeV/#it{c})", {HistType::kTH2D, {{1200, 3.6, 15.6}, {200, 0., 100.}}});
@@ -971,13 +976,13 @@ struct HfTaskD0Dstar {
                  McCollisionsWithCentrality const& mcCollisions,
                  BCsType const& bcs)
   {
-    //Reconstructed level
     registry.fill(HIST("hCollisionsMcReco"), 0., static_cast<double>(collisions.size()));
     registry.fill(HIST("hCollisionsMcGen"), 0., static_cast<double>(mcCollisions.size()));
 
     constexpr int channelD0 = static_cast<int>(o2::hf_decay::hf_cand_2prong::DecayChannelMain::D0ToPiK);
     constexpr int channelDstar = static_cast<int>(o2::hf_decay::hf_cand_dstar::DecayChannelMain::DstarToPiKPi);
 
+    //For cut analysis
     for (const auto& d0 : d0Candidates) {
       if (!(d0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK))) {
         continue;
@@ -1030,6 +1035,12 @@ struct HfTaskD0Dstar {
           mass = isD0 ? HfHelper::invMassD0ToPiK(d0) : HfHelper::invMassD0barToKPi(d0);
         }
 
+        const bool passesD0Selection = isD0 ? d0.isSelD0() >= selectionFlagD0 : d0.isSelD0bar() >= selectionFlagD0bar;
+
+        if (passesD0Selection) {
+          registry.fill(HIST("hMassD0RecoSelected"), mass);
+        }
+
         const double massDifference = std::abs(mass - o2::constants::physics::MassD0);
         const double absCosThetaStar = std::abs(isD0 ? HfHelper::cosThetaStarD0(d0) : HfHelper::cosThetaStarD0bar(d0));
 
@@ -1049,8 +1060,9 @@ struct HfTaskD0Dstar {
           registry.fill(HIST("QA/D0/Bkg/d0pi"), std::abs(pion.dcaXY()), ptD0);
         }
       }
-    }
+    }//End cut analysis
 
+    //Reconstructed Level
     for (const auto& dstar : dstarCandidates) {
       registry.fill(HIST("hTccPairFlowMc"), 1.);
 
@@ -1094,6 +1106,7 @@ struct HfTaskD0Dstar {
       const int expectedDstarSign = softPiSign > 0 ? 1 : -1;
 
       const double massDstar = expectedDstarSign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
+      registry.fill(HIST("hMassDstarRecoSelected"), massDstar);
 
       const auto pDstar = dstar.pVector();
 
@@ -1272,28 +1285,44 @@ struct HfTaskD0Dstar {
      
     //Generated D0 D* pairs without common parent
 
-    std::unordered_map<int64_t, std::vector<int64_t>> genD0IdsByCollision;
-
-    for (const auto& particle : mcParticles) {
-      if (std::abs(particle.pdgCode()) != o2::constants::physics::Pdg::kD0) {
-        continue;
-      }
-
-      if (particle.mcCollisionId() < 0) {
-        continue;
-      }
-
-      genD0IdsByCollision[particle.mcCollisionId()].push_back(particle.globalIndex());
-    }
-
-    //Loop over generated D*
     struct GenD0DecayInfo {
       bool matched = false;
       std::vector<int> daughterIds;
     };
 
-    // Local to this processMc call: MC indices can restart next dataframe.
+    std::unordered_map<int64_t, std::vector<int64_t>> genD0IdsByCollision;
     std::unordered_map<int64_t, GenD0DecayInfo> genD0DecayCache;
+
+    for (const auto& genD0 : mcParticles) {
+      if (std::abs(genD0.pdgCode()) != o2::constants::physics::Pdg::kD0) {
+        continue;
+      }
+      if (genD0.mcCollisionId() < 0) {
+        continue;
+      }
+
+      // Keep every D0 here so the existing generated pair cut-flow keeps its denominator.
+      genD0IdsByCollision[genD0.mcCollisionId()].push_back(genD0.globalIndex());
+
+      auto& decayInfo = genD0DecayCache[genD0.globalIndex()];
+      decayInfo.matched = RecoDecay::isMatchedMCGen(
+        mcParticles, genD0, o2::constants::physics::Pdg::kD0,
+        std::array<int, 2>{+kPiPlus, -kKPlus},
+        true, nullptr, 1, &decayInfo.daughterIds);
+
+      if (!decayInfo.matched) {
+        continue;
+      }
+
+      const double eta = genD0.eta();
+      if (!std::isfinite(eta) || (etaGenMesonMax >= 0. && std::abs(eta) >= etaGenMesonMax)) {
+        continue;
+      }
+
+      const ROOT::Math::PxPyPzEVector p4D0(genD0.px(), genD0.py(), genD0.pz(), genD0.e());
+      registry.fill(HIST("hMassD0GenSelected"), p4D0.M());
+    }
+
     for (const auto& genDstar : mcParticles) {
       if (std::abs(genDstar.pdgCode()) != o2::constants::physics::Pdg::kDStar) {
         continue;
@@ -1341,6 +1370,13 @@ struct HfTaskD0Dstar {
         const ROOT::Math::PxPyPzEVector fourVectorGenDstar(
             genDstar.px(), genDstar.py(), genDstar.pz(), genDstar.e());
 
+        const double etaGenDstar = genDstar.eta();
+        const bool passesDstarEta = std::isfinite(etaGenDstar) && (etaGenMesonMax < 0. || std::abs(etaGenDstar) < etaGenMesonMax);
+
+        if (matchesDstarDecay && matchesInternalD0Decay && passesDstarEta) {
+          registry.fill(HIST("hMassDstarGenSelected"), fourVectorGenDstar.M());
+        }
+
         //Pair with every generated D0 in the same MC collision
         for (const int64_t genD0Id : collisionIt->second) {
           const auto genD0 = mcParticles.rawIteratorAt(genD0Id - mcParticles.offset());
@@ -1369,19 +1405,7 @@ struct HfTaskD0Dstar {
             continue;
           }
 
-          auto [decayIt, inserted] = genD0DecayCache.try_emplace(genD0.globalIndex());
-
-          auto& decayInfo = decayIt->second;
-
-          // Evaluate this D0's decay only on its first encounter.
-          // Failed matches are cached too.
-          if (inserted) {
-            decayInfo.matched = RecoDecay::isMatchedMCGen(
-              mcParticles, genD0,
-              o2::constants::physics::Pdg::kD0,
-              std::array<int, 2>{+kPiPlus, -kKPlus},
-              true, nullptr, 1, &decayInfo.daughterIds);
-          }
+          const auto& decayInfo = genD0DecayCache.at(genD0.globalIndex());
 
           if (!decayInfo.matched) {
             continue;
