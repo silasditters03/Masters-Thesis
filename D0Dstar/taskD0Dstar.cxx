@@ -1177,10 +1177,6 @@ struct HfTaskD0Dstar {
           registry.fill(HIST("hPtTcc"), ptTcc);
           registry.fill(HIST("hMassVsPtTcc"), massTcc, ptTcc);
 
-          //Signed matching also checks selected particle/antiparticle hypthesis
-          const bool matchedD0 = static_cast<int>(d0.flagMcMatchRec()) == expectedD0Sign * channelD0;
-          const bool matchedDstar = static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar;
-
         } //Close flavour-hypothesis loop
       } //Close D0 candidate Loop
     } //Close Dstar candidate loop
