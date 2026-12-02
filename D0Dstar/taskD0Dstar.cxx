@@ -288,6 +288,7 @@ struct HfTaskD0Dstar {
 
       const AxisSpec axisPtD0QA{vbins, "D^{0} p_{T} (GeV/c)"};
       const AxisSpec axisPtDstarQA{hf_cuts_dstar_to_d0_pi::vecBinsPt, "D* p_{T} (GeV/c)"};
+      const AxisSpec axisPtD0FromDstarQA{hf_cuts_d0_to_pi_k::vecBinsPt, "D^{0} daughter p_{T} (GeV/c)"};
 
       // Standalone D0: signal and background.
       registry.add("QA/D0/Sig/m", "D^{0} signal;|M(K#pi)-m_{D^{0}}| (GeV/c^{2});D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.75}, axisPtD0QA});
@@ -348,6 +349,49 @@ struct HfTaskD0Dstar {
 
       registry.add("QA/Dstar/Sig/d0SoftPiNormalised", "D* signal;Soft-pion |d_{0}/#sigma(d_{0})|;D* p_{T} (GeV/c)", HistType::kTH2F, {{240, 0., 60.}, axisPtDstarQA});
       registry.add("QA/Dstar/Bkg/d0SoftPiNormalised", "D* background;Soft-pion |d_{0}/#sigma(d_{0})|;D* p_{T} (GeV/c)", HistType::kTH2F, {{240, 0., 60.}, axisPtDstarQA});
+    
+      //D0 from Dstar: Signal and Backrgound  
+      registry.add("QA/D0FromDstar/Sig/m", "D^{0} in matched D*;|M(K#pi)-m_{D^{0}}| (GeV/c^{2})", HistType::kTH2F, {{250, 0., 0.75}, axisPtDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/m", "D^{0} in background D*;|M(K#pi)-m_{D^{0}}| (GeV/c^{2})", HistType::kTH2F, {{250, 0., 0.75}, axisPtDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/DCA", "D^{0} in matched D*;|DCA_{xy}(D^{0})| (cm)", HistType::kTH2F, {{250, 0., 0.25}, axisPtD0FromDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/DCA", "D^{0} in background D*;|DCA_{xy}(D^{0})| (cm)", HistType::kTH2F, {{250, 0., 0.25}, axisPtD0FromDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/cosThetaStar", "D^{0} in matched D*;|cos #theta*|", HistType::kTH2F, {{100, 0., 1.001}, axisPtDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/cosThetaStar", "D^{0} in background D*;|cos #theta*|", HistType::kTH2F, {{100, 0., 1.001}, axisPtDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/ptK", "D^{0} in matched D*;Kaon p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/ptK", "D^{0} in background D*;Kaon p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/ptPi", "D^{0} in matched D*;Pion p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/ptPi", "D^{0} in background D*;Pion p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/d0K", "D^{0} in matched D*;|d_{0}(K)| (cm)", HistType::kTH2F, {{250, 0., 0.5}, axisPtDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/d0K", "D^{0} in background D*;|d_{0}(K)| (cm)", HistType::kTH2F, {{250, 0., 0.5}, axisPtDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/d0pi", "D^{0} in matched D*;|d_{0}(#pi)| (cm)", HistType::kTH2F, {{250, 0., 0.5}, axisPtDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/d0pi", "D^{0} in background D*;|d_{0}(#pi)| (cm)", HistType::kTH2F, {{250, 0., 0.5}, axisPtDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/d0d0", "D^{0} in matched D*;d_{0,0} d_{0,1} (cm^{2})", HistType::kTH2F, {{300, -0.03, 0.03}, axisPtD0FromDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/d0d0", "D^{0} in background D*;d_{0,0} d_{0,1} (cm^{2})", HistType::kTH2F, {{300, -0.03, 0.03}, axisPtD0FromDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/cpa", "D^{0} in matched D*;cos pointing angle", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0FromDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/cpa", "D^{0} in background D*;cos pointing angle", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0FromDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/cpaXY", "D^{0} in matched D*;cos pointing angle in xy", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0FromDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/cpaXY", "D^{0} in background D*;cos pointing angle in xy", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0FromDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/normDecLenXY", "D^{0} in matched D*;L_{xy}/#sigma(L_{xy})", HistType::kTH2F, {{250, 0., 100.}, axisPtD0FromDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/normDecLenXY", "D^{0} in background D*;L_{xy}/#sigma(L_{xy})", HistType::kTH2F, {{250, 0., 100.}, axisPtD0FromDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/decLen", "D^{0} in matched D*;Decay length (cm)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0FromDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/decLen", "D^{0} in background D*;Decay length (cm)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0FromDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/decLenXY", "D^{0} in matched D*;L_{xy} (cm)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0FromDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/decLenXY", "D^{0} in background D*;L_{xy} (cm)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0FromDstarQA});
+
+      registry.add("QA/D0FromDstar/Sig/normDauIPXY", "D^{0} in matched D*;Smaller daughter |d_{0}/#sigma(d_{0})|", HistType::kTH2F, {{200, 0., 40.}, axisPtD0FromDstarQA});
+      registry.add("QA/D0FromDstar/Bkg/normDauIPXY", "D^{0} in background D*;Smaller daughter |d_{0}/#sigma(d_{0})|", HistType::kTH2F, {{200, 0., 40.}, axisPtD0FromDstarQA});
     }
     
     const AxisSpec thnAxisMass{thnConfigAxisMass, "inv. mass (#pi K) (GeV/#it{c}^{2})"};
@@ -1062,6 +1106,7 @@ struct HfTaskD0Dstar {
       registry.fill(HIST("hTccPairFlowMc"), 1.);
 
       if (dstar.isRecoD0Flag() && dstar.signSoftPi() != 0) {
+        //For Dstar
         const int qaDstarSign = dstar.signSoftPi() > 0 ? 1 : -1;
         const bool qaMatchedDstar = static_cast<int>(dstar.flagMcMatchRec()) == qaDstarSign * channelDstar;
 
@@ -1070,18 +1115,62 @@ struct HfTaskD0Dstar {
         const double qaMassD0 = qaDstarSign > 0 ? dstar.invMassD0() : dstar.invMassD0Bar();
         const double qaDeltaM = std::abs(qaMassDstar - qaMassD0);
 
+        //For D0 from Dstar
+        const double qaPtD0 = dstar.ptD0();
+        const bool qaDstarPlus = qaDstarSign > 0;
+        const auto qaProng0 = dstar.template prong0_as<TracksSelQuality>();
+        const auto qaProng1 = dstar.template prong1_as<TracksSelQuality>();
+
+        const double qaD0MassDiff = std::abs(qaMassD0 - o2::constants::physics::MassD0);
+        const double qaD0AbsCosTheta = std::abs(qaDstarPlus ? dstar.cosThetaStarD0() : dstar.cosThetaStarD0Bar());
+        const double qaKaonPt = qaDstarPlus ? qaProng1.pt() : qaProng0.pt();
+        const double qaPionPt = qaDstarPlus ? qaProng0.pt() : qaProng1.pt();
+        const double qaKaonDca = std::abs(qaDstarPlus ? dstar.impactParameter1() : dstar.impactParameter0());
+        const double qaPionDca = std::abs(qaDstarPlus ? dstar.impactParameter0() : dstar.impactParameter1());
+        const double qaD0NormDauIPXY = std::min(std::abs(dstar.impactParameterNormalised0()), std::abs(dstar.impactParameterNormalised1()));
+
         if (qaMatchedDstar) {
           registry.fill(HIST("QA/Dstar/Sig/ptDstar"), qaPtDstar);
           registry.fill(HIST("QA/Dstar/Sig/deltaM"), qaDeltaM, qaPtDstar);
           registry.fill(HIST("QA/Dstar/Sig/ptSoftPi"), dstar.ptSoftPi(), qaPtDstar);
           registry.fill(HIST("QA/Dstar/Sig/d0SoftPi"), std::abs(dstar.impParamSoftPi()), qaPtDstar);
           registry.fill(HIST("QA/Dstar/Sig/d0SoftPiNormalised"), std::abs(dstar.normalisedImpParamSoftPi()), qaPtDstar);
+
+          registry.fill(HIST("QA/D0FromDstar/Sig/m"), qaD0MassDiff, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Sig/DCA"), std::abs(dstar.impactParameterXYD0()), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Sig/cosThetaStar"), qaD0AbsCosTheta, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Sig/ptK"), qaKaonPt, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Sig/ptPi"), qaPionPt, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Sig/d0K"), qaKaonDca, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Sig/d0pi"), qaPionDca, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Sig/d0d0"), dstar.impactParameterProductD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Sig/cpa"), dstar.cpaD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Sig/cpaXY"), dstar.cpaXYD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Sig/normDecLenXY"), dstar.decayLengthXYNormalisedD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Sig/decLen"), dstar.decayLengthD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Sig/decLenXY"), dstar.decayLengthXYD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Sig/normDauIPXY"), qaD0NormDauIPXY, qaPtD0);
         } else {
           registry.fill(HIST("QA/Dstar/Bkg/ptDstar"), qaPtDstar);
           registry.fill(HIST("QA/Dstar/Bkg/deltaM"), qaDeltaM, qaPtDstar);
           registry.fill(HIST("QA/Dstar/Bkg/ptSoftPi"), dstar.ptSoftPi(), qaPtDstar);
           registry.fill(HIST("QA/Dstar/Bkg/d0SoftPi"), std::abs(dstar.impParamSoftPi()), qaPtDstar);
           registry.fill(HIST("QA/Dstar/Bkg/d0SoftPiNormalised"), std::abs(dstar.normalisedImpParamSoftPi()), qaPtDstar);
+
+          registry.fill(HIST("QA/D0FromDstar/Bkg/m"), qaD0MassDiff, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/DCA"), std::abs(dstar.impactParameterXYD0()), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/cosThetaStar"), qaD0AbsCosTheta, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/ptK"), qaKaonPt, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/ptPi"), qaPionPt, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/d0K"), qaKaonDca, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/d0pi"), qaPionDca, qaPtDstar);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/d0d0"), dstar.impactParameterProductD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/cpa"), dstar.cpaD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/cpaXY"), dstar.cpaXYD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/normDecLenXY"), dstar.decayLengthXYNormalisedD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/decLen"), dstar.decayLengthD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/decLenXY"), dstar.decayLengthXYD0(), qaPtD0);
+          registry.fill(HIST("QA/D0FromDstar/Bkg/normDauIPXY"), qaD0NormDauIPXY, qaPtD0);
         }
       }
 

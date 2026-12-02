@@ -7,6 +7,8 @@
 
 set -euo pipefail
 
+run_started_at=$SECONDS
+
 # ------------------------------------------------------------
 # O2Physics development build
 # ------------------------------------------------------------
@@ -162,6 +164,10 @@ exec > >(
       }
     }
 
+    /^Elapsed time: / {
+      elapsed_line = $0
+    }
+
     /^TCC_RUN_FINISHED=/ {
       split($0, status, "=")
 
@@ -170,6 +176,7 @@ exec > >(
       else
         printf "\nWorkflow failed (exit code %s).\n", status[2]
 
+      if (elapsed_line != "") print elapsed_line
       printf "Full log: %s\n", log_path
       fflush()
     }
@@ -206,10 +213,12 @@ run_stage() {
   fi
 }
 
-if run_stage 0 "$@"; then
-  printf 'TCC_RUN_FINISHED=0\n'
-else
-  run_status=$?
-  printf 'TCC_RUN_FINISHED=%s\n' "$run_status"
-  exit "$run_status"
-fi
+run_status=0
+run_stage 0 "$@" || run_status=$?
+
+elapsed=$((SECONDS - run_started_at))
+printf 'Elapsed time: %02d:%02d:%02d (hh:mm:ss)\n' \
+  "$((elapsed / 3600))" "$((elapsed / 60 % 60))" "$((elapsed % 60))"
+
+printf 'TCC_RUN_FINISHED=%s\n' "$run_status"
+exit "$run_status"
