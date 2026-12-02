@@ -9,23 +9,29 @@ import ROOT
 
 
 # Histogram key, JSON column for a lower bound, JSON column for an upper bound.
-# None means that the selector has no corresponding bound.
 D0_CUTS = [
-    ("m",           None,                    "m"),
-    ("DCA",         None,                    "DCA"),
-    ("cosThetaStar", None,                   "cos theta*"),
-    ("ptK",         "pT K",                  None),
-    ("ptPi",        "pT Pi",                 None),
-    ("d0K",         None,                    "d0K"),
-    ("d0pi",        None,                    "d0pi"),
-    ("d0d0",        None,                    "d0d0"),
-    ("cpa",         "cos pointing angle",     None),
-    ("cpaXY",       "cos pointing angle xy",  None),
+    ("m",            None,                      "m"),
+    ("DCA",          None,                      "DCA"),
+    ("cosThetaStar", None,                      "cos theta*"),
+    ("ptK",          "pT K",                    None),
+    ("ptPi",         "pT Pi",                   None),
+    ("d0K",          None,                      "d0K"),
+    ("d0pi",         None,                      "d0pi"),
+    ("d0d0",         None,                      "d0d0"),
+    ("cpa",          "cos pointing angle",      None),
+    ("cpaXY",        "cos pointing angle xy",   None),
     ("normDecLenXY", "min norm decay length XY", None),
-    ("decLen",      "min decay length",       "max decay length"),
-    ("decLenXY",    None,                    "max decay length XY"),
-    ("normDauIPXY", "norm dauImpPar XY",      None),
+    ("decLen",       "min decay length",        "max decay length"),
+    ("decLenXY",     None,                      "max decay length XY"),
+    ("normDauIPXY",  "norm dauImpPar XY",       None),
 ]
+
+# The Dstar selector checks the two normalized impact parameters separately.
+D0_FROM_DSTAR_CUTS = [cut for cut in D0_CUTS if cut[0] != "normDauIPXY"]
+
+D0_FROM_DSTAR_USES_DSTAR_PT = {
+    "m", "cosThetaStar", "ptK", "ptPi", "d0K", "d0pi"
+}
 
 DSTAR_CUTS = [
     ("deltaM",             None,          "deltaMInvDstar"),
@@ -89,7 +95,10 @@ def find_root_object(parent, path):
 
 
 def selector_block(header_text, namespace):
-    start = re.search(r"\bnamespace\s+" + re.escape(namespace) + r"\s*\{", header_text)
+    start = re.search(
+        r"\bnamespace\s+" + re.escape(namespace) + r"\s*\{",
+        header_text,
+    )
     if not start:
         raise ValueError(f"Cannot find namespace {namespace} in SelectorCuts.h")
 
@@ -117,13 +126,13 @@ def initializer(block, name):
 
 def numbers(text):
     return [
-        float(token.strip())
+        math.prod(float(factor) for factor in token.split("*"))
         for token in text.strip().strip("{}").split(",")
         if token.strip()
     ]
 
 
-def default_dstar_table(block):
+def default_cut_table(block):
     rows = re.findall(r'"([^"]+)"', initializer(block, "labelsPt"))
     cols = re.findall(r'"([^"]+)"', initializer(block, "labelsCutVar"))
     row_texts = re.findall(r"\{([^{}]+)\}", initializer(block, "Cuts"))
@@ -132,7 +141,7 @@ def default_dstar_table(block):
     if not rows or not cols or len(values) != len(rows) or any(
         len(row) != len(cols) for row in values
     ):
-        raise ValueError("Could not read the full Dstar default cut table from SelectorCuts.h")
+        raise ValueError("Could not read the full default cut table from SelectorCuts.h")
 
     return {"labels_rows": rows, "labels_cols": cols, "values": values}
 
@@ -164,7 +173,9 @@ def crossings(sig, bkg, edges):
             if sign != old_sign:
                 x = 0.5 * (edges[old_i + 1] + edges[i])
                 direction = "lower" if sign > 0 else "upper"
-                result.append((x, direction, 0.5 * (old_height + height), segment))
+                result.append(
+                    (x, direction, 0.5 * (old_height + height), segment)
+                )
 
         previous = (i, sign, height)
 
@@ -173,8 +184,7 @@ def crossings(sig, bkg, edges):
 
 def choose_bounds(points, lower, upper):
     if lower and upper:
-        # A lower crossing followed immediately by an upper crossing encloses
-        # one signal-enriched interval. Never bridge an empty interval.
+        # Find two crossings enclosing a single signal-enriched interval.
         windows = [
             (left, right)
             for left, right in zip(points, points[1:])
@@ -194,18 +204,29 @@ def choose_bounds(points, lower, upper):
     return {lower or upper: best[0]}
 
 
-def update_table(species, cuts, table, pt_edges, registry, min_entries, report):
+def update_table(species, cuts, table, pt_edges, registry, min_entries, report,
+                 pt_edges_by_cut=None):
     labels = table["labels_cols"]
     rows = table["values"]
 
     widths = sorted({len(row) for row in rows})
-    print(f"{species}: {len(rows)} JSON rows, {len(labels)} column labels, "
-          f"row widths {widths}, {len(pt_edges) - 1} selector pT bins", flush=True)
+    print(
+        f"{species}: {len(rows)} JSON rows, {len(labels)} column labels, "
+        f"row widths {widths}, {len(pt_edges) - 1} selector pT bins",
+        flush=True,
+    )
 
     if len(rows) != len(pt_edges) - 1 or widths != [len(labels)]:
         raise ValueError(f"{species}: check the dimensions printed above")
 
+    pt_edges_by_cut = pt_edges_by_cut or {}
     for key, lower, upper in cuts:
+        cut_pt_edges = pt_edges_by_cut.get(key, pt_edges)
+        if len(rows) != len(cut_pt_edges) - 1:
+            raise ValueError(
+                f"{species}/{key}: JSON rows differ from selector pT bin count"
+            )
+
         columns = [c for c in (lower, upper) if c]
         indices = {c: labels.index(c) for c in columns}
 
@@ -215,7 +236,7 @@ def update_table(species, cuts, table, pt_edges, registry, min_entries, report):
             h = find_root_object(registry, path)
             if not h or not h.InheritsFrom("TH2"):
                 raise RuntimeError(f"Missing 2D histogram: {path}")
-            if not same_edges(axis_edges(h.GetYaxis()), pt_edges):
+            if not same_edges(axis_edges(h.GetYaxis()), cut_pt_edges):
                 raise ValueError(f"{path}: QA pT edges differ from selector pT edges")
             hists.append(h)
 
@@ -244,7 +265,7 @@ def update_table(species, cuts, table, pt_edges, registry, min_entries, report):
 
             for col, j in indices.items():
                 report.append([
-                    species, key, i, pt_edges[i], pt_edges[i + 1],
+                    species, key, i, cut_pt_edges[i], cut_pt_edges[i + 1],
                     col, old[col], row[j], int(ns), int(nb), status,
                 ])
 
@@ -269,10 +290,13 @@ def main():
     ds = config["hf-candidate-selector-dstar-to-d0-pi"]
 
     if "cutsDstar" not in ds:
-        ds["cutsDstar"] = default_dstar_table(ds_defaults)
+        ds["cutsDstar"] = default_cut_table(ds_defaults)
 
-    d0_edges = configured_edges(d0, "binsPt", numbers(initializer(d0_defaults, "BinsPt")))
-    ds_edges = configured_edges(ds, "binsPtDstar", numbers(initializer(ds_defaults, "BinsPt")))
+    default_d0_edges = numbers(initializer(d0_defaults, "BinsPt"))
+    d0_edges = configured_edges(d0, "binsPt", default_d0_edges)
+    ds_edges = configured_edges(
+        ds, "binsPtDstar", numbers(initializer(ds_defaults, "BinsPt"))
+    )
 
     ROOT.gROOT.SetBatch(True)
     infile = ROOT.TFile.Open(str(args.root_file), "READ")
@@ -291,7 +315,24 @@ def main():
 
     report = []
     update_table("D0", D0_CUTS, d0["cuts"], d0_edges, registry, args.min_entries, report)
-    update_table("Dstar", DSTAR_CUTS, ds["cutsDstar"], ds_edges, registry, args.min_entries, report)
+    update_table(
+        "Dstar", DSTAR_CUTS, ds["cutsDstar"], ds_edges,
+        registry, args.min_entries, report,
+    )
+
+    if find_root_object(registry, "QA/D0FromDstar/Sig/m"):
+        if "cutsD0" not in ds:
+            ds["cutsD0"] = default_cut_table(d0_defaults)
+
+        daughter_edges = configured_edges(ds, "binsPtD0", default_d0_edges)
+        update_table(
+            "D0FromDstar", D0_FROM_DSTAR_CUTS, ds["cutsD0"], daughter_edges,
+            registry, args.min_entries, report,
+            pt_edges_by_cut={key: ds_edges for key in D0_FROM_DSTAR_USES_DSTAR_PT},
+        )
+    else:
+        print("D0FromDstar QA is absent in this input.")
+
     infile.Close()
 
     output = args.config.with_name(args.config.stem + "_pt_crossings.json")
@@ -309,8 +350,10 @@ def main():
 
     print(f"Full candidate configuration: {output}")
     print(f"Per-bin crossing report:     {audit}")
-    print(f"Threshold cells with a suitable crossing: "
-          f"{sum(r[-1] == 'crossing found' for r in report)} / {len(report)}")
+    print(
+        f"Threshold cells with a suitable crossing: "
+        f"{sum(r[-1] == 'crossing found' for r in report)} / {len(report)}"
+    )
 
 
 if __name__ == "__main__":

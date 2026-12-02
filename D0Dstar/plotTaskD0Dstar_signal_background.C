@@ -4,6 +4,7 @@
 #include <TFile.h>
 #include <TH1.h>
 #include <TH2.h>
+#include <TKey.h>
 #include <TLegend.h>
 #include <TLine.h>
 
@@ -14,7 +15,6 @@
 #include <stdexcept>
 #include <string>
 #include <vector>
-#include <TKey.h>
 
 namespace d0dstarqa {
 
@@ -46,8 +46,7 @@ TObject* findObject(TObject* parent, const std::string& path)
     return obj;
   }
 
-  // Try directory prefixes, including mixed layouts such as
-  // a QA directory containing a key named "D0/Sig/m".
+  // Resolve nested directories and mixed layouts with slashes in key names.
   for (auto slash = path.rfind('/'); slash != std::string::npos; ) {
     if (auto* child = get(path.substr(0, slash))) {
       if (auto* obj = findObject(child, path.substr(slash + 1))) {
@@ -77,7 +76,6 @@ std::unique_ptr<TH1> readSpectrum(TObject* registry,
   TH1* histogram = nullptr;
 
   if (isPtSpectrum && source->GetDimension() == 1) {
-    // ptDstar is already a one-dimensional histogram.
     histogram = static_cast<TH1*>(source->Clone(name.c_str()));
   } else if (!isPtSpectrum && source->GetDimension() == 2) {
     // Project the cut observable onto x, including every pT bin on y.
@@ -106,7 +104,7 @@ void writePlot(Comparison& plot,
   TH1& signal = *plot.signal;
   TH1& background = *plot.background;
 
-  // Save the raw signal and background projections before scaling the display.
+  // Save the raw projections before scaling the displayed curves.
   histDir->WriteTObject(&signal, (plot.key + "_signal").c_str());
   histDir->WriteTObject(&background, (plot.key + "_background").c_str());
 
@@ -129,9 +127,12 @@ void writePlot(Comparison& plot,
   signal.SetStats(false);
   background.SetStats(false);
 
-  const std::string title = plot.species == "D0"
-                              ? "Reconstructed D^{0} and #bar{D}^{0}"
-                              : "Reconstructed D*^{#pm}";
+  std::string title = "Reconstructed D*^{#pm}";
+  if (plot.species == "D0") {
+    title = "Reconstructed D^{0} and #bar{D}^{0}";
+  } else if (plot.species == "D0FromDstar") {
+    title = "Reconstructed D^{0} daughters of D*^{#pm} candidates";
+  }
 
   signal.SetTitle((title + "  (" + plot.key + ")").c_str());
   signal.GetYaxis()->SetTitle(normalizeShapes ? "Fraction of in-range entries / bin" : "Entries / bin");
@@ -162,15 +163,13 @@ void writePlot(Comparison& plot,
     const double bkg = background.GetBinContent(bin);
     const double difference = sig - bkg;
 
-    // An empty interval gives no information about a crossing.
     if (sig == 0. && bkg == 0.) {
       previousBin = 0;
       previousDifference = 0.;
       continue;
     }
 
-    // If the curves coincide over populated bins, wait to see whether
-    // they emerge on opposite sides of one another.
+    // Wait until the curves separate again after an interval of equality.
     if (difference == 0.) {
       continue;
     }
@@ -178,14 +177,11 @@ void writePlot(Comparison& plot,
     if (previousBin > 0 && ((previousDifference > 0.) != (difference > 0.))) {
       const double leftEdge = signal.GetXaxis()->GetBinUpEdge(previousBin);
       const double rightEdge = signal.GetXaxis()->GetBinLowEdge(bin);
-
-      // For adjacent bins the two edges are identical.
-      // For an interval of equality, use its midpoint.
       const double x = 0.5 * (leftEdge + rightEdge);
 
       const double height = 0.5 * (signal.GetBinContent(previousBin) +
-                                  background.GetBinContent(previousBin) +
-                                  sig + bkg);
+                                   background.GetBinContent(previousBin) +
+                                   sig + bkg);
 
       if (height > bestHeight) {
         bestHeight = height;
@@ -198,7 +194,7 @@ void writePlot(Comparison& plot,
     previousDifference = difference;
   }
 
-  // Keep the line alive until the canvas is written to the output file.
+  // Keep the line alive until the canvas has been written.
   TLine crossingLine;
   if (foundCrossing) {
     crossingLine.SetX1(crossingX);
@@ -226,7 +222,6 @@ void writePlot(Comparison& plot,
   }
 
   legend.Draw();
-
   plotDir->WriteTObject(&canvas, plot.key.c_str());
 
   std::cout << id
@@ -257,9 +252,8 @@ void plotTaskD0Dstar_signal_background(const char* input = "AnalysisResults.root
   }
 
   TObject* registry = d0dstarqa::findObject(task, "registry");
-
   if (!d0dstarqa::findObject(registry, "QA/D0/Sig/m")) {
-  registry = task;
+    registry = task;
   }
 
   const std::vector<std::string> d0Cuts = {
@@ -287,11 +281,16 @@ void plotTaskD0Dstar_signal_background(const char* input = "AnalysisResults.root
     "d0SoftPiNormalised"
   };
 
-  // Read all 38 source histograms before opening the plot output file.
+  std::vector<std::string> families{"D0", "Dstar"};
+  if (d0dstarqa::findObject(registry, "QA/D0FromDstar/Sig/m")) {
+    families.push_back("D0FromDstar");
+  }
+
+  // Read the source histograms before opening the plot output file.
   std::vector<d0dstarqa::Comparison> plots;
 
-  for (const std::string species : {"D0", "Dstar"}) {
-    const auto& cuts = species == "D0" ? d0Cuts : dstarCuts;
+  for (const auto& species : families) {
+    const auto& cuts = species == "Dstar" ? dstarCuts : d0Cuts;
 
     for (const auto& key : cuts) {
       const std::string prefix = "QA/" + species + "/";
@@ -315,7 +314,7 @@ void plotTaskD0Dstar_signal_background(const char* input = "AnalysisResults.root
   auto* histBase = outputFile.mkdir("histograms");
   auto* plotBase = outputFile.mkdir("plots");
 
-  for (const std::string species : {"D0", "Dstar"}) {
+  for (const auto& species : families) {
     auto* histDir = histBase->mkdir(species.c_str());
     auto* plotDir = plotBase->mkdir(species.c_str());
 
