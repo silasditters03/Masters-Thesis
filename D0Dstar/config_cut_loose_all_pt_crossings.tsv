@@ -1,0 +1,851 @@
+species	observable	pt_bin	pt_low	pt_high	column	old_value	candidate_value	signal_in_range	background_in_range	status
+D0	m	0	0.0	0.5	m	0.6	0.6	0	0	kept: low statistics
+D0	m	1	0.5	1.0	m	0.6	0.6	0	0	kept: low statistics
+D0	m	2	1.0	1.5	m	0.0405	0.027	1546	1448670	crossing found
+D0	m	3	1.5	2.0	m	0.045	0.03	1470	1205291	crossing found
+D0	m	4	2.0	2.5	m	0.0405	0.027	1299	830595	crossing found
+D0	m	5	2.5	3.0	m	0.045	0.03	1139	520563	crossing found
+D0	m	6	3.0	3.5	m	0.0495	0.033	948	314246	crossing found
+D0	m	7	3.5	4.0	m	0.045	0.03	722	185413	crossing found
+D0	m	8	4.0	4.5	m	0.0495	0.033	529	109116	crossing found
+D0	m	9	4.5	5.0	m	0.054	0.036	402	64304	crossing found
+D0	m	10	5.0	5.5	m	0.054	0.036	309	39775	crossing found
+D0	m	11	5.5	6.0	m	0.063	0.042	278	24463	crossing found
+D0	m	12	6.0	6.5	m	0.0495	0.033	185	15516	crossing found
+D0	m	13	6.5	7.0	m	0.0585	0.039	157	10158	crossing found
+D0	m	14	7.0	7.5	m	0.054	0.036	94	6702	crossing found
+D0	m	15	7.5	8.0	m	0.0945	0.063	90	4756	crossing found
+D0	m	16	8.0	9.0	m	0.072	0.048	127	6028	crossing found
+D0	m	17	9.0	10.0	m	0.054	0.036	89	3016	crossing found
+D0	m	18	10.0	12.0	m	0.09	0.06	88	2904	crossing found
+D0	m	19	12.0	16.0	m	0.099	0.066	61	1885	crossing found
+D0	m	20	16.0	20.0	m	0.6	0.6	12	506	kept: low statistics
+D0	m	21	20.0	24.0	m	0.6	0.6	4	163	kept: low statistics
+D0	m	22	24.0	36.0	m	0.6	0.6	9	130	kept: low statistics
+D0	m	23	36.0	50.0	m	0.6	0.6	2	21	kept: low statistics
+D0	m	24	50.0	100.0	m	0.6	0.6	0	11	kept: low statistics
+D0	DCA	0	0.0	0.5	DCA	0.0525	0.0525	0	0	kept: low statistics
+D0	DCA	1	0.5	1.0	DCA	0.0525	0.0525	0	0	kept: low statistics
+D0	DCA	2	1.0	1.5	DCA	0.015	0.01	1546	723530	crossing found
+D0	DCA	3	1.5	2.0	DCA	0.0045	0.003	1470	601928	crossing found
+D0	DCA	4	2.0	2.5	DCA	0.0075	0.005	1299	415682	crossing found
+D0	DCA	5	2.5	3.0	DCA	0.015	0.01	1139	263265	crossing found
+D0	DCA	6	3.0	3.5	DCA	0.0105	0.007	948	161974	crossing found
+D0	DCA	7	3.5	4.0	DCA	0.0075	0.005	722	97777	crossing found
+D0	DCA	8	4.0	4.5	DCA	0.006	0.004	529	59010	crossing found
+D0	DCA	9	4.5	5.0	DCA	0.0045	0.003	402	35590	crossing found
+D0	DCA	10	5.0	5.5	DCA	0.0075	0.005	309	22531	crossing found
+D0	DCA	11	5.5	6.0	DCA	0.0045	0.003	278	14027	crossing found
+D0	DCA	12	6.0	6.5	DCA	0.0045	0.003	185	9055	crossing found
+D0	DCA	13	6.5	7.0	DCA	0.006	0.004	157	6005	crossing found
+D0	DCA	14	7.0	7.5	DCA	0.006	0.004	94	4005	crossing found
+D0	DCA	15	7.5	8.0	DCA	0.003	0.002	90	2838	crossing found
+D0	DCA	16	8.0	9.0	DCA	0.0045	0.003	127	3679	crossing found
+D0	DCA	17	9.0	10.0	DCA	0.006	0.004	89	1886	crossing found
+D0	DCA	18	10.0	12.0	DCA	0.003	0.002	88	1841	crossing found
+D0	DCA	19	12.0	16.0	DCA	0.003	0.002	61	1197	crossing found
+D0	DCA	20	16.0	20.0	DCA	0.045	0.045	12	335	kept: low statistics
+D0	DCA	21	20.0	24.0	DCA	0.045	0.045	4	109	kept: low statistics
+D0	DCA	22	24.0	36.0	DCA	0.045	0.045	9	80	kept: low statistics
+D0	DCA	23	36.0	50.0	DCA	0.045	0.045	2	12	kept: low statistics
+D0	DCA	24	50.0	100.0	DCA	0.045	0.045	0	6	kept: low statistics
+D0	cosThetaStar	0	0.0	0.5	cos theta*	0.9	0.9	0	0	kept: low statistics
+D0	cosThetaStar	1	0.5	1.0	cos theta*	0.9	0.9	0	0	kept: low statistics
+D0	cosThetaStar	2	1.0	1.5	cos theta*	0.995495	0.99099	1546	1341613	crossing found
+D0	cosThetaStar	3	1.5	2.0	cos theta*	0.855355	0.71071	1462	1088688	crossing found
+D0	cosThetaStar	4	2.0	2.5	cos theta*	0.85035	0.7007	1299	729292	crossing found
+D0	cosThetaStar	5	2.5	3.0	cos theta*	0.84034	0.68068	1139	457139	crossing found
+D0	cosThetaStar	6	3.0	3.5	cos theta*	0.85035	0.7007	947	280196	crossing found
+D0	cosThetaStar	7	3.5	4.0	cos theta*	0.865365	0.73073	721	168160	crossing found
+D0	cosThetaStar	8	4.0	4.5	cos theta*	0.875375	0.75075	528	100370	crossing found
+D0	cosThetaStar	9	4.5	5.0	cos theta*	0.86036	0.72072	402	59542	crossing found
+D0	cosThetaStar	10	5.0	5.5	cos theta*	0.88038	0.76076	309	37177	crossing found
+D0	cosThetaStar	11	5.5	6.0	cos theta*	0.86036	0.72072	278	23219	crossing found
+D0	cosThetaStar	12	6.0	6.5	cos theta*	0.89039	0.78078	185	14908	crossing found
+D0	cosThetaStar	13	6.5	7.0	cos theta*	0.9004	0.8008	157	9887	crossing found
+D0	cosThetaStar	14	7.0	7.5	cos theta*	0.83033	0.66066	94	6548	crossing found
+D0	cosThetaStar	15	7.5	8.0	cos theta*	0.895395	0.79079	90	4689	crossing found
+D0	cosThetaStar	16	8.0	9.0	cos theta*	0.965465	0.93093	127	6041	crossing found
+D0	cosThetaStar	17	9.0	10.0	cos theta*	0.96046	0.92092	89	3060	crossing found
+D0	cosThetaStar	18	10.0	12.0	cos theta*	0.925425	0.85085	88	2943	crossing found
+D0	cosThetaStar	19	12.0	16.0	cos theta*	0.94044	0.88088	61	1936	crossing found
+D0	cosThetaStar	20	16.0	20.0	cos theta*	1	1	12	538	kept: low statistics
+D0	cosThetaStar	21	20.0	24.0	cos theta*	1	1	4	177	kept: low statistics
+D0	cosThetaStar	22	24.0	36.0	cos theta*	1	1	9	138	kept: low statistics
+D0	cosThetaStar	23	36.0	50.0	cos theta*	1	1	2	23	kept: low statistics
+D0	cosThetaStar	24	50.0	100.0	cos theta*	1	1	0	11	kept: low statistics
+D0	ptK	0	0.0	0.5	pT K	0.25	0.25	0	0	kept: low statistics
+D0	ptK	1	0.5	1.0	pT K	0.25	0.25	0	0	kept: low statistics
+D0	ptK	2	1.0	1.5	pT K	0.7	1.4	1546	1448670	crossing found
+D0	ptK	3	1.5	2.0	pT K	1.05	2.1	1470	1205334	crossing found
+D0	ptK	4	2.0	2.5	pT K	0.3	0.6	1299	832663	crossing found
+D0	ptK	5	2.5	3.0	pT K	0.3	0.6	1139	527673	crossing found
+D0	ptK	6	3.0	3.5	pT K	0.35	0.7	948	324958	crossing found
+D0	ptK	7	3.5	4.0	pT K	0.35	0.7	722	196320	crossing found
+D0	ptK	8	4.0	4.5	pT K	0.3	0.6	529	118585	crossing found
+D0	ptK	9	4.5	5.0	pT K	0.4	0.8	402	71588	crossing found
+D0	ptK	10	5.0	5.5	pT K	0.3	0.6	309	45381	crossing found
+D0	ptK	11	5.5	6.0	pT K	0.5	1	278	28336	crossing found
+D0	ptK	12	6.0	6.5	pT K	0.5	1	185	18295	crossing found
+D0	ptK	13	6.5	7.0	pT K	2.95	5.9	157	12171	crossing found
+D0	ptK	14	7.0	7.5	pT K	3.55	7.1	94	8104	crossing found
+D0	ptK	15	7.5	8.0	pT K	0.55	1.1	90	5766	crossing found
+D0	ptK	16	8.0	9.0	pT K	0.45	0.9	127	7485	crossing found
+D0	ptK	17	9.0	10.0	pT K	4.45	8.9	89	3861	crossing found
+D0	ptK	18	10.0	12.0	pT K	0.35	0.7	88	3770	crossing found
+D0	ptK	19	12.0	16.0	pT K	0.7	1.4	61	2455	crossing found
+D0	ptK	20	16.0	20.0	pT K	0.35	0.35	12	682	kept: low statistics
+D0	ptK	21	20.0	24.0	pT K	0.35	0.35	4	172	kept: low statistics
+D0	ptK	22	24.0	36.0	pT K	0.35	0.35	7	96	kept: low statistics
+D0	ptK	23	36.0	50.0	pT K	0.35	0.35	2	13	kept: low statistics
+D0	ptK	24	50.0	100.0	pT K	0.3	0.3	0	3	kept: low statistics
+D0	ptPi	0	0.0	0.5	pT Pi	0.25	0.25	0	0	kept: low statistics
+D0	ptPi	1	0.5	1.0	pT Pi	0.25	0.25	0	0	kept: low statistics
+D0	ptPi	2	1.0	1.5	pT Pi	0.2	0.4	1546	1448670	crossing found
+D0	ptPi	3	1.5	2.0	pT Pi	0.2	0.4	1470	1205334	crossing found
+D0	ptPi	4	2.0	2.5	pT Pi	0.25	0.5	1299	832663	crossing found
+D0	ptPi	5	2.5	3.0	pT Pi	0.3	0.6	1139	527673	crossing found
+D0	ptPi	6	3.0	3.5	pT Pi	0.35	0.7	948	324958	crossing found
+D0	ptPi	7	3.5	4.0	pT Pi	0.3	0.6	722	196320	crossing found
+D0	ptPi	8	4.0	4.5	pT Pi	0.35	0.7	529	118585	crossing found
+D0	ptPi	9	4.5	5.0	pT Pi	2	4	402	71588	crossing found
+D0	ptPi	10	5.0	5.5	pT Pi	0.4	0.8	309	45381	crossing found
+D0	ptPi	11	5.5	6.0	pT Pi	2.25	4.5	278	28336	crossing found
+D0	ptPi	12	6.0	6.5	pT Pi	0.5	1	185	18295	crossing found
+D0	ptPi	13	6.5	7.0	pT Pi	0.3	0.6	157	12171	crossing found
+D0	ptPi	14	7.0	7.5	pT Pi	0.45	0.9	94	8104	crossing found
+D0	ptPi	15	7.5	8.0	pT Pi	0.8	1.6	90	5766	crossing found
+D0	ptPi	16	8.0	9.0	pT Pi	3.7	7.4	127	7485	crossing found
+D0	ptPi	17	9.0	10.0	pT Pi	0.65	1.3	89	3861	crossing found
+D0	ptPi	18	10.0	12.0	pT Pi	4.7	9.4	88	3770	crossing found
+D0	ptPi	19	12.0	16.0	pT Pi	6.05	12.1	61	2455	crossing found
+D0	ptPi	20	16.0	20.0	pT Pi	0.35	0.35	12	682	kept: low statistics
+D0	ptPi	21	20.0	24.0	pT Pi	0.35	0.35	3	173	kept: low statistics
+D0	ptPi	22	24.0	36.0	pT Pi	0.35	0.35	7	96	kept: low statistics
+D0	ptPi	23	36.0	50.0	pT Pi	0.35	0.35	1	14	kept: low statistics
+D0	ptPi	24	50.0	100.0	pT Pi	0.3	0.3	0	3	kept: low statistics
+D0	d0K	0	0.0	0.5	d0K	0.15	0.15	0	0	kept: low statistics
+D0	d0K	1	0.5	1.0	d0K	0.15	0.15	0	0	kept: low statistics
+D0	d0K	2	1.0	1.5	d0K	0.045	0.03	1546	1448670	crossing found
+D0	d0K	3	1.5	2.0	d0K	0.066	0.044	1470	1205334	crossing found
+D0	d0K	4	2.0	2.5	d0K	0.081	0.054	1299	832663	crossing found
+D0	d0K	5	2.5	3.0	d0K	0.042	0.028	1139	527673	crossing found
+D0	d0K	6	3.0	3.5	d0K	0.048	0.032	948	324958	crossing found
+D0	d0K	7	3.5	4.0	d0K	0.024	0.016	722	196320	crossing found
+D0	d0K	8	4.0	4.5	d0K	0.033	0.022	529	118585	crossing found
+D0	d0K	9	4.5	5.0	d0K	0.033	0.022	402	71588	crossing found
+D0	d0K	10	5.0	5.5	d0K	0.027	0.018	309	45381	crossing found
+D0	d0K	11	5.5	6.0	d0K	0.021	0.014	278	28336	crossing found
+D0	d0K	12	6.0	6.5	d0K	0.024	0.016	185	18295	crossing found
+D0	d0K	13	6.5	7.0	d0K	0.027	0.018	157	12171	crossing found
+D0	d0K	14	7.0	7.5	d0K	0.021	0.014	94	8104	crossing found
+D0	d0K	15	7.5	8.0	d0K	0.021	0.014	90	5766	crossing found
+D0	d0K	16	8.0	9.0	d0K	0.027	0.018	127	7485	crossing found
+D0	d0K	17	9.0	10.0	d0K	0.012	0.008	89	3861	crossing found
+D0	d0K	18	10.0	12.0	d0K	0.015	0.01	88	3770	crossing found
+D0	d0K	19	12.0	16.0	d0K	0.015	0.01	61	2455	crossing found
+D0	d0K	20	16.0	20.0	d0K	0.15	0.15	12	682	kept: low statistics
+D0	d0K	21	20.0	24.0	d0K	0.15	0.15	4	222	kept: low statistics
+D0	d0K	22	24.0	36.0	d0K	0.15	0.15	9	169	kept: low statistics
+D0	d0K	23	36.0	50.0	d0K	0.15	0.15	2	26	kept: low statistics
+D0	d0K	24	50.0	100.0	d0K	0.15	0.15	0	12	kept: low statistics
+D0	d0pi	0	0.0	0.5	d0pi	0.15	0.15	0	0	kept: low statistics
+D0	d0pi	1	0.5	1.0	d0pi	0.15	0.15	0	0	kept: low statistics
+D0	d0pi	2	1.0	1.5	d0pi	0.054	0.036	1546	1448670	crossing found
+D0	d0pi	3	1.5	2.0	d0pi	0.072	0.048	1470	1205334	crossing found
+D0	d0pi	4	2.0	2.5	d0pi	0.072	0.048	1299	832663	crossing found
+D0	d0pi	5	2.5	3.0	d0pi	0.06	0.04	1139	527673	crossing found
+D0	d0pi	6	3.0	3.5	d0pi	0.039	0.026	948	324958	crossing found
+D0	d0pi	7	3.5	4.0	d0pi	0.039	0.026	722	196320	crossing found
+D0	d0pi	8	4.0	4.5	d0pi	0.069	0.046	529	118585	crossing found
+D0	d0pi	9	4.5	5.0	d0pi	0.033	0.022	402	71588	crossing found
+D0	d0pi	10	5.0	5.5	d0pi	0.042	0.028	309	45381	crossing found
+D0	d0pi	11	5.5	6.0	d0pi	0.021	0.014	278	28336	crossing found
+D0	d0pi	12	6.0	6.5	d0pi	0.009	0.006	185	18295	crossing found
+D0	d0pi	13	6.5	7.0	d0pi	0.039	0.026	157	12171	crossing found
+D0	d0pi	14	7.0	7.5	d0pi	0.015	0.01	94	8104	crossing found
+D0	d0pi	15	7.5	8.0	d0pi	0.018	0.012	90	5766	crossing found
+D0	d0pi	16	8.0	9.0	d0pi	0.027	0.018	127	7485	crossing found
+D0	d0pi	17	9.0	10.0	d0pi	0.033	0.022	89	3861	crossing found
+D0	d0pi	18	10.0	12.0	d0pi	0.009	0.006	88	3770	crossing found
+D0	d0pi	19	12.0	16.0	d0pi	0.012	0.008	61	2455	crossing found
+D0	d0pi	20	16.0	20.0	d0pi	0.15	0.15	12	682	kept: low statistics
+D0	d0pi	21	20.0	24.0	d0pi	0.15	0.15	4	222	kept: low statistics
+D0	d0pi	22	24.0	36.0	d0pi	0.15	0.15	9	169	kept: low statistics
+D0	d0pi	23	36.0	50.0	d0pi	0.15	0.15	2	26	kept: low statistics
+D0	d0pi	24	50.0	100.0	d0pi	0.15	0.15	0	12	kept: low statistics
+D0	d0d0	0	0.0	0.5	d0d0	0	0	0	0	kept: low statistics
+D0	d0d0	1	0.5	1.0	d0d0	0	0	0	0	kept: low statistics
+D0	d0d0	2	1.0	1.5	d0d0	0	-1.517883041e-18	1546	723562	crossing found
+D0	d0d0	3	1.5	2.0	d0d0	0	-1.517883041e-18	1470	601932	crossing found
+D0	d0d0	4	2.0	2.5	d0d0	0	-1.517883041e-18	1299	415682	crossing found
+D0	d0d0	5	2.5	3.0	d0d0	0	-1.517883041e-18	1139	263267	crossing found
+D0	d0d0	6	3.0	3.5	d0d0	0	-1.517883041e-18	948	162005	crossing found
+D0	d0d0	7	3.5	4.0	d0d0	0	-1.517883041e-18	722	97799	crossing found
+D0	d0d0	8	4.0	4.5	d0d0	0	-1.517883041e-18	529	59028	crossing found
+D0	d0d0	9	4.5	5.0	d0d0	0	-1.517883041e-18	402	35593	crossing found
+D0	d0d0	10	5.0	5.5	d0d0	0	-1.517883041e-18	309	22536	crossing found
+D0	d0d0	11	5.5	6.0	d0d0	0	-1.517883041e-18	278	14029	crossing found
+D0	d0d0	12	6.0	6.5	d0d0	0	-1.517883041e-18	185	9055	crossing found
+D0	d0d0	13	6.5	7.0	d0d0	0	-1.517883041e-18	157	6007	crossing found
+D0	d0d0	14	7.0	7.5	d0d0	0	-1.517883041e-18	94	4005	crossing found
+D0	d0d0	15	7.5	8.0	d0d0	0	-1.517883041e-18	90	2838	crossing found
+D0	d0d0	16	8.0	9.0	d0d0	0	-1.517883041e-18	127	3679	crossing found
+D0	d0d0	17	9.0	10.0	d0d0	0	-1.517883041e-18	89	1886	crossing found
+D0	d0d0	18	10.0	12.0	d0d0	0	-1.517883041e-18	88	1841	crossing found
+D0	d0d0	19	12.0	16.0	d0d0	0	-1.517883041e-18	61	1197	crossing found
+D0	d0d0	20	16.0	20.0	d0d0	0.014999985	0.014999985	12	335	kept: low statistics
+D0	d0d0	21	20.0	24.0	d0d0	0.014999985	0.014999985	4	109	kept: low statistics
+D0	d0d0	22	24.0	36.0	d0d0	0.014999985	0.014999985	9	80	kept: low statistics
+D0	d0d0	23	36.0	50.0	d0d0	0.014999985	0.014999985	2	12	kept: low statistics
+D0	d0d0	24	50.0	100.0	d0d0	0.014999985	0.014999985	0	6	kept: low statistics
+D0	cpa	0	0.0	0.5	cos pointing angle	0.6	0.6	0	0	kept: low statistics
+D0	cpa	1	0.5	1.0	cos pointing angle	0.6	0.6	0	0	kept: low statistics
+D0	cpa	2	1.0	1.5	cos pointing angle	0.82	0.91	1546	723562	crossing found
+D0	cpa	3	1.5	2.0	cos pointing angle	0.911	0.9555	1470	601932	crossing found
+D0	cpa	4	2.0	2.5	cos pointing angle	0.9292	0.9646	1299	415682	crossing found
+D0	cpa	5	2.5	3.0	cos pointing angle	0.9474	0.9737	1139	263267	crossing found
+D0	cpa	6	3.0	3.5	cos pointing angle	0.9474	0.9737	948	162005	crossing found
+D0	cpa	7	3.5	4.0	cos pointing angle	0.9656	0.9828	722	97799	crossing found
+D0	cpa	8	4.0	4.5	cos pointing angle	0.9474	0.9737	529	59028	crossing found
+D0	cpa	9	4.5	5.0	cos pointing angle	0.9838	0.9919	402	35593	crossing found
+D0	cpa	10	5.0	5.5	cos pointing angle	0.9656	0.9828	309	22536	crossing found
+D0	cpa	11	5.5	6.0	cos pointing angle	0.9838	0.9919	278	14029	crossing found
+D0	cpa	12	6.0	6.5	cos pointing angle	0.9838	0.9919	185	9055	crossing found
+D0	cpa	13	6.5	7.0	cos pointing angle	0.9838	0.9919	157	6007	crossing found
+D0	cpa	14	7.0	7.5	cos pointing angle	0.9838	0.9919	94	4005	crossing found
+D0	cpa	15	7.5	8.0	cos pointing angle	0.9838	0.9919	90	2838	crossing found
+D0	cpa	16	8.0	9.0	cos pointing angle	0.9838	0.9919	127	3679	crossing found
+D0	cpa	17	9.0	10.0	cos pointing angle	0.9838	0.9919	89	1886	crossing found
+D0	cpa	18	10.0	12.0	cos pointing angle	0.9838	0.9919	88	1841	crossing found
+D0	cpa	19	12.0	16.0	cos pointing angle	0.9838	0.9919	61	1197	crossing found
+D0	cpa	20	16.0	20.0	cos pointing angle	0.7	0.7	12	335	kept: low statistics
+D0	cpa	21	20.0	24.0	cos pointing angle	0.7	0.7	4	109	kept: low statistics
+D0	cpa	22	24.0	36.0	cos pointing angle	0.7	0.7	9	80	kept: low statistics
+D0	cpa	23	36.0	50.0	cos pointing angle	0.7	0.7	2	12	kept: low statistics
+D0	cpa	24	50.0	100.0	cos pointing angle	0.6	0.6	0	6	kept: low statistics
+D0	cpaXY	0	0.0	0.5	cos pointing angle xy	-1	-1	0	0	kept: low statistics
+D0	cpaXY	1	0.5	1.0	cos pointing angle xy	-1	-1	0	0	kept: low statistics
+D0	cpaXY	2	1.0	1.5	cos pointing angle xy	0.911	0.9555	1546	723562	crossing found
+D0	cpaXY	3	1.5	2.0	cos pointing angle xy	0.9474	0.9737	1470	601932	crossing found
+D0	cpaXY	4	2.0	2.5	cos pointing angle xy	0.9292	0.9646	1299	415682	crossing found
+D0	cpaXY	5	2.5	3.0	cos pointing angle xy	0.9656	0.9828	1139	263267	crossing found
+D0	cpaXY	6	3.0	3.5	cos pointing angle xy	0.9838	0.9919	948	162005	crossing found
+D0	cpaXY	7	3.5	4.0	cos pointing angle xy	0.9656	0.9828	722	97799	crossing found
+D0	cpaXY	8	4.0	4.5	cos pointing angle xy	0.9838	0.9919	529	59028	crossing found
+D0	cpaXY	9	4.5	5.0	cos pointing angle xy	0.9838	0.9919	402	35593	crossing found
+D0	cpaXY	10	5.0	5.5	cos pointing angle xy	0.9838	0.9919	309	22536	crossing found
+D0	cpaXY	11	5.5	6.0	cos pointing angle xy	0.9838	0.9919	278	14029	crossing found
+D0	cpaXY	12	6.0	6.5	cos pointing angle xy	0.9838	0.9919	185	9055	crossing found
+D0	cpaXY	13	6.5	7.0	cos pointing angle xy	0.9838	0.9919	157	6007	crossing found
+D0	cpaXY	14	7.0	7.5	cos pointing angle xy	0.9838	0.9919	94	4005	crossing found
+D0	cpaXY	15	7.5	8.0	cos pointing angle xy	0.9838	0.9919	90	2838	crossing found
+D0	cpaXY	16	8.0	9.0	cos pointing angle xy	0.9838	0.9919	127	3679	crossing found
+D0	cpaXY	17	9.0	10.0	cos pointing angle xy	0.9838	0.9919	89	1886	crossing found
+D0	cpaXY	18	10.0	12.0	cos pointing angle xy	0.9838	0.9919	88	1841	crossing found
+D0	cpaXY	19	12.0	16.0	cos pointing angle xy	0.9838	0.9919	61	1197	crossing found
+D0	cpaXY	20	16.0	20.0	cos pointing angle xy	-1	-1	12	335	kept: low statistics
+D0	cpaXY	21	20.0	24.0	cos pointing angle xy	-1	-1	4	109	kept: low statistics
+D0	cpaXY	22	24.0	36.0	cos pointing angle xy	-1	-1	9	80	kept: low statistics
+D0	cpaXY	23	36.0	50.0	cos pointing angle xy	-1	-1	2	12	kept: low statistics
+D0	cpaXY	24	50.0	100.0	cos pointing angle xy	-1	-1	0	6	kept: low statistics
+D0	normDecLenXY	0	0.0	0.5	min norm decay length XY	0	0	0	0	kept: low statistics
+D0	normDecLenXY	1	0.5	1.0	min norm decay length XY	0	0	0	0	kept: low statistics
+D0	normDecLenXY	2	1.0	1.5	min norm decay length XY	1	2	1546	721984	crossing found
+D0	normDecLenXY	3	1.5	2.0	min norm decay length XY	1.2	2.4	1470	600729	crossing found
+D0	normDecLenXY	4	2.0	2.5	min norm decay length XY	1.2	2.4	1299	415051	crossing found
+D0	normDecLenXY	5	2.5	3.0	min norm decay length XY	1.2	2.4	1139	262895	crossing found
+D0	normDecLenXY	6	3.0	3.5	min norm decay length XY	1.4	2.8	948	161699	crossing found
+D0	normDecLenXY	7	3.5	4.0	min norm decay length XY	2	4	721	97491	crossing found
+D0	normDecLenXY	8	4.0	4.5	min norm decay length XY	2	4	529	58798	crossing found
+D0	normDecLenXY	9	4.5	5.0	min norm decay length XY	1.8	3.6	402	35418	crossing found
+D0	normDecLenXY	10	5.0	5.5	min norm decay length XY	2	4	309	22446	crossing found
+D0	normDecLenXY	11	5.5	6.0	min norm decay length XY	1.6	3.2	278	13967	crossing found
+D0	normDecLenXY	12	6.0	6.5	min norm decay length XY	2	4	185	9021	crossing found
+D0	normDecLenXY	13	6.5	7.0	min norm decay length XY	2.6	5.2	157	5972	crossing found
+D0	normDecLenXY	14	7.0	7.5	min norm decay length XY	2.4	4.8	94	3981	crossing found
+D0	normDecLenXY	15	7.5	8.0	min norm decay length XY	2	4	90	2820	crossing found
+D0	normDecLenXY	16	8.0	9.0	min norm decay length XY	2	4	127	3667	crossing found
+D0	normDecLenXY	17	9.0	10.0	min norm decay length XY	2.4	4.8	89	1879	crossing found
+D0	normDecLenXY	18	10.0	12.0	min norm decay length XY	6.8	13.6	88	1831	crossing found
+D0	normDecLenXY	19	12.0	16.0	min norm decay length XY	2.6	5.2	61	1195	crossing found
+D0	normDecLenXY	20	16.0	20.0	min norm decay length XY	0	0	12	333	kept: low statistics
+D0	normDecLenXY	21	20.0	24.0	min norm decay length XY	0	0	4	109	kept: low statistics
+D0	normDecLenXY	22	24.0	36.0	min norm decay length XY	0	0	9	78	kept: low statistics
+D0	normDecLenXY	23	36.0	50.0	min norm decay length XY	0	0	2	12	kept: low statistics
+D0	normDecLenXY	24	50.0	100.0	min norm decay length XY	0	0	0	6	kept: low statistics
+D0	decLen	0	0.0	0.5	min decay length	0	0	0	0	kept: low statistics
+D0	decLen	0	0.0	0.5	max decay length	15	15	0	0	kept: low statistics
+D0	decLen	1	0.5	1.0	min decay length	0	0	0	0	kept: low statistics
+D0	decLen	1	0.5	1.0	max decay length	15	15	0	0	kept: low statistics
+D0	decLen	2	1.0	1.5	min decay length	0.004	0.008	1524	698287	crossing found
+D0	decLen	2	1.0	1.5	max decay length	0.084	0.056	1524	698287	crossing found
+D0	decLen	3	1.5	2.0	min decay length	0.004	0.008	1450	585277	crossing found
+D0	decLen	3	1.5	2.0	max decay length	0.084	0.056	1450	585277	crossing found
+D0	decLen	4	2.0	2.5	min decay length	0.004	0.008	1284	406292	crossing found
+D0	decLen	4	2.0	2.5	max decay length	0.132	0.088	1284	406292	crossing found
+D0	decLen	5	2.5	3.0	min decay length	0.004	0.008	1134	258000	crossing found
+D0	decLen	5	2.5	3.0	max decay length	0.096	0.064	1134	258000	crossing found
+D0	decLen	6	3.0	3.5	min decay length	0.004	0.008	946	158758	crossing found
+D0	decLen	6	3.0	3.5	max decay length	0.096	0.064	946	158758	crossing found
+D0	decLen	7	3.5	4.0	min decay length	0.004	0.008	720	95936	crossing found
+D0	decLen	7	3.5	4.0	max decay length	0.084	0.056	720	95936	crossing found
+D0	decLen	8	4.0	4.5	min decay length	0.004	0.008	528	57937	crossing found
+D0	decLen	8	4.0	4.5	max decay length	0.096	0.064	528	57937	crossing found
+D0	decLen	9	4.5	5.0	min decay length	0.004	0.008	397	34934	crossing found
+D0	decLen	9	4.5	5.0	max decay length	0.096	0.064	397	34934	crossing found
+D0	decLen	10	5.0	5.5	min decay length	0.004	0.008	304	22117	crossing found
+D0	decLen	10	5.0	5.5	max decay length	0.108	0.072	304	22117	crossing found
+D0	decLen	11	5.5	6.0	min decay length	0.004	0.008	276	13779	crossing found
+D0	decLen	11	5.5	6.0	max decay length	0.096	0.064	276	13779	crossing found
+D0	decLen	12	6.0	6.5	min decay length	0.004	0.008	184	8898	crossing found
+D0	decLen	12	6.0	6.5	max decay length	0.108	0.072	184	8898	crossing found
+D0	decLen	13	6.5	7.0	min decay length	0.008	0.016	157	5890	crossing found
+D0	decLen	13	6.5	7.0	max decay length	0.144	0.096	157	5890	crossing found
+D0	decLen	14	7.0	7.5	min decay length	0.008	0.016	94	3936	crossing found
+D0	decLen	14	7.0	7.5	max decay length	0.084	0.056	94	3936	crossing found
+D0	decLen	15	7.5	8.0	min decay length	0.004	0.008	89	2798	crossing found
+D0	decLen	15	7.5	8.0	max decay length	0.096	0.064	89	2798	crossing found
+D0	decLen	16	8.0	9.0	min decay length	0.004	0.008	126	3631	crossing found
+D0	decLen	16	8.0	9.0	max decay length	0.108	0.072	126	3631	crossing found
+D0	decLen	17	9.0	10.0	min decay length	0.008	0.016	89	1861	crossing found
+D0	decLen	17	9.0	10.0	max decay length	0.108	0.072	89	1861	crossing found
+D0	decLen	18	10.0	12.0	min decay length	0.008	0.016	88	1812	crossing found
+D0	decLen	18	10.0	12.0	max decay length	0.108	0.072	88	1812	crossing found
+D0	decLen	19	12.0	16.0	min decay length	0.008	0.016	60	1182	crossing found
+D0	decLen	19	12.0	16.0	max decay length	0.096	0.064	60	1182	crossing found
+D0	decLen	20	16.0	20.0	min decay length	0	0	12	327	kept: low statistics
+D0	decLen	20	16.0	20.0	max decay length	15	15	12	327	kept: low statistics
+D0	decLen	21	20.0	24.0	min decay length	0	0	4	109	kept: low statistics
+D0	decLen	21	20.0	24.0	max decay length	15	15	4	109	kept: low statistics
+D0	decLen	22	24.0	36.0	min decay length	0	0	9	78	kept: low statistics
+D0	decLen	22	24.0	36.0	max decay length	15	15	9	78	kept: low statistics
+D0	decLen	23	36.0	50.0	min decay length	0	0	2	12	kept: low statistics
+D0	decLen	23	36.0	50.0	max decay length	15	15	2	12	kept: low statistics
+D0	decLen	24	50.0	100.0	min decay length	0	0	0	6	kept: low statistics
+D0	decLen	24	50.0	100.0	max decay length	15	15	0	6	kept: low statistics
+D0	decLenXY	0	0.0	0.5	max decay length XY	15	15	0	0	kept: low statistics
+D0	decLenXY	1	0.5	1.0	max decay length XY	15	15	0	0	kept: low statistics
+D0	decLenXY	2	1.0	1.5	max decay length XY	0.084	0.056	1546	722512	crossing found
+D0	decLenXY	3	1.5	2.0	max decay length XY	0.084	0.056	1470	601179	crossing found
+D0	decLenXY	4	2.0	2.5	max decay length XY	0.108	0.072	1299	415321	crossing found
+D0	decLenXY	5	2.5	3.0	max decay length XY	0.132	0.088	1139	263076	crossing found
+D0	decLenXY	6	3.0	3.5	max decay length XY	0.096	0.064	948	161806	crossing found
+D0	decLenXY	7	3.5	4.0	max decay length XY	0.084	0.056	722	97589	crossing found
+D0	decLenXY	8	4.0	4.5	max decay length XY	0.096	0.064	529	58877	crossing found
+D0	decLenXY	9	4.5	5.0	max decay length XY	0.072	0.048	402	35479	crossing found
+D0	decLenXY	10	5.0	5.5	max decay length XY	0.084	0.056	309	22474	crossing found
+D0	decLenXY	11	5.5	6.0	max decay length XY	0.072	0.048	278	13984	crossing found
+D0	decLenXY	12	6.0	6.5	max decay length XY	0.204	0.136	185	9031	crossing found
+D0	decLenXY	13	6.5	7.0	max decay length XY	0.132	0.088	157	5986	crossing found
+D0	decLenXY	14	7.0	7.5	max decay length XY	0.084	0.056	94	3986	crossing found
+D0	decLenXY	15	7.5	8.0	max decay length XY	0.096	0.064	90	2824	crossing found
+D0	decLenXY	16	8.0	9.0	max decay length XY	0.096	0.064	127	3675	crossing found
+D0	decLenXY	17	9.0	10.0	max decay length XY	0.168	0.112	89	1884	crossing found
+D0	decLenXY	18	10.0	12.0	max decay length XY	0.096	0.064	88	1837	crossing found
+D0	decLenXY	19	12.0	16.0	max decay length XY	0.096	0.064	61	1196	crossing found
+D0	decLenXY	20	16.0	20.0	max decay length XY	15	15	12	335	kept: low statistics
+D0	decLenXY	21	20.0	24.0	max decay length XY	15	15	4	109	kept: low statistics
+D0	decLenXY	22	24.0	36.0	max decay length XY	15	15	9	78	kept: low statistics
+D0	decLenXY	23	36.0	50.0	max decay length XY	15	15	2	12	kept: low statistics
+D0	decLenXY	24	50.0	100.0	max decay length XY	15	15	0	6	kept: low statistics
+D0	normDauIPXY	0	0.0	0.5	norm dauImpPar XY	0.25	0.25	0	0	kept: low statistics
+D0	normDauIPXY	1	0.5	1.0	norm dauImpPar XY	0.25	0.25	0	0	kept: low statistics
+D0	normDauIPXY	2	1.0	1.5	norm dauImpPar XY	0.4	0.8	1546	723562	crossing found
+D0	normDauIPXY	3	1.5	2.0	norm dauImpPar XY	0.4	0.8	1470	601932	crossing found
+D0	normDauIPXY	4	2.0	2.5	norm dauImpPar XY	0.4	0.8	1299	415682	crossing found
+D0	normDauIPXY	5	2.5	3.0	norm dauImpPar XY	0.4	0.8	1139	263267	crossing found
+D0	normDauIPXY	6	3.0	3.5	norm dauImpPar XY	0.4	0.8	948	162005	crossing found
+D0	normDauIPXY	7	3.5	4.0	norm dauImpPar XY	0.4	0.8	722	97799	crossing found
+D0	normDauIPXY	8	4.0	4.5	norm dauImpPar XY	0.4	0.8	529	59028	crossing found
+D0	normDauIPXY	9	4.5	5.0	norm dauImpPar XY	0.4	0.8	402	35593	crossing found
+D0	normDauIPXY	10	5.0	5.5	norm dauImpPar XY	0.4	0.8	309	22536	crossing found
+D0	normDauIPXY	11	5.5	6.0	norm dauImpPar XY	0.4	0.8	278	14029	crossing found
+D0	normDauIPXY	12	6.0	6.5	norm dauImpPar XY	0.5	1	185	9055	crossing found
+D0	normDauIPXY	13	6.5	7.0	norm dauImpPar XY	0.4	0.8	157	6007	crossing found
+D0	normDauIPXY	14	7.0	7.5	norm dauImpPar XY	0.4	0.8	94	4005	crossing found
+D0	normDauIPXY	15	7.5	8.0	norm dauImpPar XY	0.4	0.8	90	2838	crossing found
+D0	normDauIPXY	16	8.0	9.0	norm dauImpPar XY	0.2	0.4	127	3679	crossing found
+D0	normDauIPXY	17	9.0	10.0	norm dauImpPar XY	0.4	0.8	89	1886	crossing found
+D0	normDauIPXY	18	10.0	12.0	norm dauImpPar XY	0.2	0.4	88	1841	crossing found
+D0	normDauIPXY	19	12.0	16.0	norm dauImpPar XY	0.3	0.6	61	1197	crossing found
+D0	normDauIPXY	20	16.0	20.0	norm dauImpPar XY	0.25	0.25	12	335	kept: low statistics
+D0	normDauIPXY	21	20.0	24.0	norm dauImpPar XY	0.25	0.25	4	109	kept: low statistics
+D0	normDauIPXY	22	24.0	36.0	norm dauImpPar XY	0.25	0.25	9	80	kept: low statistics
+D0	normDauIPXY	23	36.0	50.0	norm dauImpPar XY	0.25	0.25	2	12	kept: low statistics
+D0	normDauIPXY	24	50.0	100.0	norm dauImpPar XY	0.25	0.25	0	6	kept: low statistics
+Dstar	deltaM	0	0.0	0.5	deltaMInvDstar	0.3	0.3	0	0	kept: low statistics
+Dstar	deltaM	1	0.5	1.0	deltaMInvDstar	0.3	0.3	0	0	kept: low statistics
+Dstar	deltaM	2	1.0	1.5	deltaMInvDstar	0.3	0.3	14	20290	kept: low statistics
+Dstar	deltaM	3	1.5	2.0	deltaMInvDstar	0.3	0.1465	80	34966	crossing found
+Dstar	deltaM	4	2.0	2.5	deltaMInvDstar	0.3	0.1465	128	30596	crossing found
+Dstar	deltaM	5	2.5	3.0	deltaMInvDstar	0.3	0.1465	175	20285	crossing found
+Dstar	deltaM	6	3.0	3.5	deltaMInvDstar	0.3	0.1475	155	12385	crossing found
+Dstar	deltaM	7	3.5	4.0	deltaMInvDstar	0.3	0.1465	131	7253	crossing found
+Dstar	deltaM	8	4.0	4.5	deltaMInvDstar	0.3	0.1465	105	4133	crossing found
+Dstar	deltaM	9	4.5	5.0	deltaMInvDstar	0.3	0.147	65	2488	crossing found
+Dstar	deltaM	10	5.0	5.5	deltaMInvDstar	0.3	0.1465	57	1986	crossing found
+Dstar	deltaM	11	5.5	6.0	deltaMInvDstar	0.3	0.1465	50	1143	crossing found
+Dstar	deltaM	12	6.0	6.5	deltaMInvDstar	0.3	0.147	47	720	crossing found
+Dstar	deltaM	13	6.5	7.0	deltaMInvDstar	0.3	0.3	29	378	kept: low statistics
+Dstar	deltaM	14	7.0	7.5	deltaMInvDstar	0.3	0.1465	31	248	crossing found
+Dstar	deltaM	15	7.5	8.0	deltaMInvDstar	0.3	0.3	21	143	kept: low statistics
+Dstar	deltaM	16	8.0	9.0	deltaMInvDstar	0.3	0.1465	31	186	crossing found
+Dstar	deltaM	17	9.0	10.0	deltaMInvDstar	0.3	0.3	17	103	kept: low statistics
+Dstar	deltaM	18	10.0	12.0	deltaMInvDstar	0.3	0.3	20	82	kept: low statistics
+Dstar	deltaM	19	12.0	16.0	deltaMInvDstar	0.3	0.3	13	43	kept: low statistics
+Dstar	deltaM	20	16.0	20.0	deltaMInvDstar	0.3	0.3	7	8	kept: low statistics
+Dstar	deltaM	21	20.0	24.0	deltaMInvDstar	0.3	0.3	1	3	kept: low statistics
+Dstar	deltaM	22	24.0	36.0	deltaMInvDstar	0.3	0.3	0	1	kept: low statistics
+Dstar	deltaM	23	36.0	50.0	deltaMInvDstar	0.3	0.3	1	0	kept: low statistics
+Dstar	deltaM	24	50.0	100.0	deltaMInvDstar	0.3	0.3	0	0	kept: low statistics
+Dstar	ptSoftPi	0	0.0	0.5	ptSoftPiMin	0.0125	0.0125	0	0	kept: low statistics
+Dstar	ptSoftPi	0	0.0	0.5	ptSoftPiMax	0.45	0.45	0	0	kept: low statistics
+Dstar	ptSoftPi	1	0.5	1.0	ptSoftPiMin	0.0125	0.0125	0	0	kept: low statistics
+Dstar	ptSoftPi	1	0.5	1.0	ptSoftPiMax	0.45	0.45	0	0	kept: low statistics
+Dstar	ptSoftPi	2	1.0	1.5	ptSoftPiMin	0.0125	0.0125	14	20290	kept: low statistics
+Dstar	ptSoftPi	2	1.0	1.5	ptSoftPiMax	0.675	0.675	14	20290	kept: low statistics
+Dstar	ptSoftPi	3	1.5	2.0	ptSoftPiMin	0.0125	0.12	80	34966	crossing found
+Dstar	ptSoftPi	3	1.5	2.0	ptSoftPiMax	0.675	0.18	80	34966	crossing found
+Dstar	ptSoftPi	4	2.0	2.5	ptSoftPiMin	0.0125	0.13	128	30596	crossing found
+Dstar	ptSoftPi	4	2.0	2.5	ptSoftPiMax	0.9	0.22	128	30596	crossing found
+Dstar	ptSoftPi	5	2.5	3.0	ptSoftPiMin	0.0125	0.14	175	20285	crossing found
+Dstar	ptSoftPi	5	2.5	3.0	ptSoftPiMax	0.9	0.16	175	20285	crossing found
+Dstar	ptSoftPi	6	3.0	3.5	ptSoftPiMin	0.0125	0.2	155	12385	crossing found
+Dstar	ptSoftPi	6	3.0	3.5	ptSoftPiMax	1.35	0.22	155	12385	crossing found
+Dstar	ptSoftPi	7	3.5	4.0	ptSoftPiMin	0.0125	0.23	131	7253	crossing found
+Dstar	ptSoftPi	7	3.5	4.0	ptSoftPiMax	1.35	0.24	131	7253	crossing found
+Dstar	ptSoftPi	8	4.0	4.5	ptSoftPiMin	0.0125	0.22	105	4133	crossing found
+Dstar	ptSoftPi	8	4.0	4.5	ptSoftPiMax	1.35	0.24	105	4133	crossing found
+Dstar	ptSoftPi	9	4.5	5.0	ptSoftPiMin	0.0125	0.32	65	2488	crossing found
+Dstar	ptSoftPi	9	4.5	5.0	ptSoftPiMax	150	0.34	65	2488	crossing found
+Dstar	ptSoftPi	10	5.0	5.5	ptSoftPiMin	0.0125	0.43	57	1986	crossing found
+Dstar	ptSoftPi	10	5.0	5.5	ptSoftPiMax	150	0.46	57	1986	crossing found
+Dstar	ptSoftPi	11	5.5	6.0	ptSoftPiMin	0.0125	0.34	50	1143	crossing found
+Dstar	ptSoftPi	11	5.5	6.0	ptSoftPiMax	150	0.38	50	1143	crossing found
+Dstar	ptSoftPi	12	6.0	6.5	ptSoftPiMin	0.0125	0.39	47	720	crossing found
+Dstar	ptSoftPi	12	6.0	6.5	ptSoftPiMax	150	0.4	47	720	crossing found
+Dstar	ptSoftPi	13	6.5	7.0	ptSoftPiMin	0.0125	0.0125	29	378	kept: low statistics
+Dstar	ptSoftPi	13	6.5	7.0	ptSoftPiMax	150	150	29	378	kept: low statistics
+Dstar	ptSoftPi	14	7.0	7.5	ptSoftPiMin	0.0125	0.4	31	248	crossing found
+Dstar	ptSoftPi	14	7.0	7.5	ptSoftPiMax	150	0.42	31	248	crossing found
+Dstar	ptSoftPi	15	7.5	8.0	ptSoftPiMin	0.0125	0.0125	21	143	kept: low statistics
+Dstar	ptSoftPi	15	7.5	8.0	ptSoftPiMax	150	150	21	143	kept: low statistics
+Dstar	ptSoftPi	16	8.0	9.0	ptSoftPiMin	0.0125	0.69	31	186	crossing found
+Dstar	ptSoftPi	16	8.0	9.0	ptSoftPiMax	150	0.7	31	186	crossing found
+Dstar	ptSoftPi	17	9.0	10.0	ptSoftPiMin	0.0125	0.0125	17	103	kept: low statistics
+Dstar	ptSoftPi	17	9.0	10.0	ptSoftPiMax	150	150	17	103	kept: low statistics
+Dstar	ptSoftPi	18	10.0	12.0	ptSoftPiMin	0.0125	0.0125	20	82	kept: low statistics
+Dstar	ptSoftPi	18	10.0	12.0	ptSoftPiMax	150	150	20	82	kept: low statistics
+Dstar	ptSoftPi	19	12.0	16.0	ptSoftPiMin	0.0125	0.0125	13	43	kept: low statistics
+Dstar	ptSoftPi	19	12.0	16.0	ptSoftPiMax	150	150	13	43	kept: low statistics
+Dstar	ptSoftPi	20	16.0	20.0	ptSoftPiMin	0.0125	0.0125	7	8	kept: low statistics
+Dstar	ptSoftPi	20	16.0	20.0	ptSoftPiMax	150	150	7	8	kept: low statistics
+Dstar	ptSoftPi	21	20.0	24.0	ptSoftPiMin	0.0125	0.0125	1	3	kept: low statistics
+Dstar	ptSoftPi	21	20.0	24.0	ptSoftPiMax	150	150	1	3	kept: low statistics
+Dstar	ptSoftPi	22	24.0	36.0	ptSoftPiMin	0.0125	0.0125	0	1	kept: low statistics
+Dstar	ptSoftPi	22	24.0	36.0	ptSoftPiMax	150	150	0	1	kept: low statistics
+Dstar	ptSoftPi	23	36.0	50.0	ptSoftPiMin	0.0125	0.0125	1	0	kept: low statistics
+Dstar	ptSoftPi	23	36.0	50.0	ptSoftPiMax	150	150	1	0	kept: low statistics
+Dstar	ptSoftPi	24	50.0	100.0	ptSoftPiMin	0.0125	0.0125	0	0	kept: low statistics
+Dstar	ptSoftPi	24	50.0	100.0	ptSoftPiMax	150	150	0	0	kept: low statistics
+Dstar	d0SoftPi	0	0.0	0.5	d0SoftPi	0.225	0.225	0	0	kept: low statistics
+Dstar	d0SoftPi	1	0.5	1.0	d0SoftPi	0.225	0.225	0	0	kept: low statistics
+Dstar	d0SoftPi	2	1.0	1.5	d0SoftPi	0.225	0.225	14	19847	kept: low statistics
+Dstar	d0SoftPi	3	1.5	2.0	d0SoftPi	0.225	0.008	80	34230	crossing found
+Dstar	d0SoftPi	4	2.0	2.5	d0SoftPi	0.225	0.004	128	29995	crossing found
+Dstar	d0SoftPi	5	2.5	3.0	d0SoftPi	0.225	0.004	175	19930	crossing found
+Dstar	d0SoftPi	6	3.0	3.5	d0SoftPi	0.225	0.01	155	12172	crossing found
+Dstar	d0SoftPi	7	3.5	4.0	d0SoftPi	0.225	0.002	131	7161	crossing found
+Dstar	d0SoftPi	8	4.0	4.5	d0SoftPi	0.225	0.006	105	4093	crossing found
+Dstar	d0SoftPi	9	4.5	5.0	d0SoftPi	0.225	0.008	65	2453	crossing found
+Dstar	d0SoftPi	10	5.0	5.5	d0SoftPi	0.225	0.006	57	1968	crossing found
+Dstar	d0SoftPi	11	5.5	6.0	d0SoftPi	0.225	0.006	50	1134	crossing found
+Dstar	d0SoftPi	12	6.0	6.5	d0SoftPi	0.225	0.006	47	714	crossing found
+Dstar	d0SoftPi	13	6.5	7.0	d0SoftPi	0.225	0.225	29	373	kept: low statistics
+Dstar	d0SoftPi	14	7.0	7.5	d0SoftPi	0.225	0.002	31	247	crossing found
+Dstar	d0SoftPi	15	7.5	8.0	d0SoftPi	0.225	0.225	21	143	kept: low statistics
+Dstar	d0SoftPi	16	8.0	9.0	d0SoftPi	0.225	0.004	31	186	crossing found
+Dstar	d0SoftPi	17	9.0	10.0	d0SoftPi	0.225	0.225	17	103	kept: low statistics
+Dstar	d0SoftPi	18	10.0	12.0	d0SoftPi	0.225	0.225	20	82	kept: low statistics
+Dstar	d0SoftPi	19	12.0	16.0	d0SoftPi	0.225	0.225	13	43	kept: low statistics
+Dstar	d0SoftPi	20	16.0	20.0	d0SoftPi	0.225	0.225	7	8	kept: low statistics
+Dstar	d0SoftPi	21	20.0	24.0	d0SoftPi	0.225	0.225	1	3	kept: low statistics
+Dstar	d0SoftPi	22	24.0	36.0	d0SoftPi	0.225	0.225	0	1	kept: low statistics
+Dstar	d0SoftPi	23	36.0	50.0	d0SoftPi	0.225	0.225	1	0	kept: low statistics
+Dstar	d0SoftPi	24	50.0	100.0	d0SoftPi	0.225	0.225	0	0	kept: low statistics
+Dstar	d0SoftPiNormalised	0	0.0	0.5	d0SoftPiNormalised	1500	1500	0	0	kept: low statistics
+Dstar	d0SoftPiNormalised	1	0.5	1.0	d0SoftPiNormalised	1500	1500	0	0	kept: low statistics
+Dstar	d0SoftPiNormalised	2	1.0	1.5	d0SoftPiNormalised	1500	1500	14	20290	kept: low statistics
+Dstar	d0SoftPiNormalised	3	1.5	2.0	d0SoftPiNormalised	1500	1.5	80	34961	crossing found
+Dstar	d0SoftPiNormalised	4	2.0	2.5	d0SoftPiNormalised	1500	0.25	128	30588	crossing found
+Dstar	d0SoftPiNormalised	5	2.5	3.0	d0SoftPiNormalised	1500	0.5	175	20275	crossing found
+Dstar	d0SoftPiNormalised	6	3.0	3.5	d0SoftPiNormalised	1500	1	155	12361	crossing found
+Dstar	d0SoftPiNormalised	7	3.5	4.0	d0SoftPiNormalised	1500	0.25	131	7238	crossing found
+Dstar	d0SoftPiNormalised	8	4.0	4.5	d0SoftPiNormalised	1500	1	105	4124	crossing found
+Dstar	d0SoftPiNormalised	9	4.5	5.0	d0SoftPiNormalised	1500	0.25	65	2479	crossing found
+Dstar	d0SoftPiNormalised	10	5.0	5.5	d0SoftPiNormalised	1500	1	57	1980	crossing found
+Dstar	d0SoftPiNormalised	11	5.5	6.0	d0SoftPiNormalised	1500	0.75	50	1141	crossing found
+Dstar	d0SoftPiNormalised	12	6.0	6.5	d0SoftPiNormalised	1500	1.25	47	719	crossing found
+Dstar	d0SoftPiNormalised	13	6.5	7.0	d0SoftPiNormalised	1500	1500	29	375	kept: low statistics
+Dstar	d0SoftPiNormalised	14	7.0	7.5	d0SoftPiNormalised	1500	0.5	31	247	crossing found
+Dstar	d0SoftPiNormalised	15	7.5	8.0	d0SoftPiNormalised	1500	1500	21	143	kept: low statistics
+Dstar	d0SoftPiNormalised	16	8.0	9.0	d0SoftPiNormalised	1500	0.625	31	186	crossing found
+Dstar	d0SoftPiNormalised	17	9.0	10.0	d0SoftPiNormalised	1500	1500	17	103	kept: low statistics
+Dstar	d0SoftPiNormalised	18	10.0	12.0	d0SoftPiNormalised	1500	1500	20	82	kept: low statistics
+Dstar	d0SoftPiNormalised	19	12.0	16.0	d0SoftPiNormalised	1500	1500	13	43	kept: low statistics
+Dstar	d0SoftPiNormalised	20	16.0	20.0	d0SoftPiNormalised	1500	1500	7	8	kept: low statistics
+Dstar	d0SoftPiNormalised	21	20.0	24.0	d0SoftPiNormalised	1500	1500	1	3	kept: low statistics
+Dstar	d0SoftPiNormalised	22	24.0	36.0	d0SoftPiNormalised	1500	1500	0	1	kept: low statistics
+Dstar	d0SoftPiNormalised	23	36.0	50.0	d0SoftPiNormalised	1500	1500	1	0	kept: low statistics
+Dstar	d0SoftPiNormalised	24	50.0	100.0	d0SoftPiNormalised	1500	1500	0	0	kept: low statistics
+D0FromDstar	m	0	0.0	0.5	m	0.6	0.6	0	0	kept: low statistics
+D0FromDstar	m	1	0.5	1.0	m	0.6	0.6	0	0	kept: low statistics
+D0FromDstar	m	2	1.0	1.5	m	0.6	0.6	14	20290	kept: low statistics
+D0FromDstar	m	3	1.5	2.0	m	0.6	0.018	80	34966	crossing found
+D0FromDstar	m	4	2.0	2.5	m	0.6	0.015	128	30596	crossing found
+D0FromDstar	m	5	2.5	3.0	m	0.6	0.018	175	20285	crossing found
+D0FromDstar	m	6	3.0	3.5	m	0.6	0.015	155	12385	crossing found
+D0FromDstar	m	7	3.5	4.0	m	0.6	0.021	131	7253	crossing found
+D0FromDstar	m	8	4.0	4.5	m	0.6	0.024	105	4133	crossing found
+D0FromDstar	m	9	4.5	5.0	m	0.6	0.015	65	2488	crossing found
+D0FromDstar	m	10	5.0	5.5	m	0.6	0.021	57	1986	crossing found
+D0FromDstar	m	11	5.5	6.0	m	0.6	0.018	50	1143	crossing found
+D0FromDstar	m	12	6.0	6.5	m	0.6	0.021	47	720	crossing found
+D0FromDstar	m	13	6.5	7.0	m	0.6	0.6	29	378	kept: low statistics
+D0FromDstar	m	14	7.0	7.5	m	0.6	0.009	31	248	crossing found
+D0FromDstar	m	15	7.5	8.0	m	0.6	0.6	21	143	kept: low statistics
+D0FromDstar	m	16	8.0	9.0	m	0.6	0.021	31	186	crossing found
+D0FromDstar	m	17	9.0	10.0	m	0.6	0.6	17	103	kept: low statistics
+D0FromDstar	m	18	10.0	12.0	m	0.6	0.6	20	82	kept: low statistics
+D0FromDstar	m	19	12.0	16.0	m	0.6	0.6	13	43	kept: low statistics
+D0FromDstar	m	20	16.0	20.0	m	0.6	0.6	7	8	kept: low statistics
+D0FromDstar	m	21	20.0	24.0	m	0.6	0.6	1	3	kept: low statistics
+D0FromDstar	m	22	24.0	36.0	m	0.6	0.6	0	1	kept: low statistics
+D0FromDstar	m	23	36.0	50.0	m	0.6	0.6	1	0	kept: low statistics
+D0FromDstar	m	24	50.0	100.0	m	0.6	0.6	0	0	kept: low statistics
+D0FromDstar	DCA	0	0.0	0.5	DCA	0.0525	0.0525	0	0	kept: low statistics
+D0FromDstar	DCA	1	0.5	1.0	DCA	0.0525	0.0525	0	0	kept: low statistics
+D0FromDstar	DCA	2	1.0	1.5	DCA	0.045	0.007	33	31859	crossing found
+D0FromDstar	DCA	3	1.5	2.0	DCA	0.045	0.001	94	36088	crossing found
+D0FromDstar	DCA	4	2.0	2.5	DCA	0.045	0.001	156	27966	crossing found
+D0FromDstar	DCA	5	2.5	3.0	DCA	0.045	0.004	179	17081	crossing found
+D0FromDstar	DCA	6	3.0	3.5	DCA	0.045	0.005	169	9982	crossing found
+D0FromDstar	DCA	7	3.5	4.0	DCA	0.045	0.005	128	5597	crossing found
+D0FromDstar	DCA	8	4.0	4.5	DCA	0.045	0.001	75	3092	crossing found
+D0FromDstar	DCA	9	4.5	5.0	DCA	0.045	0.003	62	2352	crossing found
+D0FromDstar	DCA	10	5.0	5.5	DCA	0.045	0.003	52	1356	crossing found
+D0FromDstar	DCA	11	5.5	6.0	DCA	0.045	0.004	59	804	crossing found
+D0FromDstar	DCA	12	6.0	6.5	DCA	0.045	0.045	28	435	kept: low statistics
+D0FromDstar	DCA	13	6.5	7.0	DCA	0.045	0.001	32	263	crossing found
+D0FromDstar	DCA	14	7.0	7.5	DCA	0.045	0.045	22	145	kept: low statistics
+D0FromDstar	DCA	15	7.5	8.0	DCA	0.045	0.045	20	102	kept: low statistics
+D0FromDstar	DCA	16	8.0	9.0	DCA	0.045	0.045	23	148	kept: low statistics
+D0FromDstar	DCA	17	9.0	10.0	DCA	0.045	0.045	12	64	kept: low statistics
+D0FromDstar	DCA	18	10.0	12.0	DCA	0.045	0.045	18	51	kept: low statistics
+D0FromDstar	DCA	19	12.0	16.0	DCA	0.045	0.045	12	31	kept: low statistics
+D0FromDstar	DCA	20	16.0	20.0	DCA	0.045	0.045	3	9	kept: low statistics
+D0FromDstar	DCA	21	20.0	24.0	DCA	0.045	0.045	0	2	kept: low statistics
+D0FromDstar	DCA	22	24.0	36.0	DCA	0.045	0.045	0	1	kept: low statistics
+D0FromDstar	DCA	23	36.0	50.0	DCA	0.045	0.045	1	0	kept: low statistics
+D0FromDstar	DCA	24	50.0	100.0	DCA	0.045	0.045	0	0	kept: low statistics
+D0FromDstar	cosThetaStar	0	0.0	0.5	cos theta*	0.9	0.9	0	0	kept: low statistics
+D0FromDstar	cosThetaStar	1	0.5	1.0	cos theta*	0.9	0.9	0	0	kept: low statistics
+D0FromDstar	cosThetaStar	2	1.0	1.5	cos theta*	0.9	0.9	14	19928	kept: low statistics
+D0FromDstar	cosThetaStar	3	1.5	2.0	cos theta*	0.9	0.91091	80	34159	crossing found
+D0FromDstar	cosThetaStar	4	2.0	2.5	cos theta*	0.9	0.87087	128	29860	crossing found
+D0FromDstar	cosThetaStar	5	2.5	3.0	cos theta*	0.9	0.78078	175	20096	crossing found
+D0FromDstar	cosThetaStar	6	3.0	3.5	cos theta*	0.9	0.84084	155	12342	crossing found
+D0FromDstar	cosThetaStar	7	3.5	4.0	cos theta*	0.9	0.7007	131	7224	crossing found
+D0FromDstar	cosThetaStar	8	4.0	4.5	cos theta*	0.9	0.89089	105	4101	crossing found
+D0FromDstar	cosThetaStar	9	4.5	5.0	cos theta*	0.9	0.86086	65	2425	crossing found
+D0FromDstar	cosThetaStar	10	5.0	5.5	cos theta*	0.9	0.76076	57	1912	crossing found
+D0FromDstar	cosThetaStar	11	5.5	6.0	cos theta*	0.9	0.87087	50	1111	crossing found
+D0FromDstar	cosThetaStar	12	6.0	6.5	cos theta*	0.9	0.86086	47	695	crossing found
+D0FromDstar	cosThetaStar	13	6.5	7.0	cos theta*	0.9	0.9	29	370	kept: low statistics
+D0FromDstar	cosThetaStar	14	7.0	7.5	cos theta*	0.9	0.93093	31	244	crossing found
+D0FromDstar	cosThetaStar	15	7.5	8.0	cos theta*	0.9	0.9	21	139	kept: low statistics
+D0FromDstar	cosThetaStar	16	8.0	9.0	cos theta*	0.95	0.93093	31	185	crossing found
+D0FromDstar	cosThetaStar	17	9.0	10.0	cos theta*	0.95	0.95	17	100	kept: low statistics
+D0FromDstar	cosThetaStar	18	10.0	12.0	cos theta*	0.95	0.95	20	82	kept: low statistics
+D0FromDstar	cosThetaStar	19	12.0	16.0	cos theta*	1	1	13	41	kept: low statistics
+D0FromDstar	cosThetaStar	20	16.0	20.0	cos theta*	1	1	7	7	kept: low statistics
+D0FromDstar	cosThetaStar	21	20.0	24.0	cos theta*	1	1	1	3	kept: low statistics
+D0FromDstar	cosThetaStar	22	24.0	36.0	cos theta*	1	1	0	1	kept: low statistics
+D0FromDstar	cosThetaStar	23	36.0	50.0	cos theta*	1	1	1	0	kept: low statistics
+D0FromDstar	cosThetaStar	24	50.0	100.0	cos theta*	1	1	0	0	kept: low statistics
+D0FromDstar	ptK	0	0.0	0.5	pT K	0.25	0.25	0	0	kept: low statistics
+D0FromDstar	ptK	1	0.5	1.0	pT K	0.25	0.25	0	0	kept: low statistics
+D0FromDstar	ptK	2	1.0	1.5	pT K	0.2	0.2	14	20290	kept: low statistics
+D0FromDstar	ptK	3	1.5	2.0	pT K	0.2	0.7	80	34966	crossing found
+D0FromDstar	ptK	4	2.0	2.5	pT K	0.35	0.6	128	30596	crossing found
+D0FromDstar	ptK	5	2.5	3.0	pT K	0.35	0.7	175	20285	crossing found
+D0FromDstar	ptK	6	3.0	3.5	pT K	0.35	0.7	155	12385	crossing found
+D0FromDstar	ptK	7	3.5	4.0	pT K	0.35	0.7	131	7253	crossing found
+D0FromDstar	ptK	8	4.0	4.5	pT K	0.35	0.6	105	4133	crossing found
+D0FromDstar	ptK	9	4.5	5.0	pT K	0.35	4.1	65	2488	crossing found
+D0FromDstar	ptK	10	5.0	5.5	pT K	0.35	0.8	57	1986	crossing found
+D0FromDstar	ptK	11	5.5	6.0	pT K	0.35	0.6	50	1143	crossing found
+D0FromDstar	ptK	12	6.0	6.5	pT K	0.35	4.9	47	720	crossing found
+D0FromDstar	ptK	13	6.5	7.0	pT K	0.35	0.35	29	378	kept: low statistics
+D0FromDstar	ptK	14	7.0	7.5	pT K	0.35	3	31	248	crossing found
+D0FromDstar	ptK	15	7.5	8.0	pT K	0.35	0.35	21	143	kept: low statistics
+D0FromDstar	ptK	16	8.0	9.0	pT K	0.35	7.4	31	186	crossing found
+D0FromDstar	ptK	17	9.0	10.0	pT K	0.35	0.35	17	103	kept: low statistics
+D0FromDstar	ptK	18	10.0	12.0	pT K	0.35	0.35	20	82	kept: low statistics
+D0FromDstar	ptK	19	12.0	16.0	pT K	0.35	0.35	13	43	kept: low statistics
+D0FromDstar	ptK	20	16.0	20.0	pT K	0.35	0.35	7	8	kept: low statistics
+D0FromDstar	ptK	21	20.0	24.0	pT K	0.35	0.35	1	2	kept: low statistics
+D0FromDstar	ptK	22	24.0	36.0	pT K	0.35	0.35	0	1	kept: low statistics
+D0FromDstar	ptK	23	36.0	50.0	pT K	0.35	0.35	1	0	kept: low statistics
+D0FromDstar	ptK	24	50.0	100.0	pT K	0.3	0.3	0	0	kept: low statistics
+D0FromDstar	ptPi	0	0.0	0.5	pT Pi	0.25	0.25	0	0	kept: low statistics
+D0FromDstar	ptPi	1	0.5	1.0	pT Pi	0.25	0.25	0	0	kept: low statistics
+D0FromDstar	ptPi	2	1.0	1.5	pT Pi	0.2	0.2	14	20290	kept: low statistics
+D0FromDstar	ptPi	3	1.5	2.0	pT Pi	0.2	0.6	80	34966	crossing found
+D0FromDstar	ptPi	4	2.0	2.5	pT Pi	0.35	1.7	128	30596	crossing found
+D0FromDstar	ptPi	5	2.5	3.0	pT Pi	0.35	0.6	175	20285	crossing found
+D0FromDstar	ptPi	6	3.0	3.5	pT Pi	0.35	0.5	155	12385	crossing found
+D0FromDstar	ptPi	7	3.5	4.0	pT Pi	0.35	0.3	131	7253	crossing found
+D0FromDstar	ptPi	8	4.0	4.5	pT Pi	0.35	0.6	105	4133	crossing found
+D0FromDstar	ptPi	9	4.5	5.0	pT Pi	0.35	0.3	65	2488	crossing found
+D0FromDstar	ptPi	10	5.0	5.5	pT Pi	0.35	4.1	57	1986	crossing found
+D0FromDstar	ptPi	11	5.5	6.0	pT Pi	0.35	2.1	50	1143	crossing found
+D0FromDstar	ptPi	12	6.0	6.5	pT Pi	0.35	3.6	47	720	crossing found
+D0FromDstar	ptPi	13	6.5	7.0	pT Pi	0.35	0.35	29	378	kept: low statistics
+D0FromDstar	ptPi	14	7.0	7.5	pT Pi	0.35	0.7	31	248	crossing found
+D0FromDstar	ptPi	15	7.5	8.0	pT Pi	0.35	0.35	21	143	kept: low statistics
+D0FromDstar	ptPi	16	8.0	9.0	pT Pi	0.35	0.3	31	186	crossing found
+D0FromDstar	ptPi	17	9.0	10.0	pT Pi	0.35	0.35	17	103	kept: low statistics
+D0FromDstar	ptPi	18	10.0	12.0	pT Pi	0.35	0.35	20	82	kept: low statistics
+D0FromDstar	ptPi	19	12.0	16.0	pT Pi	0.35	0.35	13	43	kept: low statistics
+D0FromDstar	ptPi	20	16.0	20.0	pT Pi	0.35	0.35	7	8	kept: low statistics
+D0FromDstar	ptPi	21	20.0	24.0	pT Pi	0.35	0.35	1	3	kept: low statistics
+D0FromDstar	ptPi	22	24.0	36.0	pT Pi	0.35	0.35	0	1	kept: low statistics
+D0FromDstar	ptPi	23	36.0	50.0	pT Pi	0.35	0.35	1	0	kept: low statistics
+D0FromDstar	ptPi	24	50.0	100.0	pT Pi	0.3	0.3	0	0	kept: low statistics
+D0FromDstar	d0K	0	0.0	0.5	d0K	0.15	0.15	0	0	kept: low statistics
+D0FromDstar	d0K	1	0.5	1.0	d0K	0.15	0.15	0	0	kept: low statistics
+D0FromDstar	d0K	2	1.0	1.5	d0K	0.15	0.15	14	20290	kept: low statistics
+D0FromDstar	d0K	3	1.5	2.0	d0K	0.15	0.024	80	34966	crossing found
+D0FromDstar	d0K	4	2.0	2.5	d0K	0.15	0.012	128	30596	crossing found
+D0FromDstar	d0K	5	2.5	3.0	d0K	0.15	0.004	175	20285	crossing found
+D0FromDstar	d0K	6	3.0	3.5	d0K	0.15	0.032	155	12385	crossing found
+D0FromDstar	d0K	7	3.5	4.0	d0K	0.15	0.01	131	7253	crossing found
+D0FromDstar	d0K	8	4.0	4.5	d0K	0.15	0.012	105	4133	crossing found
+D0FromDstar	d0K	9	4.5	5.0	d0K	0.15	0.016	65	2488	crossing found
+D0FromDstar	d0K	10	5.0	5.5	d0K	0.15	0.018	57	1986	crossing found
+D0FromDstar	d0K	11	5.5	6.0	d0K	0.15	0.006	50	1143	crossing found
+D0FromDstar	d0K	12	6.0	6.5	d0K	0.15	0.004	47	720	crossing found
+D0FromDstar	d0K	13	6.5	7.0	d0K	0.15	0.15	29	378	kept: low statistics
+D0FromDstar	d0K	14	7.0	7.5	d0K	0.15	0.15	31	248	kept: no suitable crossing or window
+D0FromDstar	d0K	15	7.5	8.0	d0K	0.15	0.15	21	143	kept: low statistics
+D0FromDstar	d0K	16	8.0	9.0	d0K	0.15	0.014	31	186	crossing found
+D0FromDstar	d0K	17	9.0	10.0	d0K	0.15	0.15	17	103	kept: low statistics
+D0FromDstar	d0K	18	10.0	12.0	d0K	0.15	0.15	20	82	kept: low statistics
+D0FromDstar	d0K	19	12.0	16.0	d0K	0.15	0.15	13	43	kept: low statistics
+D0FromDstar	d0K	20	16.0	20.0	d0K	0.15	0.15	7	8	kept: low statistics
+D0FromDstar	d0K	21	20.0	24.0	d0K	0.15	0.15	1	3	kept: low statistics
+D0FromDstar	d0K	22	24.0	36.0	d0K	0.15	0.15	0	1	kept: low statistics
+D0FromDstar	d0K	23	36.0	50.0	d0K	0.15	0.15	1	0	kept: low statistics
+D0FromDstar	d0K	24	50.0	100.0	d0K	0.15	0.15	0	0	kept: low statistics
+D0FromDstar	d0pi	0	0.0	0.5	d0pi	0.15	0.15	0	0	kept: low statistics
+D0FromDstar	d0pi	1	0.5	1.0	d0pi	0.15	0.15	0	0	kept: low statistics
+D0FromDstar	d0pi	2	1.0	1.5	d0pi	0.15	0.15	14	20290	kept: low statistics
+D0FromDstar	d0pi	3	1.5	2.0	d0pi	0.15	0.026	80	34966	crossing found
+D0FromDstar	d0pi	4	2.0	2.5	d0pi	0.15	0.03	128	30596	crossing found
+D0FromDstar	d0pi	5	2.5	3.0	d0pi	0.15	0.026	175	20285	crossing found
+D0FromDstar	d0pi	6	3.0	3.5	d0pi	0.15	0.024	155	12385	crossing found
+D0FromDstar	d0pi	7	3.5	4.0	d0pi	0.15	0.036	131	7253	crossing found
+D0FromDstar	d0pi	8	4.0	4.5	d0pi	0.15	0.004	105	4133	crossing found
+D0FromDstar	d0pi	9	4.5	5.0	d0pi	0.15	0.008	65	2488	crossing found
+D0FromDstar	d0pi	10	5.0	5.5	d0pi	0.15	0.008	57	1986	crossing found
+D0FromDstar	d0pi	11	5.5	6.0	d0pi	0.15	0.008	50	1143	crossing found
+D0FromDstar	d0pi	12	6.0	6.5	d0pi	0.15	0.016	47	720	crossing found
+D0FromDstar	d0pi	13	6.5	7.0	d0pi	0.15	0.15	29	378	kept: low statistics
+D0FromDstar	d0pi	14	7.0	7.5	d0pi	0.15	0.02	31	248	crossing found
+D0FromDstar	d0pi	15	7.5	8.0	d0pi	0.15	0.15	21	143	kept: low statistics
+D0FromDstar	d0pi	16	8.0	9.0	d0pi	0.15	0.018	31	186	crossing found
+D0FromDstar	d0pi	17	9.0	10.0	d0pi	0.15	0.15	17	103	kept: low statistics
+D0FromDstar	d0pi	18	10.0	12.0	d0pi	0.15	0.15	20	82	kept: low statistics
+D0FromDstar	d0pi	19	12.0	16.0	d0pi	0.15	0.15	13	43	kept: low statistics
+D0FromDstar	d0pi	20	16.0	20.0	d0pi	0.15	0.15	7	8	kept: low statistics
+D0FromDstar	d0pi	21	20.0	24.0	d0pi	0.15	0.15	1	3	kept: low statistics
+D0FromDstar	d0pi	22	24.0	36.0	d0pi	0.15	0.15	0	1	kept: low statistics
+D0FromDstar	d0pi	23	36.0	50.0	d0pi	0.15	0.15	1	0	kept: low statistics
+D0FromDstar	d0pi	24	50.0	100.0	d0pi	0.15	0.15	0	0	kept: low statistics
+D0FromDstar	d0d0	0	0.0	0.5	d0d0	0	0	0	0	kept: low statistics
+D0FromDstar	d0d0	1	0.5	1.0	d0d0	0	0	0	0	kept: low statistics
+D0FromDstar	d0d0	2	1.0	1.5	d0d0	0	-1.517883041e-18	33	31866	crossing found
+D0FromDstar	d0d0	3	1.5	2.0	d0d0	0	-1.517883041e-18	94	36088	crossing found
+D0FromDstar	d0d0	4	2.0	2.5	d0d0	0	-1.517883041e-18	156	27966	crossing found
+D0FromDstar	d0d0	5	2.5	3.0	d0d0	0	-1.517883041e-18	179	17081	crossing found
+D0FromDstar	d0d0	6	3.0	3.5	d0d0	0	-1.517883041e-18	169	9984	crossing found
+D0FromDstar	d0d0	7	3.5	4.0	d0d0	0	-1.517883041e-18	128	5600	crossing found
+D0FromDstar	d0d0	8	4.0	4.5	d0d0	0	-1.517883041e-18	75	3092	crossing found
+D0FromDstar	d0d0	9	4.5	5.0	d0d0	0	-1.517883041e-18	62	2352	crossing found
+D0FromDstar	d0d0	10	5.0	5.5	d0d0	0	-1.517883041e-18	52	1356	crossing found
+D0FromDstar	d0d0	11	5.5	6.0	d0d0	0	-1.517883041e-18	59	804	crossing found
+D0FromDstar	d0d0	12	6.0	6.5	d0d0	0	0	28	435	kept: low statistics
+D0FromDstar	d0d0	13	6.5	7.0	d0d0	0	-1.517883041e-18	32	263	crossing found
+D0FromDstar	d0d0	14	7.0	7.5	d0d0	0	0	22	145	kept: low statistics
+D0FromDstar	d0d0	15	7.5	8.0	d0d0	0	0	20	102	kept: low statistics
+D0FromDstar	d0d0	16	8.0	9.0	d0d0	0	0	23	148	kept: low statistics
+D0FromDstar	d0d0	17	9.0	10.0	d0d0	0	0	12	64	kept: low statistics
+D0FromDstar	d0d0	18	10.0	12.0	d0d0	0	0	18	51	kept: low statistics
+D0FromDstar	d0d0	19	12.0	16.0	d0d0	0.00015	0.00015	12	31	kept: low statistics
+D0FromDstar	d0d0	20	16.0	20.0	d0d0	0.014999985	0.014999985	3	9	kept: low statistics
+D0FromDstar	d0d0	21	20.0	24.0	d0d0	0.014999985	0.014999985	0	2	kept: low statistics
+D0FromDstar	d0d0	22	24.0	36.0	d0d0	0.014999985	0.014999985	0	1	kept: low statistics
+D0FromDstar	d0d0	23	36.0	50.0	d0d0	0.014999985	0.014999985	1	0	kept: low statistics
+D0FromDstar	d0d0	24	50.0	100.0	d0d0	0.014999985	0.014999985	0	0	kept: low statistics
+D0FromDstar	cpa	0	0.0	0.5	cos pointing angle	0.6	0.6	0	0	kept: low statistics
+D0FromDstar	cpa	1	0.5	1.0	cos pointing angle	0.6	0.6	0	0	kept: low statistics
+D0FromDstar	cpa	2	1.0	1.5	cos pointing angle	0.6	0.9737	33	31866	crossing found
+D0FromDstar	cpa	3	1.5	2.0	cos pointing angle	0.6	0.9555	94	36088	crossing found
+D0FromDstar	cpa	4	2.0	2.5	cos pointing angle	0.8	0.9646	156	27966	crossing found
+D0FromDstar	cpa	5	2.5	3.0	cos pointing angle	0.8	0.9737	179	17081	crossing found
+D0FromDstar	cpa	6	3.0	3.5	cos pointing angle	0.7	0.9737	169	9984	crossing found
+D0FromDstar	cpa	7	3.5	4.0	cos pointing angle	0.7	0.9737	128	5600	crossing found
+D0FromDstar	cpa	8	4.0	4.5	cos pointing angle	0.7	0.9737	75	3092	crossing found
+D0FromDstar	cpa	9	4.5	5.0	cos pointing angle	0.7	0.9828	62	2352	crossing found
+D0FromDstar	cpa	10	5.0	5.5	cos pointing angle	0.7	0.9919	52	1356	crossing found
+D0FromDstar	cpa	11	5.5	6.0	cos pointing angle	0.7	0.9919	59	804	crossing found
+D0FromDstar	cpa	12	6.0	6.5	cos pointing angle	0.7	0.7	28	435	kept: low statistics
+D0FromDstar	cpa	13	6.5	7.0	cos pointing angle	0.7	0.9919	32	263	crossing found
+D0FromDstar	cpa	14	7.0	7.5	cos pointing angle	0.7	0.7	22	145	kept: low statistics
+D0FromDstar	cpa	15	7.5	8.0	cos pointing angle	0.7	0.7	20	102	kept: low statistics
+D0FromDstar	cpa	16	8.0	9.0	cos pointing angle	0.7	0.7	23	148	kept: low statistics
+D0FromDstar	cpa	17	9.0	10.0	cos pointing angle	0.7	0.7	12	64	kept: low statistics
+D0FromDstar	cpa	18	10.0	12.0	cos pointing angle	0.7	0.7	18	51	kept: low statistics
+D0FromDstar	cpa	19	12.0	16.0	cos pointing angle	0.7	0.7	12	31	kept: low statistics
+D0FromDstar	cpa	20	16.0	20.0	cos pointing angle	0.7	0.7	3	9	kept: low statistics
+D0FromDstar	cpa	21	20.0	24.0	cos pointing angle	0.7	0.7	0	2	kept: low statistics
+D0FromDstar	cpa	22	24.0	36.0	cos pointing angle	0.7	0.7	0	1	kept: low statistics
+D0FromDstar	cpa	23	36.0	50.0	cos pointing angle	0.7	0.7	1	0	kept: low statistics
+D0FromDstar	cpa	24	50.0	100.0	cos pointing angle	0.6	0.6	0	0	kept: low statistics
+D0FromDstar	cpaXY	0	0.0	0.5	cos pointing angle xy	-1	-1	0	0	kept: low statistics
+D0FromDstar	cpaXY	1	0.5	1.0	cos pointing angle xy	-1	-1	0	0	kept: low statistics
+D0FromDstar	cpaXY	2	1.0	1.5	cos pointing angle xy	-1	0.9919	33	31866	crossing found
+D0FromDstar	cpaXY	3	1.5	2.0	cos pointing angle xy	-1	0.9828	94	36088	crossing found
+D0FromDstar	cpaXY	4	2.0	2.5	cos pointing angle xy	-1	0.9919	156	27966	crossing found
+D0FromDstar	cpaXY	5	2.5	3.0	cos pointing angle xy	-1	0.9828	179	17081	crossing found
+D0FromDstar	cpaXY	6	3.0	3.5	cos pointing angle xy	-1	0.9828	169	9984	crossing found
+D0FromDstar	cpaXY	7	3.5	4.0	cos pointing angle xy	-1	0.9919	128	5600	crossing found
+D0FromDstar	cpaXY	8	4.0	4.5	cos pointing angle xy	-1	0.9828	75	3092	crossing found
+D0FromDstar	cpaXY	9	4.5	5.0	cos pointing angle xy	-1	0.9919	62	2352	crossing found
+D0FromDstar	cpaXY	10	5.0	5.5	cos pointing angle xy	-1	0.9919	52	1356	crossing found
+D0FromDstar	cpaXY	11	5.5	6.0	cos pointing angle xy	-1	0.9919	59	804	crossing found
+D0FromDstar	cpaXY	12	6.0	6.5	cos pointing angle xy	-1	-1	28	435	kept: low statistics
+D0FromDstar	cpaXY	13	6.5	7.0	cos pointing angle xy	-1	0.9919	32	263	crossing found
+D0FromDstar	cpaXY	14	7.0	7.5	cos pointing angle xy	-1	-1	22	145	kept: low statistics
+D0FromDstar	cpaXY	15	7.5	8.0	cos pointing angle xy	-1	-1	20	102	kept: low statistics
+D0FromDstar	cpaXY	16	8.0	9.0	cos pointing angle xy	-1	-1	23	148	kept: low statistics
+D0FromDstar	cpaXY	17	9.0	10.0	cos pointing angle xy	-1	-1	12	64	kept: low statistics
+D0FromDstar	cpaXY	18	10.0	12.0	cos pointing angle xy	-1	-1	18	51	kept: low statistics
+D0FromDstar	cpaXY	19	12.0	16.0	cos pointing angle xy	-1	-1	12	31	kept: low statistics
+D0FromDstar	cpaXY	20	16.0	20.0	cos pointing angle xy	-1	-1	3	9	kept: low statistics
+D0FromDstar	cpaXY	21	20.0	24.0	cos pointing angle xy	-1	-1	0	2	kept: low statistics
+D0FromDstar	cpaXY	22	24.0	36.0	cos pointing angle xy	-1	-1	0	1	kept: low statistics
+D0FromDstar	cpaXY	23	36.0	50.0	cos pointing angle xy	-1	-1	1	0	kept: low statistics
+D0FromDstar	cpaXY	24	50.0	100.0	cos pointing angle xy	-1	-1	0	0	kept: low statistics
+D0FromDstar	normDecLenXY	0	0.0	0.5	min norm decay length XY	0	0	0	0	kept: low statistics
+D0FromDstar	normDecLenXY	1	0.5	1.0	min norm decay length XY	0	0	0	0	kept: low statistics
+D0FromDstar	normDecLenXY	2	1.0	1.5	min norm decay length XY	0	1.6	33	31774	crossing found
+D0FromDstar	normDecLenXY	3	1.5	2.0	min norm decay length XY	0	2	94	35980	crossing found
+D0FromDstar	normDecLenXY	4	2.0	2.5	min norm decay length XY	0	2.4	156	27907	crossing found
+D0FromDstar	normDecLenXY	5	2.5	3.0	min norm decay length XY	0	2.8	179	17062	crossing found
+D0FromDstar	normDecLenXY	6	3.0	3.5	min norm decay length XY	0	3.2	169	9963	crossing found
+D0FromDstar	normDecLenXY	7	3.5	4.0	min norm decay length XY	0	4	128	5573	crossing found
+D0FromDstar	normDecLenXY	8	4.0	4.5	min norm decay length XY	0	2.8	75	3081	crossing found
+D0FromDstar	normDecLenXY	9	4.5	5.0	min norm decay length XY	0	1.6	62	2341	crossing found
+D0FromDstar	normDecLenXY	10	5.0	5.5	min norm decay length XY	0	4	52	1350	crossing found
+D0FromDstar	normDecLenXY	11	5.5	6.0	min norm decay length XY	0	2.8	59	801	crossing found
+D0FromDstar	normDecLenXY	12	6.0	6.5	min norm decay length XY	0	0	28	435	kept: low statistics
+D0FromDstar	normDecLenXY	13	6.5	7.0	min norm decay length XY	0	2.4	32	263	crossing found
+D0FromDstar	normDecLenXY	14	7.0	7.5	min norm decay length XY	0	0	22	145	kept: low statistics
+D0FromDstar	normDecLenXY	15	7.5	8.0	min norm decay length XY	0	0	20	102	kept: low statistics
+D0FromDstar	normDecLenXY	16	8.0	9.0	min norm decay length XY	0	0	23	148	kept: low statistics
+D0FromDstar	normDecLenXY	17	9.0	10.0	min norm decay length XY	0	0	12	64	kept: low statistics
+D0FromDstar	normDecLenXY	18	10.0	12.0	min norm decay length XY	0	0	18	50	kept: low statistics
+D0FromDstar	normDecLenXY	19	12.0	16.0	min norm decay length XY	0	0	12	31	kept: low statistics
+D0FromDstar	normDecLenXY	20	16.0	20.0	min norm decay length XY	0	0	3	9	kept: low statistics
+D0FromDstar	normDecLenXY	21	20.0	24.0	min norm decay length XY	0	0	0	2	kept: low statistics
+D0FromDstar	normDecLenXY	22	24.0	36.0	min norm decay length XY	0	0	0	1	kept: low statistics
+D0FromDstar	normDecLenXY	23	36.0	50.0	min norm decay length XY	0	0	1	0	kept: low statistics
+D0FromDstar	normDecLenXY	24	50.0	100.0	min norm decay length XY	0	0	0	0	kept: low statistics
+D0FromDstar	decLen	0	0.0	0.5	min decay length	0	0	0	0	kept: low statistics
+D0FromDstar	decLen	0	0.0	0.5	max decay length	15	15	0	0	kept: low statistics
+D0FromDstar	decLen	1	0.5	1.0	min decay length	0	0	0	0	kept: low statistics
+D0FromDstar	decLen	1	0.5	1.0	max decay length	15	15	0	0	kept: low statistics
+D0FromDstar	decLen	2	1.0	1.5	min decay length	0	0.008	32	30500	crossing found
+D0FromDstar	decLen	2	1.0	1.5	max decay length	15	0.056	32	30500	crossing found
+D0FromDstar	decLen	3	1.5	2.0	min decay length	0	0.008	93	34922	crossing found
+D0FromDstar	decLen	3	1.5	2.0	max decay length	15	0.04	93	34922	crossing found
+D0FromDstar	decLen	4	2.0	2.5	min decay length	0	0.008	155	27329	crossing found
+D0FromDstar	decLen	4	2.0	2.5	max decay length	15	0.072	155	27329	crossing found
+D0FromDstar	decLen	5	2.5	3.0	min decay length	0	0.008	179	16743	crossing found
+D0FromDstar	decLen	5	2.5	3.0	max decay length	15	0.056	179	16743	crossing found
+D0FromDstar	decLen	6	3.0	3.5	min decay length	0	0.008	168	9732	crossing found
+D0FromDstar	decLen	6	3.0	3.5	max decay length	15	0.048	168	9732	crossing found
+D0FromDstar	decLen	7	3.5	4.0	min decay length	0	0.008	127	5489	crossing found
+D0FromDstar	decLen	7	3.5	4.0	max decay length	15	0.056	127	5489	crossing found
+D0FromDstar	decLen	8	4.0	4.5	min decay length	0	0.008	75	3032	crossing found
+D0FromDstar	decLen	8	4.0	4.5	max decay length	15	0.056	75	3032	crossing found
+D0FromDstar	decLen	9	4.5	5.0	min decay length	0	0.008	62	2323	crossing found
+D0FromDstar	decLen	9	4.5	5.0	max decay length	15	0.048	62	2323	crossing found
+D0FromDstar	decLen	10	5.0	5.5	min decay length	0	0.008	52	1329	crossing found
+D0FromDstar	decLen	10	5.0	5.5	max decay length	15	0.056	52	1329	crossing found
+D0FromDstar	decLen	11	5.5	6.0	min decay length	0	0	59	790	kept: no suitable crossing or window
+D0FromDstar	decLen	11	5.5	6.0	max decay length	15	15	59	790	kept: no suitable crossing or window
+D0FromDstar	decLen	12	6.0	6.5	min decay length	0	0	28	428	kept: low statistics
+D0FromDstar	decLen	12	6.0	6.5	max decay length	15	15	28	428	kept: low statistics
+D0FromDstar	decLen	13	6.5	7.0	min decay length	0	0.016	32	260	crossing found
+D0FromDstar	decLen	13	6.5	7.0	max decay length	15	0.048	32	260	crossing found
+D0FromDstar	decLen	14	7.0	7.5	min decay length	0	0	22	145	kept: low statistics
+D0FromDstar	decLen	14	7.0	7.5	max decay length	15	15	22	145	kept: low statistics
+D0FromDstar	decLen	15	7.5	8.0	min decay length	0	0	20	100	kept: low statistics
+D0FromDstar	decLen	15	7.5	8.0	max decay length	15	15	20	100	kept: low statistics
+D0FromDstar	decLen	16	8.0	9.0	min decay length	0	0	23	144	kept: low statistics
+D0FromDstar	decLen	16	8.0	9.0	max decay length	15	15	23	144	kept: low statistics
+D0FromDstar	decLen	17	9.0	10.0	min decay length	0	0	12	64	kept: low statistics
+D0FromDstar	decLen	17	9.0	10.0	max decay length	15	15	12	64	kept: low statistics
+D0FromDstar	decLen	18	10.0	12.0	min decay length	0	0	18	50	kept: low statistics
+D0FromDstar	decLen	18	10.0	12.0	max decay length	15	15	18	50	kept: low statistics
+D0FromDstar	decLen	19	12.0	16.0	min decay length	0	0	11	31	kept: low statistics
+D0FromDstar	decLen	19	12.0	16.0	max decay length	15	15	11	31	kept: low statistics
+D0FromDstar	decLen	20	16.0	20.0	min decay length	0	0	3	7	kept: low statistics
+D0FromDstar	decLen	20	16.0	20.0	max decay length	15	15	3	7	kept: low statistics
+D0FromDstar	decLen	21	20.0	24.0	min decay length	0	0	0	2	kept: low statistics
+D0FromDstar	decLen	21	20.0	24.0	max decay length	15	15	0	2	kept: low statistics
+D0FromDstar	decLen	22	24.0	36.0	min decay length	0	0	0	1	kept: low statistics
+D0FromDstar	decLen	22	24.0	36.0	max decay length	15	15	0	1	kept: low statistics
+D0FromDstar	decLen	23	36.0	50.0	min decay length	0	0	1	0	kept: low statistics
+D0FromDstar	decLen	23	36.0	50.0	max decay length	15	15	1	0	kept: low statistics
+D0FromDstar	decLen	24	50.0	100.0	min decay length	0	0	0	0	kept: low statistics
+D0FromDstar	decLen	24	50.0	100.0	max decay length	15	15	0	0	kept: low statistics
+D0FromDstar	decLenXY	0	0.0	0.5	max decay length XY	15	15	0	0	kept: low statistics
+D0FromDstar	decLenXY	1	0.5	1.0	max decay length XY	15	15	0	0	kept: low statistics
+D0FromDstar	decLenXY	2	1.0	1.5	max decay length XY	15	0.056	33	31800	crossing found
+D0FromDstar	decLenXY	3	1.5	2.0	max decay length XY	15	0.04	94	36010	crossing found
+D0FromDstar	decLenXY	4	2.0	2.5	max decay length XY	15	0.048	156	27927	crossing found
+D0FromDstar	decLenXY	5	2.5	3.0	max decay length XY	15	0.056	179	17071	crossing found
+D0FromDstar	decLenXY	6	3.0	3.5	max decay length XY	15	0.056	169	9971	crossing found
+D0FromDstar	decLenXY	7	3.5	4.0	max decay length XY	15	0.064	128	5575	crossing found
+D0FromDstar	decLenXY	8	4.0	4.5	max decay length XY	15	0.056	75	3085	crossing found
+D0FromDstar	decLenXY	9	4.5	5.0	max decay length XY	15	0.048	62	2347	crossing found
+D0FromDstar	decLenXY	10	5.0	5.5	max decay length XY	15	0.056	52	1350	crossing found
+D0FromDstar	decLenXY	11	5.5	6.0	max decay length XY	15	0.064	59	802	crossing found
+D0FromDstar	decLenXY	12	6.0	6.5	max decay length XY	15	15	28	435	kept: low statistics
+D0FromDstar	decLenXY	13	6.5	7.0	max decay length XY	15	15	32	263	kept: no suitable crossing or window
+D0FromDstar	decLenXY	14	7.0	7.5	max decay length XY	15	15	22	145	kept: low statistics
+D0FromDstar	decLenXY	15	7.5	8.0	max decay length XY	15	15	20	102	kept: low statistics
+D0FromDstar	decLenXY	16	8.0	9.0	max decay length XY	15	15	23	148	kept: low statistics
+D0FromDstar	decLenXY	17	9.0	10.0	max decay length XY	15	15	12	64	kept: low statistics
+D0FromDstar	decLenXY	18	10.0	12.0	max decay length XY	15	15	18	51	kept: low statistics
+D0FromDstar	decLenXY	19	12.0	16.0	max decay length XY	15	15	12	31	kept: low statistics
+D0FromDstar	decLenXY	20	16.0	20.0	max decay length XY	15	15	3	9	kept: low statistics
+D0FromDstar	decLenXY	21	20.0	24.0	max decay length XY	15	15	0	2	kept: low statistics
+D0FromDstar	decLenXY	22	24.0	36.0	max decay length XY	15	15	0	1	kept: low statistics
+D0FromDstar	decLenXY	23	36.0	50.0	max decay length XY	15	15	1	0	kept: low statistics
+D0FromDstar	decLenXY	24	50.0	100.0	max decay length XY	15	15	0	0	kept: low statistics

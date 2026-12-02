@@ -259,6 +259,13 @@ struct HfTaskD0Dstar {
 
     registry.add("hMassD0RecoSelected", "Selected reconstructed D^{0} and #bar{D}^{0};M(K#pi) (GeV/c^{2});Selected hypotheses", HistType::kTH1F, {{500, 1.4, 2.4}});
     registry.add("hMassDstarRecoSelected", "Selected reconstructed D*^{#pm};M(K#pi#pi_{s}) (GeV/c^{2});Candidates", HistType::kTH1F, {{600, 1.5, 2.7}});
+    registry.add("hMcPairTruthStatus", "Selected reconstructed pairs;Truth-match category;Hypotheses", HistType::kTH1F, {{4, -0.5, 3.5}});
+   
+    auto* pairTruthAxis = registry.get<TH1>(HIST("hMcPairTruthStatus"))->GetXaxis();
+    pairTruthAxis->SetBinLabel(1, "Neither matched");
+    pairTruthAxis->SetBinLabel(2, "Only D^{0} matched");
+    pairTruthAxis->SetBinLabel(3, "Only D* matched");
+    pairTruthAxis->SetBinLabel(4, "Both matched");
 
     registry.add("hMassD0GenSelected", "Selected generated D^{0} and #bar{D}^{0};M(D^{0}) (GeV/c^{2});Particles", HistType::kTH1F, {{500, 1.4, 2.4}});
     registry.add("hMassDstarGenSelected", "Selected generated D*^{#pm};M(D*) (GeV/c^{2});Particles", HistType::kTH1F, {{600, 1.5, 2.7}});
@@ -282,6 +289,13 @@ struct HfTaskD0Dstar {
     recoFlowAxis->SetBinLabel(7, "Distinct tracks");
     recoFlowAxis->SetBinLabel(8, "Rapidity hypotheses");
 
+    registry.add("hTccPairFlowMcMatched", "Truth-matched reconstructed D^{0}D* cut flow;Stage;Matched pairs", HistType::kTH1D, {{4, 0.5, 4.5}});
+    auto* matchedPairAxis = registry.get<TH1>(HIST("hTccPairFlowMcMatched"))->GetXaxis();
+    matchedPairAxis->SetBinLabel(1, "Same reco collision");
+    matchedPairAxis->SetBinLabel(2, "Distinct tracks");
+    matchedPairAxis->SetBinLabel(3, "Correct D0 hypothesis selected");
+    matchedPairAxis->SetBinLabel(4, "Pair rapidity");
+
     //Registering Histograms for checking cuts
     if (doprocessMcWithDCAFitterN || doprocessMcWithDCAFitterNCent || doprocessMcWithKFParticle ||
     doprocessMcWithDCAFitterNMl || doprocessMcWithDCAFitterNMlCent || doprocessMcWithKFParticleMl) {
@@ -291,6 +305,9 @@ struct HfTaskD0Dstar {
       const AxisSpec axisPtD0FromDstarQA{hf_cuts_d0_to_pi_k::vecBinsPt, "D^{0} daughter p_{T} (GeV/c)"};
 
       // Standalone D0: signal and background.
+      registry.add("QA/D0/Sig/ptD0", "Truth-matched D^{0} before selection;D^{0} p_{T} (GeV/c);Candidates", HistType::kTH1F, {axisPtD0QA});
+      registry.add("QA/D0/Sig/ptD0Selected", "Truth-matched D^{0} after selection;D^{0} p_{T} (GeV/c);Candidates", HistType::kTH1F, {axisPtD0QA});
+      
       registry.add("QA/D0/Sig/m", "D^{0} signal;|M(K#pi)-m_{D^{0}}| (GeV/c^{2});D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.75}, axisPtD0QA});
       registry.add("QA/D0/Bkg/m", "D^{0} background;|M(K#pi)-m_{D^{0}}| (GeV/c^{2});D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.75}, axisPtD0QA});
 
@@ -1080,6 +1097,13 @@ struct HfTaskD0Dstar {
           registry.fill(HIST("hMassD0RecoSelected"), mass);
         }
 
+        if (matchedHypothesis) {
+          registry.fill(HIST("QA/D0/Sig/ptD0"), ptD0);
+          if (passesD0Selection) {
+            registry.fill(HIST("QA/D0/Sig/ptD0Selected"), ptD0);
+          }
+        }
+
         const double massDifference = std::abs(mass - o2::constants::physics::MassD0);
         const double absCosThetaStar = std::abs(isD0 ? HfHelper::cosThetaStarD0(d0) : HfHelper::cosThetaStarD0bar(d0));
 
@@ -1192,7 +1216,8 @@ struct HfTaskD0Dstar {
       const double massDstar = expectedDstarSign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
       registry.fill(HIST("hMassDstarRecoSelected"), massDstar);
 
-      if (dstar.isRecoD0Flag() && static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar) {
+      const bool dstarMatchesPairSign = static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar;
+      if (dstar.isRecoD0Flag() && dstarMatchesPairSign) {
         registry.fill(HIST("QA/Dstar/Sig/ptDstarSelected"), dstar.pt());
       }
 
@@ -1212,22 +1237,41 @@ struct HfTaskD0Dstar {
         }
         registry.fill(HIST("hTccPairFlowMc"), 5.);
 
+        const int d0MatchFlagForPair = dstarMatchesPairSign ? static_cast<int>(d0.flagMcMatchRec()) : 0;
+        const bool bothConstituentsMatch = std::abs(d0MatchFlagForPair) == channelD0;
+        if (bothConstituentsMatch) {
+          registry.fill(HIST("hTccPairFlowMcMatched"), 1.);
+        }
+
         const bool passesD0 = d0.isSelD0() >= selectionFlagD0;
         const bool passesD0bar = d0.isSelD0bar() >= selectionFlagD0bar;
+        const bool passesEitherD0 = passesD0 || passesD0bar;
 
-        if (!passesD0 && !passesD0bar) {
+        if (passesEitherD0) {
+          registry.fill(HIST("hTccPairFlowMc"), 6.);
+        } else if (!bothConstituentsMatch) {
           continue;
         }
-        registry.fill(HIST("hTccPairFlowMc"), 6.);
 
+        // Test track sharing for the matched diagnostics even when the D0 failed selection.
+        const bool sharesTracks = d0.prong0Id() == dstar.prong0Id() ||
+                                  d0.prong0Id() == dstar.prong1Id() ||
+                                  d0.prong0Id() == dstar.prongPiId() ||
+                                  d0.prong1Id() == dstar.prong0Id() ||
+                                  d0.prong1Id() == dstar.prong1Id() ||
+                                  d0.prong1Id() == dstar.prongPiId();
+        if (sharesTracks) {
+          continue;
+        }
 
-        // Reject shared tracks.
-        if (d0.prong0Id() == dstar.prong0Id() ||
-            d0.prong0Id() == dstar.prong1Id() ||
-            d0.prong0Id() == dstar.prongPiId() ||
-            d0.prong1Id() == dstar.prong0Id() ||
-            d0.prong1Id() == dstar.prong1Id() ||
-            d0.prong1Id() == dstar.prongPiId()) {
+        if (bothConstituentsMatch) {
+          registry.fill(HIST("hTccPairFlowMcMatched"), 2.);
+          if (d0MatchFlagForPair > 0 ? passesD0 : passesD0bar) {
+            registry.fill(HIST("hTccPairFlowMcMatched"), 3.);
+          }
+        }
+
+        if (!passesEitherD0) {
           continue;
         }
         registry.fill(HIST("hTccPairFlowMc"), 7.);
@@ -1261,10 +1305,18 @@ struct HfTaskD0Dstar {
           }
           registry.fill(HIST("hTccPairFlowMc"), 8.);
 
+          if (d0MatchFlagForPair == expectedD0Sign * channelD0) {
+            registry.fill(HIST("hTccPairFlowMcMatched"), 4.);
+          }
+
           //Inclusive reconstructed pairs
           registry.fill(HIST("hMassTcc"), massTcc);
           registry.fill(HIST("hPtTcc"), ptTcc);
           registry.fill(HIST("hMassVsPtTcc"), massTcc, ptTcc);
+
+          const bool matchedD0 = static_cast<int>(d0.flagMcMatchRec()) == expectedD0Sign * channelD0;
+          const bool matchedDstar = static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar;
+          registry.fill(HIST("hMcPairTruthStatus"), static_cast<int>(matchedD0) + 2 * static_cast<int>(matchedDstar));
 
         } //Close flavour-hypothesis loop
       } //Close D0 candidate Loop
