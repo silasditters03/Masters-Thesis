@@ -1,0 +1,107 @@
+{
+  "track-selection": {"isRun3":"true","itsMatching":"1"},
+  "propagation-service": {"processRealData":"false","processMonteCarlo":"true","useTrackTuner":"false"},
+  "hf-task-d0-dstar": {
+    "processDataWithDCAFitterN":"false",
+    "processDataWithDCAFitterNCent":"false",
+    "processDataWithKFParticle":"false",
+    "processDataWithDCAFitterNMl":"false",
+    "processDataWithDCAFitterNMlCent":"false",
+    "processDataWithKFParticleMl":"false",
+    "processMcWithDCAFitterN":"true",
+    "processMcWithDCAFitterNCent":"false",
+    "processMcWithKFParticle":"false",
+    "processMcWithDCAFitterNMl":"false",
+    "processMcWithDCAFitterNMlCent":"false",
+    "processMcWithKFParticleMl":"false",
+    "processDataWithDCAFitterNWithUpc":"false",
+    "processDataWithDCAFitterNMlWithUpc":"false",
+    "yCandRecoMax":"-1",
+    "yTccRecoMax":"-1",
+    "yCandGenMax":"-1",
+    "yTccGenMax":"-1",
+    "etaGenMesonMax":"-1"
+  },
+  "tof-signal": {"reconstructionPass":"unanchored","autoSetProcessFunctions":"false","processRun2":"false","processRun3":"true"},
+  "tof-event-time": {"processRun2":"false","processRun3":"true"},
+  "tof-pid-merge": {"processRun2":"false","processRun3":"true"},
+  "hf-candidate-creator-2prong-expressions": {"processMc":"true","rejectBackground":"false"},
+  "hf-pid-creator": {"processDummy":"false","processFullPi":"true","processFullKa":"true"},
+  "mult-cent-table": {"autoConfigureProcess":"false","processRun2":"false","processRun3":"true","processMonteCarlo":"true","processCentralityRun2":"false","processCentralityRun3":"false"},
+  "hf-track-index-skim-creator-tag-sel-tracks": {
+    "doCutQuality":"false",
+    "ptMinTrack2Prong":"0",
+    "etaMinTrack2Prong":"-1000",
+    "etaMaxTrack2Prong":"1000",
+    "ptMinSoftPionForDstar":"0",
+    "etaMinSoftPionForDstar":"-1000",
+    "etaMaxSoftPionForDstar":"1000",
+    "binsPtTrack":{"values":["0","1000000"]},
+    "cutsTrack2Prong":{
+      "labels_rows":"",
+      "labels_cols":["min_dcaxytoprimary","max_dcaxytoprimary","min_dcaztoprimary","max_dcaztoprimary"],
+      "values":[["0","1000000","0","1000000"]]
+    },
+    "cutsTrackDstar":{
+      "labels_rows":"",
+      "labels_cols":["min_dcaxytoprimary","max_dcaxytoprimary","min_dcaztoprimary","max_dcaztoprimary"],
+      "values":[["0","1000000","0","1000000"]]
+    }
+  },
+  "hf-track-index-skim-creator": {
+    "doDstar":"true",
+    "binsPtD0ToPiK":{"values":["0","1000000"]},
+    "cutsD0ToPiK":{
+      "labels_rows":"",
+      "labels_cols":["massMin","massMax","cosp","d0d0"],
+      "values":[["0","1000000","-2","1000000"]]
+    },
+    "binsPtDstarToD0Pi":{"values":["0","1000000"]},
+    "cutsDstarToD0Pi":{
+      "labels_rows":"",
+      "labels_cols":["deltaMassMax","deltaMassD0"],
+      "values":[["1000000","1000000"]]
+    }
+  },
+  "hf-candidate-creator-dstar": {"processNoPvRefit":"true","processPvRefit":"false","processNoPvRefitCentFT0C":"false","processPvRefitCentFT0C":"false","processNoPvRefitCentFT0M":"false","processPvRefitCentFT0M":"false"},
+  "hf-candidate-creator-dstar-expressions": {"processMc":"true","processMcCentFT0C":"false","processMcCentFT0M":"false","rejectBackground":"false"},
+  "hf-candidate-selector-dstar-to-d0-pi": {
+    "applyMl":"false",
+    "activateQA":"true",
+    "ptD0CandMax":"1000000",
+    "ptDstarCandMax":"1000000",
+    "ptPidTpcMin":"0",
+    "ptPidTpcMax":"-1",
+    "ptPidTofMin":"0",
+    "ptPidTofMax":"-1",
+    "binsPtD0":{"values":["0","1000000"]},
+    "binsPtDstar":{"values":["0","1000000"]},
+    "binsPtTrack":{"values":["0","1000000"]},
+    "cutsSingleTrack":{
+      "labels_rows":"",
+      "labels_cols":["min_dcaxytoprimary","max_dcaxytoprimary","min_dcaztoprimary","max_dcaztoprimary"],
+      "values":[["0","1000000","0","1000000"]]
+    },
+    "cutsD0":{
+      "labels_rows":["pT bin 0"],
+      "labels_cols":["m","DCA","cos theta*","pT K","pT Pi","d0K","d0pi","d0d0","cos pointing angle","cos pointing angle xy","min norm decay length XY","max decay length","max decay length XY","min decay length","norm dauImpPar XY"],
+      "values":[["1000000","1000000","2","0","0","1000000","1000000","1000000","-2","-2","0","1000000","1000000","0","0"]]
+    },
+    "cutsDstar":{
+      "labels_rows":["pT bin 0"],
+      "labels_cols":["ptSoftPiMin","ptSoftPiMax","d0SoftPi","d0SoftPiNormalised","deltaMInvDstar","chi2PCA","d0Prong0Normalised","d0Prong1Normalised"],
+      "values":[["0","1000000","1000000","1000000","1000000","1000000","0","0"]]
+    }
+  },
+  "hf-candidate-selector-d0": {
+    "usePid":"false",
+    "applyMl":"false",
+    "ptCandMax":"1000000",
+    "binsPt":{"values":["0","1000000"]},
+    "cuts":{
+      "labels_rows":["pT bin 0"],
+      "labels_cols":["m","DCA","cos theta*","pT K","pT Pi","d0K","d0pi","d0d0","cos pointing angle","cos pointing angle xy","min norm decay length XY","max decay length","max decay length XY","min decay length","norm dauImpPar XY"],
+      "values":[["1000000","1000000","2","0","0","1000000","1000000","1000000","-2","-2","0","1000000","1000000","0","0"]]
+    }
+  }
+}

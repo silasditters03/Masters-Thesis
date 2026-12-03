@@ -258,6 +258,7 @@ struct HfTaskD0Dstar {
     genPairFlowAxis->SetBinLabel(6, "Meson eta");
 
     registry.add("hMassD0RecoSelected", "Selected reconstructed D^{0} and #bar{D}^{0};M(K#pi) (GeV/c^{2});Selected hypotheses", HistType::kTH1F, {{500, 1.4, 2.4}});
+    registry.add("hPtRecSig", " D^{0} D^{*} candidates (matched); #it{p}_{T}^{rec.} (GeV/#it{c}); entries", {HistType::kTH1F, {{200, 0., 100.}}});
     registry.add("hMassDstarRecoSelected", "Selected reconstructed D*^{#pm};M(K#pi#pi_{s}) (GeV/c^{2});Candidates", HistType::kTH1F, {{600, 1.5, 2.7}});
     registry.add("hMcPairTruthStatus", "Selected reconstructed pairs;Truth-match category;Hypotheses", HistType::kTH1F, {{4, -0.5, 3.5}});
    
@@ -1317,6 +1318,10 @@ struct HfTaskD0Dstar {
           const bool matchedD0 = static_cast<int>(d0.flagMcMatchRec()) == expectedD0Sign * channelD0;
           const bool matchedDstar = static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar;
           registry.fill(HIST("hMcPairTruthStatus"), static_cast<int>(matchedD0) + 2 * static_cast<int>(matchedDstar));
+           
+          if (matchedD0 && matchedDstar) {
+            registry.fill(HIST("hPtRecSig"), ptTcc);
+          }
 
         } //Close flavour-hypothesis loop
       } //Close D0 candidate Loop
