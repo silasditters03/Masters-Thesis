@@ -242,6 +242,7 @@ struct HfTaskD0Dstar {
     registry.add("hCollisionsMcReco", "Input reconstructed collisions in processMc;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
     registry.add("hCollisionsMcGen", "Input generated collisions in processMc;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
     registry.add("hMassTcc", "Selected reconstructed D0-Dstar pairs;M(D^{0}D*) (GeV/c^{2});Entries", {HistType::kTH1F, {{1300, 3., 16.}}});
+    registry.add("hMassD0VsMassDstarRecoPairs", "Selected reconstructed D^{0}D* pairs;M(D*) (GeV/#it{c}^{2});M(D^{0}) (GeV/#it{c}^{2})", HistType::kTH2F, {{300, 1.30, 2.80}, {250, 1.25, 2.50}});
     registry.add("hMassVsPtTcc", "Selected reconstructed D0-Dstar pairs;M(D^{0}D*) (GeV/c^{2});p_{T} (GeV/c)", {HistType::kTH2F, {{1300, 3., 16.}, {200, 0., 100.}}});
     registry.add("hPtTcc", "Selected D0-D* pairs; #it{p}_{T}(D^{0}D*) (GeV/#it{c});entries", {HistType::kTH1F, {{200, 0., 100.}}});
     registry.add("hTccInputs", "Input counts;counter;count", {HistType::kTH1D, {{3, -0.5, 2.5}}});
@@ -296,6 +297,11 @@ struct HfTaskD0Dstar {
     matchedPairAxis->SetBinLabel(2, "Distinct tracks");
     matchedPairAxis->SetBinLabel(3, "Correct D0 hypothesis selected");
     matchedPairAxis->SetBinLabel(4, "Pair rapidity");
+
+    registry.add("hTccPairFlowMcDstarSelector", "Distinct-track matched pairs;D* selection stage;Matched combinations",HistType::kTH1D, {{2, 0.5, 2.5}});
+    auto* dstarSelectorPairAxis = registry.get<TH1>(HIST("hTccPairFlowMcDstarSelector"))->GetXaxis();
+    dstarSelectorPairAxis->SetBinLabel(1, "Before D* selector");
+    dstarSelectorPairAxis->SetBinLabel(2, "After D* selector");
 
     //Registering Histograms for checking cuts
     if (doprocessMcWithDCAFitterN || doprocessMcWithDCAFitterNCent || doprocessMcWithKFParticle ||
@@ -1039,6 +1045,15 @@ struct HfTaskD0Dstar {
     constexpr int channelD0 = static_cast<int>(o2::hf_decay::hf_cand_2prong::DecayChannelMain::D0ToPiK);
     constexpr int channelDstar = static_cast<int>(o2::hf_decay::hf_cand_dstar::DecayChannelMain::DstarToPiKPi);
 
+    const auto sharesD0DstarTracks = [](const auto& d0, const auto& dstar) {
+      return d0.prong0Id() == dstar.prong0Id() ||
+            d0.prong0Id() == dstar.prong1Id() ||
+            d0.prong0Id() == dstar.prongPiId() ||
+            d0.prong1Id() == dstar.prong0Id() ||
+            d0.prong1Id() == dstar.prong1Id() ||
+            d0.prong1Id() == dstar.prongPiId();
+        };
+
     //For cut analysis
     for (const auto& d0 : d0Candidates) {
       if (!(d0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK))) {
@@ -1199,25 +1214,36 @@ struct HfTaskD0Dstar {
         }
       }
 
-      //Check Dstar -> D0 pi candidate flag
+      const auto softPiSign = dstar.signSoftPi();
+      const int expectedDstarSign = softPiSign > 0 ? 1 : -1;
+      const bool dstarMatchesPairSign = softPiSign != 0 && static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar;
+
       if (!dstar.isSelDstarToD0Pi()) {
+        // Only scan for partners of a truth-matched D* rejected by the selector.
+        if (dstarMatchesPairSign) {
+          const auto d0s = d0Candidates.sliceBy(candD0PerCollision, dstar.collisionId());
+          for (const auto& d0 : d0s) {
+            if (!(d0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK)) ||
+                std::abs(static_cast<int>(d0.flagMcMatchRec())) != channelD0 ||
+                sharesD0DstarTracks(d0, dstar)) {
+              continue;
+            }
+
+            registry.fill(HIST("hTccPairFlowMcDstarSelector"), 1.);
+          }
+        }
         continue;
       }
-      registry.fill(HIST("hTccPairFlowMc"), 2.);  
+      registry.fill(HIST("hTccPairFlowMc"), 2.);
 
-      //Check if there is a proper soft pion
-      const auto softPiSign = dstar.signSoftPi();
       if (softPiSign == 0) {
         continue;
       }
       registry.fill(HIST("hTccPairFlowMc"), 3.);
 
-      const int expectedDstarSign = softPiSign > 0 ? 1 : -1;
-
-      const double massDstar = expectedDstarSign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
+      const double massDstar =
+        expectedDstarSign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
       registry.fill(HIST("hMassDstarRecoSelected"), massDstar);
-
-      const bool dstarMatchesPairSign = static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar;
       if (dstar.isRecoD0Flag() && dstarMatchesPairSign) {
         registry.fill(HIST("QA/Dstar/Sig/ptDstarSelected"), dstar.pt());
       }
@@ -1312,6 +1338,7 @@ struct HfTaskD0Dstar {
 
           //Inclusive reconstructed pairs
           registry.fill(HIST("hMassTcc"), massTcc);
+          registry.fill(HIST("hMassD0VsMassDstarRecoPairs"), massDstar, massD0);
           registry.fill(HIST("hPtTcc"), ptTcc);
           registry.fill(HIST("hMassVsPtTcc"), massTcc, ptTcc);
 
