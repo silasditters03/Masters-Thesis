@@ -7,15 +7,10 @@
 #include <iostream>
 #include <memory>
 
-void plotGenPairPt()
+void plotGenPairPt(
+    const char* input = "work-full/AnalysisResults.root",
+    const char* output = "GenPairPlots.root")
 {
-  const char* input =
-    "/Users/ml2024/SilasThesis/Masters-Thesis/D0Dstar/"
-    "work-full/AnalysisResults.root";
-
-  const char* output =
-    "/Users/ml2024/SilasThesis/Masters-Thesis/D0Dstar/"
-    "GenPairPlots.root";
 
   std::unique_ptr<TFile> file(TFile::Open(input));
   if (!file || file->IsZombie()) {

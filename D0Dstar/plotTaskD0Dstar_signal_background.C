@@ -65,26 +65,15 @@ TObject* findObject(TObject* parent, const std::string& path)
 
 std::unique_ptr<TH1> readSpectrum(TObject* registry,
                                   const std::string& path,
-                                  const std::string& name,
-                                  bool isPtSpectrum)
+                                  const std::string& name)
 {
-  auto* source = dynamic_cast<TH1*>(findObject(registry, path));
+  auto* source = dynamic_cast<TH2*>(findObject(registry, path));
   if (!source) {
-    throw std::runtime_error("Missing histogram " + path);
+    throw std::runtime_error("Missing 2D histogram " + path);
   }
 
-  TH1* histogram = nullptr;
-
-  if (isPtSpectrum && source->GetDimension() == 1) {
-    histogram = static_cast<TH1*>(source->Clone(name.c_str()));
-  } else if (!isPtSpectrum && source->GetDimension() == 2) {
-    // Project the cut observable onto x, including every pT bin on y.
-    auto* source2D = static_cast<TH2*>(source);
-    histogram = source2D->ProjectionX(name.c_str(), 0, source2D->GetNbinsY() + 1, "e");
-  } else {
-    throw std::runtime_error("Unexpected histogram dimension in " + path);
-  }
-
+  // Project the cut observable onto x, including every pT bin on y.
+  auto* histogram = source->ProjectionX(name.c_str(), 0, source->GetNbinsY() + 1, "e");
   histogram->SetDirectory(nullptr);
   return std::unique_ptr<TH1>(histogram);
 }
@@ -127,12 +116,9 @@ void writePlot(Comparison& plot,
   signal.SetStats(false);
   background.SetStats(false);
 
-  std::string title = "Reconstructed D*^{#pm}";
-  if (plot.species == "D0") {
-    title = "Reconstructed D^{0} and #bar{D}^{0}";
-  } else if (plot.species == "D0FromDstar") {
-    title = "Reconstructed D^{0} daughters of D*^{#pm} candidates";
-  }
+  const std::string title = plot.species == "D0"
+                              ? "Reconstructed D^{0} and #bar{D}^{0}"
+                              : "Reconstructed D^{0} daughters of D*^{#pm} candidates";
 
   signal.SetTitle((title + "  (" + plot.key + ")").c_str());
   signal.GetYaxis()->SetTitle(normalizeShapes ? "Fraction of in-range entries / bin" : "Entries / bin");
@@ -252,56 +238,36 @@ void plotTaskD0Dstar_signal_background(const char* input = "AnalysisResults.root
   }
 
   TObject* registry = d0dstarqa::findObject(task, "registry");
-  if (!d0dstarqa::findObject(registry, "QA/D0/Sig/m")) {
+  if (!d0dstarqa::findObject(registry, "QA/D0/Sig/DCA")) {
     registry = task;
   }
 
   const std::vector<std::string> d0Cuts = {
-    "m",
-    "DCA",
     "cosThetaStar",
-    "ptK",
-    "ptPi",
-    "d0K",
-    "d0pi",
-    "d0d0",
+    "DCA",
     "cpa",
-    "cpaXY",
-    "normDecLenXY",
-    "decLen",
-    "decLenXY",
-    "normDauIPXY"
+    "cpaXY"
   };
 
-  const std::vector<std::string> dstarCuts = {
-    "ptDstar",
-    "deltaM",
-    "ptSoftPi",
-    "d0SoftPi",
-    "d0SoftPiNormalised"
-  };
-
-  std::vector<std::string> families{"D0", "Dstar"};
-  if (d0dstarqa::findObject(registry, "QA/D0FromDstar/Sig/m")) {
+  std::vector<std::string> families{"D0"};
+  if (d0dstarqa::findObject(registry, "QA/D0FromDstar/Sig/DCA")) {
     families.push_back("D0FromDstar");
+  } else {
+    std::cout << "D0FromDstar QA is absent in this input.\n";
   }
 
   // Read the source histograms before opening the plot output file.
   std::vector<d0dstarqa::Comparison> plots;
 
   for (const auto& species : families) {
-    const auto& cuts = species == "Dstar" ? dstarCuts : d0Cuts;
-
-    for (const auto& key : cuts) {
+    for (const auto& key : d0Cuts) {
       const std::string prefix = "QA/" + species + "/";
       const std::string name = species + "_" + key;
-      const bool isPtSpectrum = key == "ptDstar";
-
       plots.push_back({
         species,
         key,
-        d0dstarqa::readSpectrum(registry, prefix + "Sig/" + key, name + "_signal", isPtSpectrum),
-        d0dstarqa::readSpectrum(registry, prefix + "Bkg/" + key, name + "_background", isPtSpectrum)
+        d0dstarqa::readSpectrum(registry, prefix + "Sig/" + key, name + "_signal"),
+        d0dstarqa::readSpectrum(registry, prefix + "Bkg/" + key, name + "_background")
       });
     }
   }

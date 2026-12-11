@@ -33,6 +33,8 @@ D0_FROM_DSTAR_USES_DSTAR_PT = {
     "m", "cosThetaStar", "ptK", "ptPi", "d0K", "d0pi"
 }
 
+FOUR_CUT_KEYS = {"cosThetaStar", "DCA", "cpa", "cpaXY"}
+
 DSTAR_CUTS = [
     ("deltaM",             None,          "deltaMInvDstar"),
     ("ptSoftPi",           "ptSoftPiMin", "ptSoftPiMax"),
@@ -205,7 +207,7 @@ def choose_bounds(points, lower, upper):
 
 
 def update_table(species, cuts, table, pt_edges, registry, min_entries, report,
-                 pt_edges_by_cut=None):
+                 pt_edges_by_cut=None, *, tighten_only=False):
     labels = table["labels_cols"]
     rows = table["values"]
 
@@ -258,8 +260,16 @@ def update_table(species, cuts, table, pt_edges, registry, min_entries, report,
                 proposed = choose_bounds(crossings(sig, bkg, edges), lower, upper)
                 if proposed:
                     for col, value in proposed.items():
-                        row[indices[col]] = format_cut(value)
+                        cut = format_cut(value)
+                        if tighten_only:
+                            previous = float(old[col])
+                            tightens = float(cut) > previous if col == lower else float(cut) < previous
+                            if not tightens:
+                                continue
+                        row[indices[col]] = cut
                     status = "crossing found"
+                    if tighten_only and all(row[j] == old[col] for col, j in indices.items()):
+                        status = "kept: crossing does not tighten baseline"
                 else:
                     status = "kept: no suitable crossing or window"
 
@@ -275,6 +285,10 @@ def main():
     parser.add_argument("root_file", type=Path)
     parser.add_argument("config", type=Path)
     parser.add_argument("--min-entries", type=int, default=30)
+    parser.add_argument(
+        "--four-cuts", action="store_true",
+        help="Only tighten cosThetaStar, DCA, CPA and CPAxy from the input JSON",
+    )
     args = parser.parse_args()
     if args.min_entries < 1:
         parser.error("--min-entries must be at least 1")
@@ -289,7 +303,7 @@ def main():
     d0 = config["hf-candidate-selector-d0"]
     ds = config["hf-candidate-selector-dstar-to-d0-pi"]
 
-    if "cutsDstar" not in ds:
+    if not args.four_cuts and "cutsDstar" not in ds:
         ds["cutsDstar"] = default_cut_table(ds_defaults)
 
     default_d0_edges = numbers(initializer(d0_defaults, "BinsPt"))
@@ -308,34 +322,43 @@ def main():
         raise RuntimeError("Missing hf-task-d0-dstar in input file")
 
     registry = find_root_object(task, "registry")
-    if not find_root_object(registry, "QA/D0/Sig/m"):
+    qa_probe = "DCA" if args.four_cuts else "m"
+    if not find_root_object(registry, f"QA/D0/Sig/{qa_probe}"):
         registry = task
-    if not find_root_object(registry, "QA/D0/Sig/m"):
-        raise RuntimeError(f"Cannot find QA/D0/Sig/m in {args.root_file}")
+    if not find_root_object(registry, f"QA/D0/Sig/{qa_probe}"):
+        raise RuntimeError(f"Cannot find QA/D0/Sig/{qa_probe} in {args.root_file}")
 
     report = []
-    update_table("D0", D0_CUTS, d0["cuts"], d0_edges, registry, args.min_entries, report)
+    d0_cuts = [cut for cut in D0_CUTS if cut[0] in FOUR_CUT_KEYS] if args.four_cuts else D0_CUTS
     update_table(
-        "Dstar", DSTAR_CUTS, ds["cutsDstar"], ds_edges,
-        registry, args.min_entries, report,
+        "D0", d0_cuts, d0["cuts"], d0_edges, registry, args.min_entries, report,
+        tighten_only=args.four_cuts,
     )
+    if not args.four_cuts:
+        update_table(
+            "Dstar", DSTAR_CUTS, ds["cutsDstar"], ds_edges,
+            registry, args.min_entries, report,
+        )
 
-    if find_root_object(registry, "QA/D0FromDstar/Sig/m"):
+    if find_root_object(registry, f"QA/D0FromDstar/Sig/{qa_probe}"):
         if "cutsD0" not in ds:
             ds["cutsD0"] = default_cut_table(d0_defaults)
 
         daughter_edges = configured_edges(ds, "binsPtD0", default_d0_edges)
+        daughter_cuts = d0_cuts if args.four_cuts else D0_FROM_DSTAR_CUTS
         update_table(
-            "D0FromDstar", D0_FROM_DSTAR_CUTS, ds["cutsD0"], daughter_edges,
+            "D0FromDstar", daughter_cuts, ds["cutsD0"], daughter_edges,
             registry, args.min_entries, report,
             pt_edges_by_cut={key: ds_edges for key in D0_FROM_DSTAR_USES_DSTAR_PT},
+            tighten_only=args.four_cuts,
         )
     else:
         print("D0FromDstar QA is absent in this input.")
 
     infile.Close()
 
-    output = args.config.with_name(args.config.stem + "_pt_crossings.json")
+    suffix = "_four_cuts" if args.four_cuts else "_pt_crossings"
+    output = args.config.with_name(args.config.stem + suffix + ".json")
     output.write_text(json.dumps(config, indent=2) + "\n")
 
     audit = output.with_suffix(".tsv")

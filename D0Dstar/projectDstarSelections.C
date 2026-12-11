@@ -5,7 +5,7 @@
 #include <iostream>
 #include <algorithm>
 
-void projectDstarSelections(const char* input)
+void projectDstarSelections(const char* input, const char* outputPath = "GenPairPlots.root")
 {
   TFile file(input, "READ");
   if (file.IsZombie()) {
@@ -48,12 +48,9 @@ void projectDstarSelections(const char* input)
   projection->GetXaxis()->SetLabelSize(0.025);
   projection->Draw("E1");
 
-  TFile output(
-    "/Users/ml2024/SilasThesis/Masters-Thesis/D0Dstar/GenPairPlots.root",
-    "UPDATE");
-
+  TFile output(outputPath, "UPDATE");
   if (output.IsZombie()) {
-    std::cerr << "Cannot open GenPairPlots.root for writing\n";
+    std::cerr << "Cannot open " << outputPath << " for writing\n";
     return;
   }
 
