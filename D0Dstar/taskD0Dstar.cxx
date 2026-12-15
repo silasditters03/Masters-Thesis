@@ -248,7 +248,7 @@ struct HfTaskD0Dstar {
     registry.add("hTccInputs", "Input counts;counter;count", {HistType::kTH1D, {{3, -0.5, 2.5}}});
     registry.add("hTccDstarFlow", "D* selection for pairing;stage;count", {HistType::kTH1D, {{4, -0.5, 3.5}}});
     registry.add("hTccPairFlow", "D0-D* pairing selections;stage;count", {HistType::kTH1D, {{5, -0.5, 4.5}}});
-    registry.add("hTccPairFlowGen", "Generated D0-Dstar pair cut flow;Stage;Pairs", {HistType::kTH1D, {{6, 0.5, 6.5}}});
+    registry.add("hTccPairFlowGen", "Generated D0-Dstar pair cut flow;Stage;Pairs", {HistType::kTH1D, {{7, 0.5, 7.5}}});
 
     auto* genPairFlowAxis = registry.get<TH1>(HIST("hTccPairFlowGen"))->GetXaxis();
     genPairFlowAxis->SetBinLabel(1, "Same collision");
@@ -257,6 +257,7 @@ struct HfTaskD0Dstar {
     genPairFlowAxis->SetBinLabel(4, "Distinct daughters");
     genPairFlowAxis->SetBinLabel(5, "Rapidity");
     genPairFlowAxis->SetBinLabel(6, "Meson eta");
+    genPairFlowAxis->SetBinLabel(7, "All five daughters |#eta| < 0.8");
 
     registry.add("hMassD0RecoSelected", "Selected reconstructed D^{0} and #bar{D}^{0};M(K#pi) (GeV/c^{2});Selected hypotheses", HistType::kTH1F, {{500, 1.4, 2.4}});
     registry.add("hPtRecSig", " D^{0} D^{*} candidates (matched); #it{p}_{T}^{rec.} (GeV/#it{c}); entries", {HistType::kTH1F, {{200, 0., 100.}}});
@@ -1529,6 +1530,18 @@ struct HfTaskD0Dstar {
           }
 
           registry.fill(HIST("hTccPairFlowGen"), 6.);
+
+          const bool allDaughtersInEta = std::all_of(
+            finalDaughterIds.begin(), finalDaughterIds.end(),
+            [&mcParticles](int daughterId) {
+              const auto daughter = mcParticles.rawIteratorAt(daughterId - mcParticles.offset());
+              const double eta = daughter.eta();
+              return std::isfinite(eta) && std::abs(eta) < 0.8;
+            });
+
+          if (allDaughtersInEta) {
+            registry.fill(HIST("hTccPairFlowGen"), 7.);
+          }
 
           const double deltaEtaGen = genD0.eta() - genDstar.eta();
           const double deltaPhiGen = RecoDecay::constrainAngle(static_cast<double>(genD0.phi()) - genDstar.phi(), -0.5 * o2::constants::math::PI);
