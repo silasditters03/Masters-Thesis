@@ -64,13 +64,26 @@ TObject* findObject(TObject* parent, const std::string& path)
 }
 
 std::unique_ptr<TH1> readSpectrum(TObject* registry,
-                                  const std::string& path,
-                                  const std::string& name)
+                                 const std::string& path,
+                                 const std::string& name)
 {
-  auto* source = dynamic_cast<TH2*>(findObject(registry, path));
+  auto* source = dynamic_cast<TH1*>(findObject(registry, path));
   if (!source) {
-    throw std::runtime_error("Missing 2D histogram " + path);
+    throw std::runtime_error("Missing histogram " + path);
   }
+
+  TH1* histogram = nullptr;
+  if (auto* source2D = dynamic_cast<TH2*>(source)) {
+    histogram = source2D->ProjectionX(name.c_str(), 0, source2D->GetNbinsY() + 1, "e");
+  } else if (source->GetDimension() == 1) {
+    histogram = static_cast<TH1*>(source->Clone(name.c_str()));
+  } else {
+    throw std::runtime_error("Unexpected histogram dimension in " + path);
+  }
+
+  histogram->SetDirectory(nullptr);
+  return std::unique_ptr<TH1>(histogram);
+}
 
   // Project the cut observable onto x, including every pT bin on y.
   auto* histogram = source->ProjectionX(name.c_str(), 0, source->GetNbinsY() + 1, "e");
@@ -116,9 +129,12 @@ void writePlot(Comparison& plot,
   signal.SetStats(false);
   background.SetStats(false);
 
-  const std::string title = plot.species == "D0"
-                              ? "Reconstructed D^{0} and #bar{D}^{0}"
-                              : "Reconstructed D^{0} daughters of D*^{#pm} candidates";
+  std::string title = "Reconstructed D*^{#pm}";
+  if (plot.species == "D0") {
+    title = "Reconstructed D^{0} and #bar{D}^{0}";
+  } else if (plot.species == "D0FromDstar") {
+    title = "Reconstructed D^{0} daughters of D*^{#pm} candidates";
+  }
 
   signal.SetTitle((title + "  (" + plot.key + ")").c_str());
   signal.GetYaxis()->SetTitle(normalizeShapes ? "Fraction of in-range entries / bin" : "Entries / bin");
@@ -243,10 +259,11 @@ void plotTaskD0Dstar_signal_background(const char* input = "AnalysisResults.root
   }
 
   const std::vector<std::string> d0Cuts = {
-    "cosThetaStar",
-    "DCA",
-    "cpa",
-    "cpaXY"
+    "m", "DCA", "cosThetaStar", "ptK", "ptPi", "d0K", "d0pi", "d0d0",
+    "cpa", "cpaXY", "normDecLenXY", "decLen", "decLenXY", "normDauIPXY"
+  };
+  const std::vector<std::string> dstarCuts = {
+    "ptDstar", "deltaM", "ptSoftPi", "d0SoftPi", "d0SoftPiNormalised"
   };
 
   std::vector<std::string> families{"D0"};
@@ -255,12 +272,18 @@ void plotTaskD0Dstar_signal_background(const char* input = "AnalysisResults.root
   } else {
     std::cout << "D0FromDstar QA is absent in this input.\n";
   }
+  if (d0dstarqa::findObject(registry, "QA/Dstar/Sig/deltaM")) {
+    families.push_back("Dstar");
+  } else {
+    std::cout << "Dstar QA is absent in this input.\n";
+  }
 
   // Read the source histograms before opening the plot output file.
   std::vector<d0dstarqa::Comparison> plots;
 
   for (const auto& species : families) {
-    for (const auto& key : d0Cuts) {
+    const auto& cuts = species == "Dstar" ? dstarCuts : d0Cuts;
+    for (const auto& key : cuts) {
       const std::string prefix = "QA/" + species + "/";
       const std::string name = species + "_" + key;
       plots.push_back({

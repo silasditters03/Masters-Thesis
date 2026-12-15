@@ -1,0 +1,201 @@
+species	observable	pt_bin	pt_low	pt_high	column	old_value	candidate_value	signal_in_range	background_in_range	status
+D0	DCA	0	0.0	0.5	DCA	0.0525	0.0525	0	0	kept: low statistics
+D0	DCA	1	0.5	1.0	DCA	0.0525	0.0525	0	0	kept: low statistics
+D0	DCA	2	1.0	1.5	DCA	0.015	0.01	1546	723530	crossing found
+D0	DCA	3	1.5	2.0	DCA	0.0045	0.003	1470	601928	crossing found
+D0	DCA	4	2.0	2.5	DCA	0.0075	0.005	1299	415682	crossing found
+D0	DCA	5	2.5	3.0	DCA	0.015	0.01	1139	263265	crossing found
+D0	DCA	6	3.0	3.5	DCA	0.0105	0.007	948	161974	crossing found
+D0	DCA	7	3.5	4.0	DCA	0.0075	0.005	722	97777	crossing found
+D0	DCA	8	4.0	4.5	DCA	0.006	0.004	529	59010	crossing found
+D0	DCA	9	4.5	5.0	DCA	0.0045	0.003	402	35590	crossing found
+D0	DCA	10	5.0	5.5	DCA	0.0075	0.005	309	22531	crossing found
+D0	DCA	11	5.5	6.0	DCA	0.0045	0.003	278	14027	crossing found
+D0	DCA	12	6.0	6.5	DCA	0.0045	0.003	185	9055	crossing found
+D0	DCA	13	6.5	7.0	DCA	0.006	0.004	157	6005	crossing found
+D0	DCA	14	7.0	7.5	DCA	0.006	0.004	94	4005	crossing found
+D0	DCA	15	7.5	8.0	DCA	0.003	0.002	90	2838	crossing found
+D0	DCA	16	8.0	9.0	DCA	0.0045	0.003	127	3679	crossing found
+D0	DCA	17	9.0	10.0	DCA	0.006	0.004	89	1886	crossing found
+D0	DCA	18	10.0	12.0	DCA	0.003	0.002	88	1841	crossing found
+D0	DCA	19	12.0	16.0	DCA	0.003	0.002	61	1197	crossing found
+D0	DCA	20	16.0	20.0	DCA	0.045	0.045	12	335	kept: low statistics
+D0	DCA	21	20.0	24.0	DCA	0.045	0.045	4	109	kept: low statistics
+D0	DCA	22	24.0	36.0	DCA	0.045	0.045	9	80	kept: low statistics
+D0	DCA	23	36.0	50.0	DCA	0.045	0.045	2	12	kept: low statistics
+D0	DCA	24	50.0	100.0	DCA	0.045	0.045	0	6	kept: low statistics
+D0	cosThetaStar	0	0.0	0.5	cos theta*	0.9	0.9	0	0	kept: low statistics
+D0	cosThetaStar	1	0.5	1.0	cos theta*	0.9	0.9	0	0	kept: low statistics
+D0	cosThetaStar	2	1.0	1.5	cos theta*	0.995495	0.99099	1546	1341613	crossing found
+D0	cosThetaStar	3	1.5	2.0	cos theta*	0.855355	0.71071	1462	1088688	crossing found
+D0	cosThetaStar	4	2.0	2.5	cos theta*	0.85035	0.7007	1299	729292	crossing found
+D0	cosThetaStar	5	2.5	3.0	cos theta*	0.84034	0.68068	1139	457139	crossing found
+D0	cosThetaStar	6	3.0	3.5	cos theta*	0.85035	0.7007	947	280196	crossing found
+D0	cosThetaStar	7	3.5	4.0	cos theta*	0.865365	0.73073	721	168160	crossing found
+D0	cosThetaStar	8	4.0	4.5	cos theta*	0.875375	0.75075	528	100370	crossing found
+D0	cosThetaStar	9	4.5	5.0	cos theta*	0.86036	0.72072	402	59542	crossing found
+D0	cosThetaStar	10	5.0	5.5	cos theta*	0.88038	0.76076	309	37177	crossing found
+D0	cosThetaStar	11	5.5	6.0	cos theta*	0.86036	0.72072	278	23219	crossing found
+D0	cosThetaStar	12	6.0	6.5	cos theta*	0.89039	0.78078	185	14908	crossing found
+D0	cosThetaStar	13	6.5	7.0	cos theta*	0.9004	0.8008	157	9887	crossing found
+D0	cosThetaStar	14	7.0	7.5	cos theta*	0.83033	0.66066	94	6548	crossing found
+D0	cosThetaStar	15	7.5	8.0	cos theta*	0.895395	0.79079	90	4689	crossing found
+D0	cosThetaStar	16	8.0	9.0	cos theta*	0.965465	0.93093	127	6041	crossing found
+D0	cosThetaStar	17	9.0	10.0	cos theta*	0.96046	0.92092	89	3060	crossing found
+D0	cosThetaStar	18	10.0	12.0	cos theta*	0.925425	0.85085	88	2943	crossing found
+D0	cosThetaStar	19	12.0	16.0	cos theta*	0.94044	0.88088	61	1936	crossing found
+D0	cosThetaStar	20	16.0	20.0	cos theta*	1	1	12	538	kept: low statistics
+D0	cosThetaStar	21	20.0	24.0	cos theta*	1	1	4	177	kept: low statistics
+D0	cosThetaStar	22	24.0	36.0	cos theta*	1	1	9	138	kept: low statistics
+D0	cosThetaStar	23	36.0	50.0	cos theta*	1	1	2	23	kept: low statistics
+D0	cosThetaStar	24	50.0	100.0	cos theta*	1	1	0	11	kept: low statistics
+D0	cpa	0	0.0	0.5	cos pointing angle	0.6	0.6	0	0	kept: low statistics
+D0	cpa	1	0.5	1.0	cos pointing angle	0.6	0.6	0	0	kept: low statistics
+D0	cpa	2	1.0	1.5	cos pointing angle	0.82	0.91	1546	723562	crossing found
+D0	cpa	3	1.5	2.0	cos pointing angle	0.911	0.9555	1470	601932	crossing found
+D0	cpa	4	2.0	2.5	cos pointing angle	0.9292	0.9646	1299	415682	crossing found
+D0	cpa	5	2.5	3.0	cos pointing angle	0.9474	0.9737	1139	263267	crossing found
+D0	cpa	6	3.0	3.5	cos pointing angle	0.9474	0.9737	948	162005	crossing found
+D0	cpa	7	3.5	4.0	cos pointing angle	0.9656	0.9828	722	97799	crossing found
+D0	cpa	8	4.0	4.5	cos pointing angle	0.9474	0.9737	529	59028	crossing found
+D0	cpa	9	4.5	5.0	cos pointing angle	0.9838	0.9919	402	35593	crossing found
+D0	cpa	10	5.0	5.5	cos pointing angle	0.9656	0.9828	309	22536	crossing found
+D0	cpa	11	5.5	6.0	cos pointing angle	0.9838	0.9919	278	14029	crossing found
+D0	cpa	12	6.0	6.5	cos pointing angle	0.9838	0.9919	185	9055	crossing found
+D0	cpa	13	6.5	7.0	cos pointing angle	0.9838	0.9919	157	6007	crossing found
+D0	cpa	14	7.0	7.5	cos pointing angle	0.9838	0.9919	94	4005	crossing found
+D0	cpa	15	7.5	8.0	cos pointing angle	0.9838	0.9919	90	2838	crossing found
+D0	cpa	16	8.0	9.0	cos pointing angle	0.9838	0.9919	127	3679	crossing found
+D0	cpa	17	9.0	10.0	cos pointing angle	0.9838	0.9919	89	1886	crossing found
+D0	cpa	18	10.0	12.0	cos pointing angle	0.9838	0.9919	88	1841	crossing found
+D0	cpa	19	12.0	16.0	cos pointing angle	0.9838	0.9919	61	1197	crossing found
+D0	cpa	20	16.0	20.0	cos pointing angle	0.7	0.7	12	335	kept: low statistics
+D0	cpa	21	20.0	24.0	cos pointing angle	0.7	0.7	4	109	kept: low statistics
+D0	cpa	22	24.0	36.0	cos pointing angle	0.7	0.7	9	80	kept: low statistics
+D0	cpa	23	36.0	50.0	cos pointing angle	0.7	0.7	2	12	kept: low statistics
+D0	cpa	24	50.0	100.0	cos pointing angle	0.6	0.6	0	6	kept: low statistics
+D0	cpaXY	0	0.0	0.5	cos pointing angle xy	-1	-1	0	0	kept: low statistics
+D0	cpaXY	1	0.5	1.0	cos pointing angle xy	-1	-1	0	0	kept: low statistics
+D0	cpaXY	2	1.0	1.5	cos pointing angle xy	0.911	0.9555	1546	723562	crossing found
+D0	cpaXY	3	1.5	2.0	cos pointing angle xy	0.9474	0.9737	1470	601932	crossing found
+D0	cpaXY	4	2.0	2.5	cos pointing angle xy	0.9292	0.9646	1299	415682	crossing found
+D0	cpaXY	5	2.5	3.0	cos pointing angle xy	0.9656	0.9828	1139	263267	crossing found
+D0	cpaXY	6	3.0	3.5	cos pointing angle xy	0.9838	0.9919	948	162005	crossing found
+D0	cpaXY	7	3.5	4.0	cos pointing angle xy	0.9656	0.9828	722	97799	crossing found
+D0	cpaXY	8	4.0	4.5	cos pointing angle xy	0.9838	0.9919	529	59028	crossing found
+D0	cpaXY	9	4.5	5.0	cos pointing angle xy	0.9838	0.9919	402	35593	crossing found
+D0	cpaXY	10	5.0	5.5	cos pointing angle xy	0.9838	0.9919	309	22536	crossing found
+D0	cpaXY	11	5.5	6.0	cos pointing angle xy	0.9838	0.9919	278	14029	crossing found
+D0	cpaXY	12	6.0	6.5	cos pointing angle xy	0.9838	0.9919	185	9055	crossing found
+D0	cpaXY	13	6.5	7.0	cos pointing angle xy	0.9838	0.9919	157	6007	crossing found
+D0	cpaXY	14	7.0	7.5	cos pointing angle xy	0.9838	0.9919	94	4005	crossing found
+D0	cpaXY	15	7.5	8.0	cos pointing angle xy	0.9838	0.9919	90	2838	crossing found
+D0	cpaXY	16	8.0	9.0	cos pointing angle xy	0.9838	0.9919	127	3679	crossing found
+D0	cpaXY	17	9.0	10.0	cos pointing angle xy	0.9838	0.9919	89	1886	crossing found
+D0	cpaXY	18	10.0	12.0	cos pointing angle xy	0.9838	0.9919	88	1841	crossing found
+D0	cpaXY	19	12.0	16.0	cos pointing angle xy	0.9838	0.9919	61	1197	crossing found
+D0	cpaXY	20	16.0	20.0	cos pointing angle xy	-1	-1	12	335	kept: low statistics
+D0	cpaXY	21	20.0	24.0	cos pointing angle xy	-1	-1	4	109	kept: low statistics
+D0	cpaXY	22	24.0	36.0	cos pointing angle xy	-1	-1	9	80	kept: low statistics
+D0	cpaXY	23	36.0	50.0	cos pointing angle xy	-1	-1	2	12	kept: low statistics
+D0	cpaXY	24	50.0	100.0	cos pointing angle xy	-1	-1	0	6	kept: low statistics
+D0FromDstar	DCA	0	0.0	0.5	DCA	0.0525	0.0525	0	0	kept: low statistics
+D0FromDstar	DCA	1	0.5	1.0	DCA	0.0525	0.0525	0	0	kept: low statistics
+D0FromDstar	DCA	2	1.0	1.5	DCA	0.045	0.007	33	31859	crossing found
+D0FromDstar	DCA	3	1.5	2.0	DCA	0.045	0.001	94	36088	crossing found
+D0FromDstar	DCA	4	2.0	2.5	DCA	0.045	0.001	156	27966	crossing found
+D0FromDstar	DCA	5	2.5	3.0	DCA	0.045	0.004	179	17081	crossing found
+D0FromDstar	DCA	6	3.0	3.5	DCA	0.045	0.005	169	9982	crossing found
+D0FromDstar	DCA	7	3.5	4.0	DCA	0.045	0.005	128	5597	crossing found
+D0FromDstar	DCA	8	4.0	4.5	DCA	0.045	0.001	75	3092	crossing found
+D0FromDstar	DCA	9	4.5	5.0	DCA	0.045	0.003	62	2352	crossing found
+D0FromDstar	DCA	10	5.0	5.5	DCA	0.045	0.003	52	1356	crossing found
+D0FromDstar	DCA	11	5.5	6.0	DCA	0.045	0.004	59	804	crossing found
+D0FromDstar	DCA	12	6.0	6.5	DCA	0.045	0.045	28	435	kept: low statistics
+D0FromDstar	DCA	13	6.5	7.0	DCA	0.045	0.001	32	263	crossing found
+D0FromDstar	DCA	14	7.0	7.5	DCA	0.045	0.045	22	145	kept: low statistics
+D0FromDstar	DCA	15	7.5	8.0	DCA	0.045	0.045	20	102	kept: low statistics
+D0FromDstar	DCA	16	8.0	9.0	DCA	0.045	0.045	23	148	kept: low statistics
+D0FromDstar	DCA	17	9.0	10.0	DCA	0.045	0.045	12	64	kept: low statistics
+D0FromDstar	DCA	18	10.0	12.0	DCA	0.045	0.045	18	51	kept: low statistics
+D0FromDstar	DCA	19	12.0	16.0	DCA	0.045	0.045	12	31	kept: low statistics
+D0FromDstar	DCA	20	16.0	20.0	DCA	0.045	0.045	3	9	kept: low statistics
+D0FromDstar	DCA	21	20.0	24.0	DCA	0.045	0.045	0	2	kept: low statistics
+D0FromDstar	DCA	22	24.0	36.0	DCA	0.045	0.045	0	1	kept: low statistics
+D0FromDstar	DCA	23	36.0	50.0	DCA	0.045	0.045	1	0	kept: low statistics
+D0FromDstar	DCA	24	50.0	100.0	DCA	0.045	0.045	0	0	kept: low statistics
+D0FromDstar	cosThetaStar	0	0.0	0.5	cos theta*	0.9	0.9	0	0	kept: low statistics
+D0FromDstar	cosThetaStar	1	0.5	1.0	cos theta*	0.9	0.9	0	0	kept: low statistics
+D0FromDstar	cosThetaStar	2	1.0	1.5	cos theta*	0.9	0.9	14	19928	kept: low statistics
+D0FromDstar	cosThetaStar	3	1.5	2.0	cos theta*	0.9	0.9	80	34159	kept: crossing does not tighten baseline
+D0FromDstar	cosThetaStar	4	2.0	2.5	cos theta*	0.9	0.87087	128	29860	crossing found
+D0FromDstar	cosThetaStar	5	2.5	3.0	cos theta*	0.9	0.78078	175	20096	crossing found
+D0FromDstar	cosThetaStar	6	3.0	3.5	cos theta*	0.9	0.84084	155	12342	crossing found
+D0FromDstar	cosThetaStar	7	3.5	4.0	cos theta*	0.9	0.7007	131	7224	crossing found
+D0FromDstar	cosThetaStar	8	4.0	4.5	cos theta*	0.9	0.89089	105	4101	crossing found
+D0FromDstar	cosThetaStar	9	4.5	5.0	cos theta*	0.9	0.86086	65	2425	crossing found
+D0FromDstar	cosThetaStar	10	5.0	5.5	cos theta*	0.9	0.76076	57	1912	crossing found
+D0FromDstar	cosThetaStar	11	5.5	6.0	cos theta*	0.9	0.87087	50	1111	crossing found
+D0FromDstar	cosThetaStar	12	6.0	6.5	cos theta*	0.9	0.86086	47	695	crossing found
+D0FromDstar	cosThetaStar	13	6.5	7.0	cos theta*	0.9	0.9	29	370	kept: low statistics
+D0FromDstar	cosThetaStar	14	7.0	7.5	cos theta*	0.9	0.9	31	244	kept: crossing does not tighten baseline
+D0FromDstar	cosThetaStar	15	7.5	8.0	cos theta*	0.9	0.9	21	139	kept: low statistics
+D0FromDstar	cosThetaStar	16	8.0	9.0	cos theta*	0.95	0.93093	31	185	crossing found
+D0FromDstar	cosThetaStar	17	9.0	10.0	cos theta*	0.95	0.95	17	100	kept: low statistics
+D0FromDstar	cosThetaStar	18	10.0	12.0	cos theta*	0.95	0.95	20	82	kept: low statistics
+D0FromDstar	cosThetaStar	19	12.0	16.0	cos theta*	1	1	13	41	kept: low statistics
+D0FromDstar	cosThetaStar	20	16.0	20.0	cos theta*	1	1	7	7	kept: low statistics
+D0FromDstar	cosThetaStar	21	20.0	24.0	cos theta*	1	1	1	3	kept: low statistics
+D0FromDstar	cosThetaStar	22	24.0	36.0	cos theta*	1	1	0	1	kept: low statistics
+D0FromDstar	cosThetaStar	23	36.0	50.0	cos theta*	1	1	1	0	kept: low statistics
+D0FromDstar	cosThetaStar	24	50.0	100.0	cos theta*	1	1	0	0	kept: low statistics
+D0FromDstar	cpa	0	0.0	0.5	cos pointing angle	0.6	0.6	0	0	kept: low statistics
+D0FromDstar	cpa	1	0.5	1.0	cos pointing angle	0.6	0.6	0	0	kept: low statistics
+D0FromDstar	cpa	2	1.0	1.5	cos pointing angle	0.6	0.9737	33	31866	crossing found
+D0FromDstar	cpa	3	1.5	2.0	cos pointing angle	0.6	0.9555	94	36088	crossing found
+D0FromDstar	cpa	4	2.0	2.5	cos pointing angle	0.8	0.9646	156	27966	crossing found
+D0FromDstar	cpa	5	2.5	3.0	cos pointing angle	0.8	0.9737	179	17081	crossing found
+D0FromDstar	cpa	6	3.0	3.5	cos pointing angle	0.7	0.9737	169	9984	crossing found
+D0FromDstar	cpa	7	3.5	4.0	cos pointing angle	0.7	0.9737	128	5600	crossing found
+D0FromDstar	cpa	8	4.0	4.5	cos pointing angle	0.7	0.9737	75	3092	crossing found
+D0FromDstar	cpa	9	4.5	5.0	cos pointing angle	0.7	0.9828	62	2352	crossing found
+D0FromDstar	cpa	10	5.0	5.5	cos pointing angle	0.7	0.9919	52	1356	crossing found
+D0FromDstar	cpa	11	5.5	6.0	cos pointing angle	0.7	0.9919	59	804	crossing found
+D0FromDstar	cpa	12	6.0	6.5	cos pointing angle	0.7	0.7	28	435	kept: low statistics
+D0FromDstar	cpa	13	6.5	7.0	cos pointing angle	0.7	0.9919	32	263	crossing found
+D0FromDstar	cpa	14	7.0	7.5	cos pointing angle	0.7	0.7	22	145	kept: low statistics
+D0FromDstar	cpa	15	7.5	8.0	cos pointing angle	0.7	0.7	20	102	kept: low statistics
+D0FromDstar	cpa	16	8.0	9.0	cos pointing angle	0.7	0.7	23	148	kept: low statistics
+D0FromDstar	cpa	17	9.0	10.0	cos pointing angle	0.7	0.7	12	64	kept: low statistics
+D0FromDstar	cpa	18	10.0	12.0	cos pointing angle	0.7	0.7	18	51	kept: low statistics
+D0FromDstar	cpa	19	12.0	16.0	cos pointing angle	0.7	0.7	12	31	kept: low statistics
+D0FromDstar	cpa	20	16.0	20.0	cos pointing angle	0.7	0.7	3	9	kept: low statistics
+D0FromDstar	cpa	21	20.0	24.0	cos pointing angle	0.7	0.7	0	2	kept: low statistics
+D0FromDstar	cpa	22	24.0	36.0	cos pointing angle	0.7	0.7	0	1	kept: low statistics
+D0FromDstar	cpa	23	36.0	50.0	cos pointing angle	0.7	0.7	1	0	kept: low statistics
+D0FromDstar	cpa	24	50.0	100.0	cos pointing angle	0.6	0.6	0	0	kept: low statistics
+D0FromDstar	cpaXY	0	0.0	0.5	cos pointing angle xy	-1	-1	0	0	kept: low statistics
+D0FromDstar	cpaXY	1	0.5	1.0	cos pointing angle xy	-1	-1	0	0	kept: low statistics
+D0FromDstar	cpaXY	2	1.0	1.5	cos pointing angle xy	-1	0.9919	33	31866	crossing found
+D0FromDstar	cpaXY	3	1.5	2.0	cos pointing angle xy	-1	0.9828	94	36088	crossing found
+D0FromDstar	cpaXY	4	2.0	2.5	cos pointing angle xy	-1	0.9919	156	27966	crossing found
+D0FromDstar	cpaXY	5	2.5	3.0	cos pointing angle xy	-1	0.9828	179	17081	crossing found
+D0FromDstar	cpaXY	6	3.0	3.5	cos pointing angle xy	-1	0.9828	169	9984	crossing found
+D0FromDstar	cpaXY	7	3.5	4.0	cos pointing angle xy	-1	0.9919	128	5600	crossing found
+D0FromDstar	cpaXY	8	4.0	4.5	cos pointing angle xy	-1	0.9828	75	3092	crossing found
+D0FromDstar	cpaXY	9	4.5	5.0	cos pointing angle xy	-1	0.9919	62	2352	crossing found
+D0FromDstar	cpaXY	10	5.0	5.5	cos pointing angle xy	-1	0.9919	52	1356	crossing found
+D0FromDstar	cpaXY	11	5.5	6.0	cos pointing angle xy	-1	0.9919	59	804	crossing found
+D0FromDstar	cpaXY	12	6.0	6.5	cos pointing angle xy	-1	-1	28	435	kept: low statistics
+D0FromDstar	cpaXY	13	6.5	7.0	cos pointing angle xy	-1	0.9919	32	263	crossing found
+D0FromDstar	cpaXY	14	7.0	7.5	cos pointing angle xy	-1	-1	22	145	kept: low statistics
+D0FromDstar	cpaXY	15	7.5	8.0	cos pointing angle xy	-1	-1	20	102	kept: low statistics
+D0FromDstar	cpaXY	16	8.0	9.0	cos pointing angle xy	-1	-1	23	148	kept: low statistics
+D0FromDstar	cpaXY	17	9.0	10.0	cos pointing angle xy	-1	-1	12	64	kept: low statistics
+D0FromDstar	cpaXY	18	10.0	12.0	cos pointing angle xy	-1	-1	18	51	kept: low statistics
+D0FromDstar	cpaXY	19	12.0	16.0	cos pointing angle xy	-1	-1	12	31	kept: low statistics
+D0FromDstar	cpaXY	20	16.0	20.0	cos pointing angle xy	-1	-1	3	9	kept: low statistics
+D0FromDstar	cpaXY	21	20.0	24.0	cos pointing angle xy	-1	-1	0	2	kept: low statistics
+D0FromDstar	cpaXY	22	24.0	36.0	cos pointing angle xy	-1	-1	0	1	kept: low statistics
+D0FromDstar	cpaXY	23	36.0	50.0	cos pointing angle xy	-1	-1	1	0	kept: low statistics
+D0FromDstar	cpaXY	24	50.0	100.0	cos pointing angle xy	-1	-1	0	0	kept: low statistics
