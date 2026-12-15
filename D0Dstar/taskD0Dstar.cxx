@@ -64,6 +64,9 @@
 #include <unordered_map>
 #include <vector>
 #include <Math/Vector4D.h>
+#include <map>
+#include <unordered_set>
+#include <utility>
 
 using namespace o2;
 using namespace o2::analysis;
@@ -258,6 +261,17 @@ struct HfTaskD0Dstar {
     genPairFlowAxis->SetBinLabel(5, "Rapidity");
     genPairFlowAxis->SetBinLabel(6, "Meson eta");
     genPairFlowAxis->SetBinLabel(7, "All five daughters |#eta| < 0.8");
+
+    registry.add("hTccGenToRecoFlow", "Generated pairs through reconstruction;Stage;Generated pairs", HistType::kTH1D, {{11, 0.5, 11.5}});
+    auto* genToRecoAxis = registry.get<TH1>(HIST("hTccGenToRecoFlow"))->GetXaxis();
+    const std::array<const char*, 11> genToRecoLabels{
+      "Generated in daughter acceptance", "All five reco tracks", "Standalone D0 in skim",
+      "Both mesons in skim", "Standalone D0 candidate", "Both reco candidates",
+      "Same reco collision", "D* selected", "Correct D0 hypothesis selected",
+      "Pair rapidity", "Both MC match flags"};
+    for (std::size_t i = 0; i < genToRecoLabels.size(); ++i) {
+      genToRecoAxis->SetBinLabel(static_cast<int>(i + 1), genToRecoLabels[i]);
+    }
 
     registry.add("hMassD0RecoSelected", "Selected reconstructed D^{0} and #bar{D}^{0};M(K#pi) (GeV/c^{2});Selected hypotheses", HistType::kTH1F, {{500, 1.4, 2.4}});
     registry.add("hPtRecSig", " D^{0} D^{*} candidates (matched); #it{p}_{T}^{rec.} (GeV/#it{c}); entries", {HistType::kTH1F, {{200, 0., 100.}}});
@@ -1046,6 +1060,28 @@ struct HfTaskD0Dstar {
     constexpr int channelD0 = static_cast<int>(o2::hf_decay::hf_cand_2prong::DecayChannelMain::D0ToPiK);
     constexpr int channelDstar = static_cast<int>(o2::hf_decay::hf_cand_dstar::DecayChannelMain::DstarToPiKPi);
 
+    struct RecoTraceCandidate {
+      int64_t collisionId;
+      bool selected;
+      bool matched;
+      ROOT::Math::PxPyPzMVector p4;
+    };
+    struct RecoTraceMeson {
+      int sign;
+      bool skimmed = false;
+      std::vector<RecoTraceCandidate> candidates{};
+    };
+    using D0DaughterKey = std::array<int, 2>;
+    using DstarDaughterKey = std::array<int, 3>;
+    std::map<D0DaughterKey, RecoTraceMeson> traceD0;
+    std::map<DstarDaughterKey, RecoTraceMeson> traceDstar;
+    std::vector<std::pair<D0DaughterKey, DstarDaughterKey>> tracePairs;
+    std::unordered_set<int> wantedDaughters;
+
+    const auto daughterKey = [](int first, int second) -> D0DaughterKey {
+      return {std::min(first, second), std::max(first, second)};
+    };
+
     const auto sharesD0DstarTracks = [](const auto& d0, const auto& dstar) {
       return d0.prong0Id() == dstar.prong0Id() ||
             d0.prong0Id() == dstar.prong1Id() ||
@@ -1531,6 +1567,8 @@ struct HfTaskD0Dstar {
 
           registry.fill(HIST("hTccPairFlowGen"), 6.);
 
+          //Stage 7: All tracks within |Eta| < 0.8 limit
+
           const bool allDaughtersInEta = std::all_of(
             finalDaughterIds.begin(), finalDaughterIds.end(),
             [&mcParticles](int daughterId) {
@@ -1541,6 +1579,14 @@ struct HfTaskD0Dstar {
 
           if (allDaughtersInEta) {
             registry.fill(HIST("hTccPairFlowGen"), 7.);
+            const auto d0Key = daughterKey(independentD0DaughterIds[0], independentD0DaughterIds[1]);
+            const auto internalKey = daughterKey(internalD0DaughterIds[0], internalD0DaughterIds[1]);
+            const DstarDaughterKey dstarKey{internalKey[0], internalKey[1], softPiId};
+
+            traceD0.try_emplace(d0Key, RecoTraceMeson{genD0.pdgCode() > 0 ? 1 : -1});
+            traceDstar.try_emplace(dstarKey, RecoTraceMeson{genDstar.pdgCode() > 0 ? 1 : -1});
+            tracePairs.emplace_back(d0Key, dstarKey);
+            wantedDaughters.insert(finalDaughterIds.begin(), finalDaughterIds.end());
           }
 
           const double deltaEtaGen = genD0.eta() - genDstar.eta();
@@ -1555,6 +1601,157 @@ struct HfTaskD0Dstar {
           registry.fill(HIST("hDeltaEtaGenPairs"), deltaEtaGen);
           registry.fill(HIST("hDeltaPhiGenPairs"), deltaPhiGen);
           registry.fill(HIST("hDeltaPhiVsDeltaEtaGenPairs"), deltaPhiGen, deltaEtaGen);
+
+          if (tracePairs.empty()) {
+            return;
+          }
+
+          std::unordered_map<int64_t, int> mcIdByTrack;
+          std::unordered_set<int> daughtersWithTracks;
+          for (const auto& track : tracks) {
+            if (!track.has_mcParticle()) {
+              continue;
+            }
+            const int mcId = track.mcParticleId();
+            if (wantedDaughters.find(mcId) != wantedDaughters.end()) {
+              mcIdByTrack.emplace(track.globalIndex(), mcId);
+              daughtersWithTracks.insert(mcId);
+            }
+          }
+
+          const auto mcIdOf = [&mcIdByTrack](int64_t trackId) {
+            const auto it = mcIdByTrack.find(trackId);
+            return it == mcIdByTrack.end() ? -1 : it->second;
+          };
+
+          for (const auto& skimD0 : skimD0s) {
+            if (!(skimD0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK))) {
+              continue;
+            }
+            const auto key = daughterKey(mcIdOf(skimD0.prong0Id()), mcIdOf(skimD0.prong1Id()));
+            if (auto match = traceD0.find(key); match != traceD0.end()) {
+              match->second.skimmed = true;
+            }
+          }
+
+          for (const auto& skimDstar : skimDstars) {
+            const int softPiMcId = mcIdOf(skimDstar.prong0Id());
+            if (softPiMcId < 0) {
+              continue;
+            }
+            const auto skimD0 = skimD0s.rawIteratorAt(skimDstar.prongD0Id() - skimD0s.offset());
+            const auto key = daughterKey(mcIdOf(skimD0.prong0Id()), mcIdOf(skimD0.prong1Id()));
+            if (auto match = traceDstar.find({key[0], key[1], softPiMcId}); match != traceDstar.end()) {
+              match->second.skimmed = true;
+            }
+          }
+
+          for (const auto& d0 : d0Candidates) {
+            const auto key = daughterKey(mcIdOf(d0.prong0Id()), mcIdOf(d0.prong1Id()));
+            const auto match = traceD0.find(key);
+            if (match == traceD0.end()) {
+              continue;
+            }
+
+            const int sign = match->second.sign;
+            const bool selected = sign > 0 ? d0.isSelD0() >= selectionFlagD0
+                                          : d0.isSelD0bar() >= selectionFlagD0bar;
+            double mass;
+            if constexpr (ReconstructionType == aod::hf_cand::VertexerType::KfParticle) {
+              mass = sign > 0 ? d0.kfGeoMassD0() : d0.kfGeoMassD0bar();
+            } else {
+              mass = sign > 0 ? HfHelper::invMassD0ToPiK(d0) : HfHelper::invMassD0barToKPi(d0);
+            }
+
+            const auto p = d0.pVector();
+            match->second.candidates.push_back({
+              d0.collisionId(), selected,
+              static_cast<int>(d0.flagMcMatchRec()) == sign * channelD0,
+              ROOT::Math::PxPyPzMVector{p[0], p[1], p[2], mass}});
+          }
+
+          for (const auto& dstar : dstarCandidates) {
+            const int softPiMcId = mcIdOf(dstar.prongPiId());
+            if (softPiMcId < 0) {
+              continue;
+            }
+            const auto key = daughterKey(mcIdOf(dstar.prong0Id()), mcIdOf(dstar.prong1Id()));
+            const auto match = traceDstar.find({key[0], key[1], softPiMcId});
+            if (match == traceDstar.end()) {
+              continue;
+            }
+
+            const int sign = match->second.sign;
+            const bool selected = dstar.isSelDstarToD0Pi() && dstar.signSoftPi() * sign > 0;
+            const double mass = sign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
+            const auto p = dstar.pVector();
+            match->second.candidates.push_back({
+              dstar.collisionId(), selected,
+              static_cast<int>(dstar.flagMcMatchRec()) == sign * channelDstar,
+              ROOT::Math::PxPyPzMVector{p[0], p[1], p[2], mass}});
+          }
+
+          const auto hasTrack = [&daughtersWithTracks](int mcId) {
+            return daughtersWithTracks.find(mcId) != daughtersWithTracks.end();
+          };
+
+          for (const auto& [d0Key, dstarKey] : tracePairs) {
+            registry.fill(HIST("hTccGenToRecoFlow"), 1.);
+            if (!std::all_of(d0Key.begin(), d0Key.end(), hasTrack) ||
+                !std::all_of(dstarKey.begin(), dstarKey.end(), hasTrack)) {
+              continue;
+            }
+            registry.fill(HIST("hTccGenToRecoFlow"), 2.);
+
+            const auto& d0 = traceD0.at(d0Key);
+            const auto& dstar = traceDstar.at(dstarKey);
+            if (!d0.skimmed) {
+              continue;
+            }
+            registry.fill(HIST("hTccGenToRecoFlow"), 3.);
+            if (!dstar.skimmed) {
+              continue;
+            }
+            registry.fill(HIST("hTccGenToRecoFlow"), 4.);
+            if (d0.candidates.empty()) {
+              continue;
+            }
+            registry.fill(HIST("hTccGenToRecoFlow"), 5.);
+            if (dstar.candidates.empty()) {
+              continue;
+            }
+            registry.fill(HIST("hTccGenToRecoFlow"), 6.);
+
+            int lastStage = 6;
+            for (const auto& recoD0 : d0.candidates) {
+              for (const auto& recoDstar : dstar.candidates) {
+                if (recoD0.collisionId != recoDstar.collisionId) {
+                  continue;
+                }
+                lastStage = std::max(lastStage, 7);
+                if (!recoDstar.selected) {
+                  continue;
+                }
+                lastStage = std::max(lastStage, 8);
+                if (!recoD0.selected) {
+                  continue;
+                }
+                lastStage = std::max(lastStage, 9);
+                const double y = (recoD0.p4 + recoDstar.p4).Rapidity();
+                if (yTccRecoMax >= 0. && std::abs(y) > yTccRecoMax) {
+                  continue;
+                }
+                lastStage = std::max(lastStage, 10);
+                if (recoD0.matched && recoDstar.matched) {
+                  lastStage = 11;
+                }
+              }
+            }
+
+            for (int stage = 7; stage <= lastStage; ++stage) {
+              registry.fill(HIST("hTccGenToRecoFlow"), static_cast<double>(stage));
+            }
+          }
       }
     }
   }
@@ -1566,9 +1763,11 @@ struct HfTaskD0Dstar {
                               TracksSelQuality const& tracks,
                               CollisionsWithMcLabels const& collisions,
                               McCollisionsWithCentrality const& mcCollisions,
-                              aod::BcFullInfos const& bcs)
+                              aod::BcFullInfos const& bcs,
+                              aod::Hf2Prongs const& skimD0s,
+                              aod::HfDstars const& skimDstars)
   {
-    processMc<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0CandidatesMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs);
+    processMc<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0CandidatesMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
   }
   PROCESS_SWITCH(HfTaskD0Dstar, processMcWithDCAFitterN, "Process MC D0-Dstar pairs with DCAFitterN", false);
 
@@ -1578,9 +1777,11 @@ struct HfTaskD0Dstar {
                                   TracksSelQuality const& tracks,
                                   CollisionsWithMcLabelsCent const& collisions,
                                   McCollisionsWithCentrality const& mcCollisions,
-                                  aod::BcFullInfos const& bcs)
+                                  aod::BcFullInfos const& bcs,
+                                  aod::Hf2Prongs const& skimD0s,
+                                  aod::HfDstars const& skimDstars)
   {
-    processMc<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0CandidatesMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs);
+    processMc<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0CandidatesMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
   }
   PROCESS_SWITCH(HfTaskD0Dstar, processMcWithDCAFitterNCent, "Process MC D0-Dstar pairs with DCAFitterN and centrality", false);
 
@@ -1590,9 +1791,11 @@ struct HfTaskD0Dstar {
                               TracksSelQuality const& tracks,
                               CollisionsWithMcLabels const& collisions,
                               McCollisionsWithCentrality const& mcCollisions,
-                              aod::BcFullInfos const& bcs)
+                              aod::BcFullInfos const& bcs,
+                              aod::Hf2Prongs const& skimD0s,
+                              aod::HfDstars const& skimDstars)
   {
-    processMc<aod::hf_cand::VertexerType::KfParticle, false>(selectedD0CandidatesMcKF, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs);
+    processMc<aod::hf_cand::VertexerType::KfParticle, false>(selectedD0CandidatesMcKF, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
   }
   PROCESS_SWITCH(HfTaskD0Dstar, processMcWithKFParticle, "Process MC D0-Dstar pairs with KFParticle D0 reconstruction", false);
   // TODO: add processMcWithKFParticleCent
@@ -1603,9 +1806,11 @@ struct HfTaskD0Dstar {
                                 TracksSelQuality const& tracks,
                                 CollisionsWithMcLabels const& collisions,
                                 McCollisionsWithCentrality const& mcCollisions,
-                                aod::BcFullInfos const& bcs)
+                                aod::BcFullInfos const& bcs,
+                                aod::Hf2Prongs const& skimD0s,
+                                aod::HfDstars const& skimDstars)
   {
-    processMc<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMlMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs);
+    processMc<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMlMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
   }
   PROCESS_SWITCH(HfTaskD0Dstar, processMcWithDCAFitterNMl, "Process MC D0-Dstar pairs with DCAFitterN and D0 ML information", false);
 
@@ -1615,9 +1820,11 @@ struct HfTaskD0Dstar {
                                     TracksSelQuality const& tracks,
                                     CollisionsWithMcLabelsCent const& collisions,
                                     McCollisionsWithCentrality const& mcCollisions,
-                                    aod::BcFullInfos const& bcs)
+                                    aod::BcFullInfos const& bcs,
+                                    aod::Hf2Prongs const& skimD0s,
+                                    aod::HfDstars const& skimDstars)
   {
-    processMc<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMlMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs);
+    processMc<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMlMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
   }
   PROCESS_SWITCH(HfTaskD0Dstar, processMcWithDCAFitterNMlCent, "Process MC D0-Dstar pairs with DCAFitterN, D0 ML information and centrality", false);
 
@@ -1627,9 +1834,11 @@ struct HfTaskD0Dstar {
                                 TracksSelQuality const& tracks,
                                 CollisionsWithMcLabels const& collisions,
                                 McCollisionsWithCentrality const& mcCollisions,
-                                aod::BcFullInfos const& bcs)
+                                aod::BcFullInfos const& bcs,
+                                aod::Hf2Prongs const& skimD0s,
+                                aod::HfDstars const& skimDstars)
   {
-    processMc<aod::hf_cand::VertexerType::KfParticle, true>(selectedD0CandidatesMlMcKF, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs);
+    processMc<aod::hf_cand::VertexerType::KfParticle, true>(selectedD0CandidatesMlMcKF, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
   }
   PROCESS_SWITCH(HfTaskD0Dstar, processMcWithKFParticleMl, "Process MC D0-Dstar pairs with KFParticle D0 reconstruction and D0 ML information", false);
   // TODO: add the processMcWithKFParticleMlCent
