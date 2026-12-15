@@ -1052,7 +1052,9 @@ struct HfTaskD0Dstar {
                  TracksSelQuality const& tracks,
                  CollType const& collisions,
                  McCollisionsWithCentrality const& mcCollisions,
-                 BCsType const& bcs)
+                 BCsType const& bcs,
+                 aod::Hf2Prongs const& skimD0s,
+                 aod::HfDstars const& skimDstars)
   {
     registry.fill(HIST("hCollisionsMcReco"), 0., static_cast<double>(collisions.size()));
     registry.fill(HIST("hCollisionsMcGen"), 0., static_cast<double>(mcCollisions.size()));
@@ -1602,159 +1604,162 @@ struct HfTaskD0Dstar {
           registry.fill(HIST("hDeltaPhiGenPairs"), deltaPhiGen);
           registry.fill(HIST("hDeltaPhiVsDeltaEtaGenPairs"), deltaPhiGen, deltaEtaGen);
 
-          if (tracePairs.empty()) {
-            return;
+        }
+    }
+
+    if (tracePairs.empty()) {
+      return;
+    }
+
+    std::unordered_map<int64_t, int> mcIdByTrack;
+    std::unordered_set<int> daughtersWithTracks;
+    for (const auto& track : tracks) {
+      if (!track.has_mcParticle()) {
+        continue;
+      }
+      const int mcId = track.mcParticleId();
+      if (wantedDaughters.find(mcId) != wantedDaughters.end()) {
+        mcIdByTrack.emplace(track.globalIndex(), mcId);
+        daughtersWithTracks.insert(mcId);
+      }
+    }
+
+    const auto mcIdOf = [&mcIdByTrack](int64_t trackId) {
+      const auto it = mcIdByTrack.find(trackId);
+      return it == mcIdByTrack.end() ? -1 : it->second;
+    };
+
+    for (const auto& skimD0 : skimD0s) {
+      if (!(skimD0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK))) {
+        continue;
+      }
+      const auto key = daughterKey(mcIdOf(skimD0.prong0Id()), mcIdOf(skimD0.prong1Id()));
+      if (auto match = traceD0.find(key); match != traceD0.end()) {
+        match->second.skimmed = true;
+      }
+    }
+
+    for (const auto& skimDstar : skimDstars) {
+      const int softPiMcId = mcIdOf(skimDstar.prong0Id());
+      if (softPiMcId < 0) {
+        continue;
+      }
+      const auto skimD0 = skimD0s.rawIteratorAt(skimDstar.prongD0Id() - skimD0s.offset());
+      const auto key = daughterKey(mcIdOf(skimD0.prong0Id()), mcIdOf(skimD0.prong1Id()));
+      if (auto match = traceDstar.find({key[0], key[1], softPiMcId}); match != traceDstar.end()) {
+        match->second.skimmed = true;
+      }
+    }
+
+    for (const auto& d0 : d0Candidates) {
+      const auto key = daughterKey(mcIdOf(d0.prong0Id()), mcIdOf(d0.prong1Id()));
+      const auto match = traceD0.find(key);
+      if (match == traceD0.end()) {
+        continue;
+      }
+
+      const int sign = match->second.sign;
+      const bool selected = sign > 0 ? d0.isSelD0() >= selectionFlagD0
+                                    : d0.isSelD0bar() >= selectionFlagD0bar;
+      double mass;
+      if constexpr (ReconstructionType == aod::hf_cand::VertexerType::KfParticle) {
+        mass = sign > 0 ? d0.kfGeoMassD0() : d0.kfGeoMassD0bar();
+      } else {
+        mass = sign > 0 ? HfHelper::invMassD0ToPiK(d0) : HfHelper::invMassD0barToKPi(d0);
+      }
+
+      const auto p = d0.pVector();
+      match->second.candidates.push_back({
+        d0.collisionId(), selected,
+        static_cast<int>(d0.flagMcMatchRec()) == sign * channelD0,
+        ROOT::Math::PxPyPzMVector{p[0], p[1], p[2], mass}});
+    }
+
+    for (const auto& dstar : dstarCandidates) {
+      const int softPiMcId = mcIdOf(dstar.prongPiId());
+      if (softPiMcId < 0) {
+        continue;
+      }
+      const auto key = daughterKey(mcIdOf(dstar.prong0Id()), mcIdOf(dstar.prong1Id()));
+      const auto match = traceDstar.find({key[0], key[1], softPiMcId});
+      if (match == traceDstar.end()) {
+        continue;
+      }
+
+      const int sign = match->second.sign;
+      const bool selected = dstar.isSelDstarToD0Pi() && dstar.signSoftPi() * sign > 0;
+      const double mass = sign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
+      const auto p = dstar.pVector();
+      match->second.candidates.push_back({
+        dstar.collisionId(), selected,
+        static_cast<int>(dstar.flagMcMatchRec()) == sign * channelDstar,
+        ROOT::Math::PxPyPzMVector{p[0], p[1], p[2], mass}});
+    }
+
+    const auto hasTrack = [&daughtersWithTracks](int mcId) {
+      return daughtersWithTracks.find(mcId) != daughtersWithTracks.end();
+    };
+
+    for (const auto& [d0Key, dstarKey] : tracePairs) {
+      registry.fill(HIST("hTccGenToRecoFlow"), 1.);
+      if (!std::all_of(d0Key.begin(), d0Key.end(), hasTrack) ||
+          !std::all_of(dstarKey.begin(), dstarKey.end(), hasTrack)) {
+        continue;
+      }
+      registry.fill(HIST("hTccGenToRecoFlow"), 2.);
+
+      const auto& d0 = traceD0.at(d0Key);
+      const auto& dstar = traceDstar.at(dstarKey);
+      if (!d0.skimmed) {
+        continue;
+      }
+      registry.fill(HIST("hTccGenToRecoFlow"), 3.);
+      if (!dstar.skimmed) {
+        continue;
+      }
+      registry.fill(HIST("hTccGenToRecoFlow"), 4.);
+      if (d0.candidates.empty()) {
+        continue;
+      }
+      registry.fill(HIST("hTccGenToRecoFlow"), 5.);
+      if (dstar.candidates.empty()) {
+        continue;
+      }
+      registry.fill(HIST("hTccGenToRecoFlow"), 6.);
+
+      int lastStage = 6;
+      for (const auto& recoD0 : d0.candidates) {
+        for (const auto& recoDstar : dstar.candidates) {
+          if (recoD0.collisionId != recoDstar.collisionId) {
+            continue;
           }
-
-          std::unordered_map<int64_t, int> mcIdByTrack;
-          std::unordered_set<int> daughtersWithTracks;
-          for (const auto& track : tracks) {
-            if (!track.has_mcParticle()) {
-              continue;
-            }
-            const int mcId = track.mcParticleId();
-            if (wantedDaughters.find(mcId) != wantedDaughters.end()) {
-              mcIdByTrack.emplace(track.globalIndex(), mcId);
-              daughtersWithTracks.insert(mcId);
-            }
+          lastStage = std::max(lastStage, 7);
+          if (!recoDstar.selected) {
+            continue;
           }
-
-          const auto mcIdOf = [&mcIdByTrack](int64_t trackId) {
-            const auto it = mcIdByTrack.find(trackId);
-            return it == mcIdByTrack.end() ? -1 : it->second;
-          };
-
-          for (const auto& skimD0 : skimD0s) {
-            if (!(skimD0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK))) {
-              continue;
-            }
-            const auto key = daughterKey(mcIdOf(skimD0.prong0Id()), mcIdOf(skimD0.prong1Id()));
-            if (auto match = traceD0.find(key); match != traceD0.end()) {
-              match->second.skimmed = true;
-            }
+          lastStage = std::max(lastStage, 8);
+          if (!recoD0.selected) {
+            continue;
           }
-
-          for (const auto& skimDstar : skimDstars) {
-            const int softPiMcId = mcIdOf(skimDstar.prong0Id());
-            if (softPiMcId < 0) {
-              continue;
-            }
-            const auto skimD0 = skimD0s.rawIteratorAt(skimDstar.prongD0Id() - skimD0s.offset());
-            const auto key = daughterKey(mcIdOf(skimD0.prong0Id()), mcIdOf(skimD0.prong1Id()));
-            if (auto match = traceDstar.find({key[0], key[1], softPiMcId}); match != traceDstar.end()) {
-              match->second.skimmed = true;
-            }
+          lastStage = std::max(lastStage, 9);
+          const double y = (recoD0.p4 + recoDstar.p4).Rapidity();
+          if (yTccRecoMax >= 0. && std::abs(y) > yTccRecoMax) {
+            continue;
           }
-
-          for (const auto& d0 : d0Candidates) {
-            const auto key = daughterKey(mcIdOf(d0.prong0Id()), mcIdOf(d0.prong1Id()));
-            const auto match = traceD0.find(key);
-            if (match == traceD0.end()) {
-              continue;
-            }
-
-            const int sign = match->second.sign;
-            const bool selected = sign > 0 ? d0.isSelD0() >= selectionFlagD0
-                                          : d0.isSelD0bar() >= selectionFlagD0bar;
-            double mass;
-            if constexpr (ReconstructionType == aod::hf_cand::VertexerType::KfParticle) {
-              mass = sign > 0 ? d0.kfGeoMassD0() : d0.kfGeoMassD0bar();
-            } else {
-              mass = sign > 0 ? HfHelper::invMassD0ToPiK(d0) : HfHelper::invMassD0barToKPi(d0);
-            }
-
-            const auto p = d0.pVector();
-            match->second.candidates.push_back({
-              d0.collisionId(), selected,
-              static_cast<int>(d0.flagMcMatchRec()) == sign * channelD0,
-              ROOT::Math::PxPyPzMVector{p[0], p[1], p[2], mass}});
+          lastStage = std::max(lastStage, 10);
+          if (recoD0.matched && recoDstar.matched) {
+            lastStage = 11;
           }
+        }
+      }
 
-          for (const auto& dstar : dstarCandidates) {
-            const int softPiMcId = mcIdOf(dstar.prongPiId());
-            if (softPiMcId < 0) {
-              continue;
-            }
-            const auto key = daughterKey(mcIdOf(dstar.prong0Id()), mcIdOf(dstar.prong1Id()));
-            const auto match = traceDstar.find({key[0], key[1], softPiMcId});
-            if (match == traceDstar.end()) {
-              continue;
-            }
-
-            const int sign = match->second.sign;
-            const bool selected = dstar.isSelDstarToD0Pi() && dstar.signSoftPi() * sign > 0;
-            const double mass = sign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
-            const auto p = dstar.pVector();
-            match->second.candidates.push_back({
-              dstar.collisionId(), selected,
-              static_cast<int>(dstar.flagMcMatchRec()) == sign * channelDstar,
-              ROOT::Math::PxPyPzMVector{p[0], p[1], p[2], mass}});
-          }
-
-          const auto hasTrack = [&daughtersWithTracks](int mcId) {
-            return daughtersWithTracks.find(mcId) != daughtersWithTracks.end();
-          };
-
-          for (const auto& [d0Key, dstarKey] : tracePairs) {
-            registry.fill(HIST("hTccGenToRecoFlow"), 1.);
-            if (!std::all_of(d0Key.begin(), d0Key.end(), hasTrack) ||
-                !std::all_of(dstarKey.begin(), dstarKey.end(), hasTrack)) {
-              continue;
-            }
-            registry.fill(HIST("hTccGenToRecoFlow"), 2.);
-
-            const auto& d0 = traceD0.at(d0Key);
-            const auto& dstar = traceDstar.at(dstarKey);
-            if (!d0.skimmed) {
-              continue;
-            }
-            registry.fill(HIST("hTccGenToRecoFlow"), 3.);
-            if (!dstar.skimmed) {
-              continue;
-            }
-            registry.fill(HIST("hTccGenToRecoFlow"), 4.);
-            if (d0.candidates.empty()) {
-              continue;
-            }
-            registry.fill(HIST("hTccGenToRecoFlow"), 5.);
-            if (dstar.candidates.empty()) {
-              continue;
-            }
-            registry.fill(HIST("hTccGenToRecoFlow"), 6.);
-
-            int lastStage = 6;
-            for (const auto& recoD0 : d0.candidates) {
-              for (const auto& recoDstar : dstar.candidates) {
-                if (recoD0.collisionId != recoDstar.collisionId) {
-                  continue;
-                }
-                lastStage = std::max(lastStage, 7);
-                if (!recoDstar.selected) {
-                  continue;
-                }
-                lastStage = std::max(lastStage, 8);
-                if (!recoD0.selected) {
-                  continue;
-                }
-                lastStage = std::max(lastStage, 9);
-                const double y = (recoD0.p4 + recoDstar.p4).Rapidity();
-                if (yTccRecoMax >= 0. && std::abs(y) > yTccRecoMax) {
-                  continue;
-                }
-                lastStage = std::max(lastStage, 10);
-                if (recoD0.matched && recoDstar.matched) {
-                  lastStage = 11;
-                }
-              }
-            }
-
-            for (int stage = 7; stage <= lastStage; ++stage) {
-              registry.fill(HIST("hTccGenToRecoFlow"), static_cast<double>(stage));
-            }
-          }
+      for (int stage = 7; stage <= lastStage; ++stage) {
+        registry.fill(HIST("hTccGenToRecoFlow"), static_cast<double>(stage));
       }
     }
   }
+  
+
 
 
     void processMcWithDCAFitterN(D0CandidatesMc const&,
