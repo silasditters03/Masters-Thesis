@@ -65,33 +65,33 @@ def format_cut(value):
     return format(value, ".10g")
 
 def format_config(config):
-"""Keep labelled cut tables readable with one line per cut row."""
-def render(value, depth):
-    padding = "  " * depth
-    if not isinstance(value, dict) or not value:
-        return json.dumps(value, indent=2).replace("\n", "\n" + padding)
+    """Keep labelled cut tables readable with one line per cut row."""
+    def render(value, depth):
+        padding = "  " * depth
+        if not isinstance(value, dict) or not value:
+            return json.dumps(value, indent=2).replace("\n", "\n" + padding)
 
-    child_padding = padding + "  "
-    is_cut_table = {"labels_rows", "labels_cols", "values"} <= value.keys()
-    fields = []
+        child_padding = padding + "  "
+        is_cut_table = {"labels_rows", "labels_cols", "values"} <= value.keys()
+        fields = []
 
-    for key, item in value.items():
-        if is_cut_table and key in ("labels_rows", "labels_cols"):
-            formatted = json.dumps(item, separators=(",", ":"))
-        elif is_cut_table and key == "values" and item:
-            rows = ",\n".join(
-                child_padding + "  " + json.dumps(row, separators=(",", ":"))
-                for row in item
-            )
-            formatted = f"[\n{rows}\n{child_padding}]"
-        else:
-            formatted = render(item, depth + 1)
+        for key, item in value.items():
+            if is_cut_table and key in ("labels_rows", "labels_cols"):
+                formatted = json.dumps(item, separators=(",", ":"))
+            elif is_cut_table and key == "values" and item:
+                rows = ",\n".join(
+                    child_padding + "  " + json.dumps(row, separators=(",", ":"))
+                    for row in item
+                )
+                formatted = f"[\n{rows}\n{child_padding}]"
+            else:
+                formatted = render(item, depth + 1)
 
-        fields.append(f"{child_padding}{json.dumps(key)}: {formatted}")
+            fields.append(f"{child_padding}{json.dumps(key)}: {formatted}")
 
-    return "{\n" + ",\n".join(fields) + "\n" + padding + "}"
+        return "{\n" + ",\n".join(fields) + "\n" + padding + "}"
 
-return render(config, 0) + "\n"
+    return render(config, 0) + "\n"
 
 
 def find_root_object(parent, path):

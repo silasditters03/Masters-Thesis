@@ -85,11 +85,6 @@ std::unique_ptr<TH1> readSpectrum(TObject* registry,
   return std::unique_ptr<TH1>(histogram);
 }
 
-  // Project the cut observable onto x, including every pT bin on y.
-  auto* histogram = source->ProjectionX(name.c_str(), 0, source->GetNbinsY() + 1, "e");
-  histogram->SetDirectory(nullptr);
-  return std::unique_ptr<TH1>(histogram);
-}
 
 struct Comparison {
   std::string species;
