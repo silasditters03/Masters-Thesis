@@ -9,13 +9,12 @@
 // granted to it by virtue of its status as an Intergovernmental Organization
 // or submit itself to any jurisdiction.
 
-/// \file taskD0Dstar.cxx
+/// \file taskD0.cxx
 /// \brief D0 analysis task
 ///
 /// \author Gian Michele Innocenti <gian.michele.innocenti@cern.ch>, CERN
 /// \author Vít Kučera <vit.kucera@cern.ch>, CERN
 /// \author Minjung Kim <minjung.kim@cern.ch>, CERN
-/// \author Silas Ditters
 
 #include "PWGHF/Core/CentralityEstimation.h"
 #include "PWGHF/Core/DecayChannels.h"
@@ -59,14 +58,9 @@
 #include <array>
 #include <cstdint>
 #include <numeric>
-#include <cmath>
 #include <string>
 #include <unordered_map>
 #include <vector>
-#include <Math/Vector4D.h>
-#include <map>
-#include <unordered_set>
-#include <utility>
 
 using namespace o2;
 using namespace o2::analysis;
@@ -89,7 +83,7 @@ enum CandTypeSel {
   PureSigD0bar    // Signal D0bar exclude Reflected D0
 };
 } // namespace
-struct HfTaskD0Dstar {
+struct HfTaskD0 {
   enum RecoEventStatus {
     NoRecoCollision = 0,
     NoSelectedRecoCollision,
@@ -98,13 +92,8 @@ struct HfTaskD0Dstar {
 
   Configurable<int> selectionFlagD0{"selectionFlagD0", 1, "Selection Flag for D0"};
   Configurable<int> selectionFlagD0bar{"selectionFlagD0bar", 1, "Selection Flag for D0bar"};
-  Configurable<bool> selectionFlagDstarToD0Pi{"selectionFlagDstarToD0Pi", true, "Final selection flag for D* candidates"};
-  Configurable<bool> selectionFlagHfD0ToPiK{"selectionFlagHfD0ToPiK", true, "D0 decay-type flag for D* candidates"};
   Configurable<double> yCandGenMax{"yCandGenMax", 0.5, "max. gen particle rapidity"};
   Configurable<double> yCandRecoMax{"yCandRecoMax", 0.8, "max. cand. rapidity"};
-  Configurable<double> yTccRecoMax{"yTccRecoMax", 0.8, "Maximum absolute reconstructed D0-D* pair rapidity; negative disables cut"};
-  Configurable<double> yTccGenMax{"yTccGenMax", 0.8, "Maximum absolute generated D0-Dstar pair rapidity; negative disables cut"};
-  Configurable<double> etaGenMesonMax{"etaGenMesonMax", 0.8, "Maximum absolute eta of each generated D0 and Dstar; negative disables cut"};
   Configurable<int> selectionFlagHf{"selectionFlagHf", 1, "Selection Flag for HF flagged candidates"};
   Configurable<int> selectionTopol{"selectionTopol", 1, "Selection Flag for topologically selected candidates"};
   Configurable<int> selectionCand{"selectionCand", 1, "Selection Flag for conj. topol. selected candidates"};
@@ -141,26 +130,17 @@ struct HfTaskD0Dstar {
   using D0CandidatesMlKF = soa::Filtered<soa::Join<aod::HfCand2Prong, aod::HfSelD0, aod::HfMlD0, aod::HfCand2ProngKF>>;
   using D0CandidatesMlMcKF = soa::Filtered<soa::Join<aod::HfCand2Prong, aod::HfSelD0, aod::HfMlD0, aod::HfCand2ProngKF, aod::HfCand2ProngMcRec>>;
 
-  // Reconstructed D* candidates with their D0 daughters and selection flags.
-  using DstarCandidates = soa::Join<aod::HfD0FromDstar, aod::HfCandDstars, aod::HfSelDstarToD0Pi>;
-  // Reconstructed candidates with MC matching information.
-  using DstarCandidatesMc = soa::Join<aod::HfD0FromDstar, aod::HfCandDstars, aod::HfSelDstarToD0Pi, aod::HfCandDstarMcRec>;
-  // Reconstructed candidates with ML scores.
-  using DstarCandidatesMl = soa::Join<aod::HfD0FromDstar, aod::HfCandDstars, aod::HfSelDstarToD0Pi, aod::HfMlDstarToD0Pi>;
-  // Reconstructed candidates with ML scores and MC matching information.
-  using DstarCandidatesMlMc = soa::Join<aod::HfD0FromDstar, aod::HfCandDstars, aod::HfSelDstarToD0Pi, aod::HfMlDstarToD0Pi, aod::HfCandDstarMcRec>;
-  
   using Collisions = soa::Join<aod::Collisions, aod::EvSels, aod::PVMults>;
   using CollisionsCent = soa::Join<aod::Collisions, aod::EvSels, aod::PVMults, aod::CentFT0Ms, aod::CentFT0Cs>;
   using CollisionsWithMcLabels = soa::Join<aod::Collisions, aod::McCollisionLabels, aod::EvSels, aod::PVMults>;
   using CollisionsWithMcLabelsCent = soa::Join<aod::Collisions, aod::McCollisionLabels, aod::EvSels, aod::PVMults, aod::CentFT0Ms, aod::CentFT0Cs>;
   using McCollisionsWithCentrality = soa::Join<aod::McCollisions, aod::McCentFT0Cs, aod::McCentFT0Ms>;
-  using TracksSelQuality = soa::Join<aod::TracksExtra, aod::TracksWMc, aod::TracksDCA>;
+  using TracksSelQuality = soa::Join<aod::TracksExtra, aod::TracksWMc>;
   using TracksWPid = soa::Join<o2::aod::FullTracks, aod::TracksDCA, o2::aod::TrackSelection, aod::TracksPidPi, aod::PidTpcTofFullPi, aod::TracksPidKa, aod::PidTpcTofFullKa, aod::TracksPidPr, aod::PidTpcTofFullPr>;
   // using TracksWithExtra = o2::soa::Join<o2::aod::FullTracks, o2::aod::TrackSelection>;
   Filter filterD0Flag = (o2::aod::hf_track_index::hfflag & static_cast<uint8_t>(BIT(aod::hf_cand_2prong::DecayType::D0ToPiK))) != static_cast<uint8_t>(0);
   Preslice<TracksWPid> perCol = aod::track::collisionId;
-  Preslice<aod::HfCand2Prong> candD0PerCollision = aod::hf_cand::collisionId; //D0 candidate per collision
+  Preslice<aod::HfCand2Prong> candD0PerCollision = aod::hf_cand::collisionId;
 
   PresliceUnsorted<CollisionsWithMcLabels> colPerMcCollision = aod::mccollisionlabel::mcCollisionId;
   PresliceUnsorted<CollisionsWithMcLabelsCent> colPerMcCollisionCent = aod::mccollisionlabel::mcCollisionId;
@@ -174,14 +154,6 @@ struct HfTaskD0Dstar {
   Partition<D0CandidatesMlKF> selectedD0CandidatesMlKF = aod::hf_sel_candidate_d0::isSelD0 >= selectionFlagD0 || aod::hf_sel_candidate_d0::isSelD0bar >= selectionFlagD0bar;
   Partition<D0CandidatesMlMc> selectedD0CandidatesMlMc = aod::hf_sel_candidate_d0::isRecoHfFlag >= selectionFlagHf;
   Partition<D0CandidatesMlMcKF> selectedD0CandidatesMlMcKF = aod::hf_sel_candidate_d0::isRecoHfFlag >= selectionFlagHf;
-
-  // Reconstructed data: candidates passing the final D* selection.
-  Partition<DstarCandidates> selectedDstarCandidates = aod::hf_sel_candidate_dstar::isSelDstarToD0Pi == selectionFlagDstarToD0Pi;
-  Partition<DstarCandidatesMl> selectedDstarCandidatesMl = aod::hf_sel_candidate_dstar::isSelDstarToD0Pi == selectionFlagDstarToD0Pi;
-  // Reconstructed MC: retain candidates passing the D0 decay-type flag,
-  // allowing the later analysis to study each selection stage.
-  Partition<DstarCandidatesMc> selectedDstarCandidatesMc = aod::hf_sel_candidate_dstar::isRecoD0Flag == selectionFlagHfD0ToPiK;
-  Partition<DstarCandidatesMlMc> selectedDstarCandidatesMlMc = aod::hf_sel_candidate_dstar::isRecoD0Flag == selectionFlagHfD0ToPiK;
 
   // ThnSparse for ML outputScores and Vars
   ConfigurableAxis thnConfigAxisBkgScore{"thnConfigAxisBkgScore", {50, 0, 1}, "Bkg score bins"};
@@ -209,18 +181,84 @@ struct HfTaskD0Dstar {
   ConfigurableAxis thnConfigAxisTimeZN{"thnConfigAxisTimeZN", {700, -35., 35.}, "axis for ZN energy (a.u.)"};
   ConfigurableAxis thnConfigAxisEtaProng{"thnConfigAxisEtaProng", {200, -1., 1.}, "axis for eta of D0 prongs"};
 
-  HistogramRegistry registry{"registry"};
+  HistogramRegistry registry{
+    "registry",
+    {{"hPtCand", "2-prong candidates;candidate #it{p}_{T} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hPtProng0", "2-prong candidates;prong 0 #it{p}_{T} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hPtProng1", "2-prong candidates;prong 1 #it{p}_{T} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hPtRecSig", "2-prong candidates (matched);#it{p}_{T}^{rec.} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hPtRecSigPrompt", "2-prong candidates (matched, prompt);#it{p}_{T}^{rec.} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hPtRecSigNonPrompt", "2-prong candidates (matched, non-prompt);#it{p}_{T}^{rec.} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hPtRecBg", "2-prong candidates (unmatched);#it{p}_{T}^{rec.} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hPtGen", "MC particles (matched);#it{p}_{T}^{gen.} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hPtGenPrompt", "MC particles (matched, prompt);#it{p}_{T}^{gen.} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hPtGenNonPrompt", "MC particles (matched, non-prompt);#it{p}_{T}^{gen.} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hYGenPrompt", "MC particles (matched, prompt);#it{y}^{gen.};entries", {HistType::kTH1F, {{300, -1.5, 1.5}}}},
+     {"hYGenNonPrompt", "MC particles (matched, non-prompt);#it{y}^{gen.};entries", {HistType::kTH1F, {{300, -1.5, 1.5}}}},
+     {"hPtGenSig", "2-prong candidates (matched);#it{p}_{T}^{gen.} (GeV/#it{c});entries", {HistType::kTH1F, {{360, 0., 36.}}}},
+     {"hCPARecSig", "2-prong candidates (matched);cosine of pointing angle;entries", {HistType::kTH1F, {{110, -1.1, 1.1}}}},
+     {"hCPARecBg", "2-prong candidates (unmatched);cosine of pointing angle;entries", {HistType::kTH1F, {{110, -1.1, 1.1}}}},
+     {"hEtaRecSig", "2-prong candidates (matched);#it{#eta};entries", {HistType::kTH1F, {{100, -5., 5.}}}},
+     {"hEtaRecBg", "2-prong candidates (unmatched);#it{#eta};entries", {HistType::kTH1F, {{100, -5., 5.}}}},
+     {"hEtaGen", "MC particles (matched);#it{#eta};entries", {HistType::kTH1F, {{100, -5., 5.}}}},
+     {"hPtGenVsPtRecSig", "2-prong candidates (matched);#it{p}_{T}^{gen.} (GeV/#it{c});#it{p}_{T}^{rec.} (GeV/#it{c});entries", {HistType::kTH2F, {{360, 0., 36.}, {360, 0., 36.}}}},
+     {"hYGenVsYRecSig", "2-prong candidates (matched);#it{y}^{gen.} ;#it{y}^{rec.} ;entries", {HistType::kTH2F, {{300, -1.5, 1.5}, {300, -1.5, 1.5}}}},
+     {"hPtProng0Sig", "prong0 pt (matched); #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {10, -5., 5.}}}},
+     {"hPtProng1Sig", "prong1 pt (matched); #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {10, -5., 5.}}}},
+     {"hDecLengthSig", "2-prong candidates (matched);decay length (cm); #it{y}", {HistType::kTH2F, {{200, 0., 2.}, {10, -5., 5.}}}},
+     {"hDecLengthXYSig", "2-prong candidates (matched);decay length xy (cm); #it{y}", {HistType::kTH2F, {{200, 0., 2.}, {10, -5., 5.}}}},
+     {"hNormalisedDecLengthSig", "2-prong candidates (matched);normalised decay length (cm); #it{y}", {HistType::kTH2F, {{200, 0., 10.}, {10, -5., 5.}}}},
+     {"hNormalisedDecLengthXYSig", "2-prong candidates (matched);normalised decay length xy (cm); #it{y}", {HistType::kTH2F, {{200, 0., 10.}, {10, -5., 5.}}}},
+     {"hd0Prong0Sig", "2-prong candidates (matched);prong 0 DCAxy to prim. vertex (cm); #it{y}", {HistType::kTH2F, {{100, -1., 1.}, {10, -5., 5.}}}},
+     {"hd0Prong1Sig", "2-prong candidates (matched);prong 1 DCAxy to prim. vertex (cm); #it{y}", {HistType::kTH2F, {{100, -1., 1.}, {10, -5., 5.}}}},
+     {"hd0d0Sig", "2-prong candidates (matched);product of DCAxy to prim. vertex (cm^{2}); #it{y}", {HistType::kTH2F, {{500, -1., 1.}, {10, -5., 5.}}}},
+     {"hCTSSig", "2-prong candidates (matched);cos #it{#theta}* (D^{0}); #it{y}", {HistType::kTH2F, {{110, -1.1, 1.1}, {10, -5., 5.}}}},
+     {"hCtSig", "2-prong candidates (matched);proper lifetime (D^{0}) * #it{c} (cm); #it{y}", {HistType::kTH2F, {{120, -20., 100.}, {10, -5., 5.}}}},
+     {"hCPASig", "2-prong candidates (matched);cosine of pointing angle; #it{y}", {HistType::kTH2F, {{440, -1.1, 1.1}, {10, -5., 5.}}}},
+     {"hCPAxySig", "2-prong candidates (matched);cosine of pointing angle xy; #it{y}", {HistType::kTH2F, {{440, -1.1, 1.1}, {10, -5., 5.}}}},
+     {"hPtProng0Bkg", "prong0 pt (matched); #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {10, -5., 5.}}}},
+     {"hPtProng1Bkg", "prong1 pt (matched); #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {10, -5., 5.}}}},
+     {"hDecLengthBkg", "2-prong candidates (checked);decay length (cm); #it{y}", {HistType::kTH2F, {{200, 0., 2.}, {10, -5., 5.}}}},
+     {"hDecLengthXYBkg", "2-prong candidates (checked);decay length xy (cm); #it{y}", {HistType::kTH2F, {{200, 0., 2.}, {10, -5., 5.}}}},
+     {"hNormalisedDecLengthBkg", "2-prong candidates (checked);normalised decay length (cm); #it{y}", {HistType::kTH2F, {{200, 0., 10.}, {10, -5., 5.}}}},
+     {"hNormalisedDecLengthXYBkg", "2-prong candidates (checked);normalised decay length xy (cm); #it{y}", {HistType::kTH2F, {{200, 0., 10.}, {10, -5., 5.}}}},
+     {"hd0Prong0Bkg", "2-prong candidates (checked);prong 0 DCAxy to prim. vertex (cm); #it{y}", {HistType::kTH2F, {{100, -1., 1.}, {10, -5., 5.}}}},
+     {"hd0Prong1Bkg", "2-prong candidates (checked);prong 1 DCAxy to prim. vertex (cm); #it{y}", {HistType::kTH2F, {{100, -1., 1.}, {10, -5., 5.}}}},
+     {"hd0d0Bkg", "2-prong candidates (checked);product of DCAxy to prim. vertex (cm^{2}); #it{y}", {HistType::kTH2F, {{500, -1., 1.}, {10, -5., 5.}}}},
+     {"hCTSBkg", "2-prong candidates (checked);cos #it{#theta}* (D^{0}); #it{y}", {HistType::kTH2F, {{110, -1.1, 1.1}, {10, -5., 5.}}}},
+     {"hCtBkg", "2-prong candidates (checked);proper lifetime (D^{0}) * #it{c} (cm); #it{y}", {HistType::kTH2F, {{120, -20., 100.}, {10, -5., 5.}}}},
+     {"hCPABkg", "2-prong candidates (checked);cosine of pointing angle; #it{y}", {HistType::kTH2F, {{440, -1.1, 1.1}, {10, -5., 5.}}}},
+     {"hCPAxyBkg", "2-prong candidates (checked);cosine of pointing angle xy; #it{y}", {HistType::kTH2F, {{440, -1.1, 1.1}, {10, -5., 5.}}}},
+     {"hPtVsYRecSig_RecoPID", "2-prong candidates (RecoPID - matched);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigPromptRecoPID", "2-prong candidates (RecoPID - matched, prompt);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigNonPromptRecoPID", "2-prong candidates (RecoPID - matched, non-prompt);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigRecoCand", "2-prong candidates (RecoCand - matched);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigPromptRecoCand", "2-prong candidates (RecoCand - matched, prompt);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigNonPromptRecoCand", "2-prong candidates (RecoCand - matched, non-prompt);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigRecoTopol", "2-prong candidates (RecoTopol - matched);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigPromptRecoTopol", "2-prong candidates (RecoTopol - matched, prompt);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigNonPromptRecoTopol", "2-prong candidates (RecoTopol - matched, non-prompt);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigRecoHFFlag", "2-prong candidates (RecoHFFlag - matched);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigPromptRecoHFFlag", "2-prong candidates (RecoHFFlag - matched, prompt);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigNonPromptRecoHFFlag", "2-prong candidates (RecoHFFlag - matched, non-prompt);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigReco", "2-prong candidates (Reco - matched);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigPromptReco", "2-prong candidates (Reco - matched);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYRecSigNonPromptReco", "2-prong candidates (Reco - matched);#it{p}_{T}^{rec.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYGen", "2-prong candidates (matched);#it{p}_{T}^{gen.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYGenPrompt", "2-prong candidates (matched, prompt);#it{p}_{T}^{gen.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hPtVsYGenNonPrompt", "2-prong candidates (matched, non-prompt);#it{p}_{T}^{gen.}; #it{y}", {HistType::kTH2F, {{360, 0., 36.}, {100, -5., 5.}}}},
+     {"hMassVsPtGenVsPtRecSig", "2-prong candidates (matched);#it{m}_{inv} (GeV/#it{c}^{2});#it{p}_{T}^{gen.} (GeV/#it{c});#it{p}_{T}^{rec.} (GeV/#it{c})", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {150, 0., 30.}, {150, 0., 30.}}}},
+     {"hMassSigD0", "2-prong candidates (matched);#it{m}_{inv} (GeV/#it{c}^{2}); #it{p}_{T}; #it{y}", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {150, 0., 30.}, {20, -5., 5.}}}},
+     {"hMassBkgD0", "2-prong candidates (checked);#it{m}_{inv} (GeV/#it{c}^{2}); #it{p}_{T}; #it{y}", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {150, 0., 30.}, {20, -5., 5.}}}},
+     {"hMassReflBkgD0", "2-prong candidates (matched);#it{m}_{inv} (GeV/#it{c}^{2}); #it{p}_{T}; #it{y}", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {150, 0., 30.}, {20, -5., 5.}}}},
+     {"hMassSigBkgD0", "2-prong candidates (not checked);#it{m}_{inv} (GeV/#it{c}^{2}); #it{p}_{T}; #it{y}", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {150, 0., 30.}, {20, -5., 5.}}}},
+     {"hMassSigD0bar", "2-prong candidates (matched);#it{m}_{inv} (GeV/#it{c}^{2}); #it{p}_{T}; #it{y}", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {150, 0., 30.}, {20, -5., 5.}}}},
+     {"hMassBkgD0bar", "2-prong candidates (checked);#it{m}_{inv} (GeV/#it{c}^{2}); #it{p}_{T}; #it{y}", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {150, 0., 30.}, {20, -5., 5.}}}},
+     {"hMassReflBkgD0bar", "2-prong candidates (matched);#it{m}_{inv} (GeV/#it{c}^{2}); #it{p}_{T}; #it{y}", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {150, 0., 30.}, {20, -5., 5.}}}},
+     {"hMassSigBkgD0bar", "2-prong candidates (not checked);#it{m}_{inv} (GeV/#it{c}^{2}); #it{p}_{T}; #it{y}", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {150, 0., 30.}, {20, -5., 5.}}}}}};
 
-  
   void init(InitContext&)
   {
-    // LOGP(info, "Registry: DCAFitterN={} Cent={}", ic.options().get<bool>("processDataWithDCAFitterN"), ic.options().get<bool>("processDataWithDCAFitterNCent"));
-    // LOGP(info, "Members: DCAFitterN={} Cent={}", static_cast<bool>(doprocessDataWithDCAFitterN), static_cast<bool>(doprocessDataWithDCAFitterNCent));
-
-    // // Keep your existing initialization below.
-    // LOGP(info, "Active switches: DCAFitterN={}, DCAFitterNCent={}",
-    //  static_cast<bool>(doprocessDataWithDCAFitterN),
-    //  static_cast<bool>(doprocessDataWithDCAFitterNCent));
     std::array<bool, 14> doprocess{doprocessDataWithDCAFitterN, doprocessDataWithDCAFitterNCent, doprocessDataWithKFParticle, doprocessMcWithDCAFitterN, doprocessMcWithDCAFitterNCent, doprocessMcWithKFParticle, doprocessDataWithDCAFitterNMl, doprocessDataWithDCAFitterNMlCent, doprocessDataWithKFParticleMl, doprocessMcWithDCAFitterNMl, doprocessMcWithDCAFitterNMlCent, doprocessMcWithKFParticleMl, doprocessDataWithDCAFitterNWithUpc, doprocessDataWithDCAFitterNMlWithUpc};
     if ((std::accumulate(doprocess.begin(), doprocess.end(), 0)) == 0) {
       LOGP(fatal, "At least one process function should be enabled at a time.");
@@ -234,205 +272,45 @@ struct HfTaskD0Dstar {
     if ((storeZdcEnergy || storeZdcTime) && !(doprocessDataWithDCAFitterNWithUpc || doprocessDataWithDCAFitterNMlWithUpc)) {
       LOGP(fatal, "Can't enable the storeZdcEnergy and storeZdcTime without UPC process");
     }
-
-    auto vbins = static_cast<std::vector<double>>(binsPt);
+    auto vbins = (std::vector<double>)binsPt;
     registry.add("hMass", "2-prong candidates;inv. mass (#pi K) (GeV/#it{c}^{2});entries", {HistType::kTH2F, {{500, 0., 5.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
     registry.add("hMassVsPhi", "2-prong candidates vs phi;inv. mass (#pi K) (GeV/#it{c}^{2});phi (rad);entries", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {vbins, "#it{p}_{T} (GeV/#it{c})"}, {32, 0, o2::constants::math::TwoPI}}});
+    registry.add("hDecLength", "2-prong candidates;decay length (cm);entries", {HistType::kTH2F, {{800, 0., 4.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hDecLengthxy", "2-prong candidates;decay length xy (cm);entries", {HistType::kTH2F, {{800, 0., 4.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hDecLenErr", "2-prong candidates;decay length error (cm);entries", {HistType::kTH2F, {{800, 0., 0.2}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hDecLenXYErr", "2-prong candidates;decay length xy error (cm);entries", {HistType::kTH2F, {{800, 0., 0.2}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hNormalisedDecLength", "2-prong candidates;decay length (cm);entries", {HistType::kTH2F, {{800, 0., 40.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hNormalisedDecLengthxy", "2-prong candidates;decay length xy (cm);entries", {HistType::kTH2F, {{800, 0., 40.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0Prong0", "2-prong candidates;prong 0 DCAxy to prim. vertex (cm);entries", {HistType::kTH2F, {{100, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0Prong1", "2-prong candidates;prong 1 DCAxy to prim. vertex (cm);entries", {HistType::kTH2F, {{100, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0ErrProng0", "2-prong candidates;prong 0 DCAxy to prim. vertex error (cm);entries", {HistType::kTH2F, {{800, 0., 0.2}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0ErrProng1", "2-prong candidates;prong 1 DCAxy to prim. vertex error (cm);entries", {HistType::kTH2F, {{800, 0., 0.2}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0d0", "2-prong candidates;product of DCAxy to prim. vertex (cm^{2});entries", {HistType::kTH2F, {{500, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hCTS", "2-prong candidates;cos #it{#theta}* (D^{0});entries", {HistType::kTH2F, {{110, -1.1, 1.1}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hCt", "2-prong candidates;proper lifetime (D^{0}) * #it{c} (cm);entries", {HistType::kTH2F, {{120, -20., 100.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hCPA", "2-prong candidates;cosine of pointing angle;entries", {HistType::kTH2F, {{110, -1.1, 1.1}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hEta", "2-prong candidates;candidate #it{#eta};entries", {HistType::kTH2F, {{100, -2., 2.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hSelectionStatus", "2-prong candidates;selection status;entries", {HistType::kTH2F, {{5, -0.5, 4.5}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
     registry.add("hMassFinerBinning", "2-prong candidates;inv. mass (#pi K) (GeV/#it{c}^{2});entries", {HistType::kTH2F, {{120, 1.5848, 2.1848}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hDecLengthFinerBinning", "2-prong candidates;decay length (cm);entries", {HistType::kTH2F, {{400, 0., 2.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hDecLengthxyFinerBinning", "2-prong candidates;decay length xy (cm);entries", {HistType::kTH2F, {{400, 0., 2.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0Prong0FinerBinning", "2-prong candidates;prong 0 DCAxy to prim. vertex (cm);entries", {HistType::kTH2F, {{500, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0Prong1FinerBinning", "2-prong candidates;prong 1 DCAxy to prim. vertex (cm);entries", {HistType::kTH2F, {{500, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0d0FinerBinning", "2-prong candidates;product of DCAxy to prim. vertex (cm^{2});entries", {HistType::kTH2F, {{500, -0.1, 0.1}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hCTSFinerBinning", "2-prong candidates;cos #it{#theta}* (D^{0});entries", {HistType::kTH2F, {{200, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hCtFinerBinning", "2-prong candidates;proper lifetime (D^{0}) * #it{c} (cm);entries", {HistType::kTH2F, {{500, -0., 100.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hCPAFinerBinning", "2-prong candidates;cosine of pointing angle;entries", {HistType::kTH2F, {{200, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hCPAXYFinerBinning", "2-prong candidates;cosine of pointing angle xy;entries", {HistType::kTH2F, {{200, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0Prong0VsPtSig", "2-prong candidates;prong 0 DCAxy to prim. vertex (cm) vs #it{p}_{T} for signal;entries", {HistType::kTH2F, {{500, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0Prong1VsPtSig", "2-prong candidates;prong 1 DCAxy to prim. vertex (cm) vs #it{p}_{T} for signal;entries", {HistType::kTH2F, {{500, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hd0d0VsPtSig", "2-prong candidates;product of DCAxy to prim. vertex (cm^{2}) vs #it{p}_{T} for signal;entries", {HistType::kTH2F, {{500, -0.1, 0.1}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hCTSVsPtSig", "2-prong candidates;cos #it{#theta}* (D^{0}) vs #it{p}_{T} for signal;entries", {HistType::kTH2F, {{200, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hCPAVsPtSig", "2-prong candidates;cosine of pointing angle vs #it{p}_{T} for signal;entries", {HistType::kTH2F, {{200, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hCPAXYVsPtSig", "2-prong candidates;cosine of pointing angle xy vs #it{p}_{T} for signal;entries", {HistType::kTH2F, {{200, -1., 1.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hNormalisedDecLengthxyVsPtSig", "2-prong candidates;decay length xy (cm) vs #it{p}_{T} for signal;entries", {HistType::kTH2F, {{800, 0., 40.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hDecLengthVsPtSig", "2-prong candidates;decay length (cm) vs #it{p}_{T} for signal;entries", {HistType::kTH2F, {{800, 0., 4.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hDecLengthxyVsPtSig", "2-prong candidates;decay length xy (cm) vs #it{p}_{T} for signal;entries", {HistType::kTH2F, {{800, 0., 4.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
 
-    //New plots Silas
-    registry.add("hCollisionsData", "Input collisions in processData;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
-    registry.add("hCollisionsMcReco", "Input reconstructed collisions in processMc;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
-    registry.add("hCollisionsMcGen", "Input generated collisions in processMc;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
-    registry.add("hMassTcc", "Selected reconstructed D0-Dstar pairs;M(D^{0}D*) (GeV/c^{2});Entries", {HistType::kTH1F, {{1300, 3., 16.}}});
-    registry.add("hMassD0VsMassDstarRecoPairs", "Selected reconstructed D^{0}D* pairs;M(D*) (GeV/#it{c}^{2});M(D^{0}) (GeV/#it{c}^{2})", HistType::kTH2F, {{300, 1.30, 2.80}, {250, 1.25, 2.50}});
-    registry.add("hMassVsPtTcc", "Selected reconstructed D0-Dstar pairs;M(D^{0}D*) (GeV/c^{2});p_{T} (GeV/c)", {HistType::kTH2F, {{1300, 3., 16.}, {200, 0., 100.}}});
-    registry.add("hPtTcc", "Selected D0-D* pairs; #it{p}_{T}(D^{0}D*) (GeV/#it{c});entries", {HistType::kTH1F, {{200, 0., 100.}}});
-    registry.add("hTccInputs", "Input counts;counter;count", {HistType::kTH1D, {{3, -0.5, 2.5}}});
-    registry.add("hTccDstarFlow", "D* selection for pairing;stage;count", {HistType::kTH1D, {{4, -0.5, 3.5}}});
-    registry.add("hTccPairFlow", "D0-D* pairing selections;stage;count", {HistType::kTH1D, {{5, -0.5, 4.5}}});
-    registry.add("hTccPairFlowGen", "Generated D0-Dstar pair cut flow;Stage;Pairs", {HistType::kTH1D, {{7, 0.5, 7.5}}});
-
-    auto* genPairFlowAxis = registry.get<TH1>(HIST("hTccPairFlowGen"))->GetXaxis();
-    genPairFlowAxis->SetBinLabel(1, "Same collision");
-    genPairFlowAxis->SetBinLabel(2, "Independent D0");
-    genPairFlowAxis->SetBinLabel(3, "Decay channels");
-    genPairFlowAxis->SetBinLabel(4, "Distinct daughters");
-    genPairFlowAxis->SetBinLabel(5, "Rapidity");
-    genPairFlowAxis->SetBinLabel(6, "Meson eta");
-    genPairFlowAxis->SetBinLabel(7, "All five daughters |#eta| < 0.8");
-
-    registry.add("hTccGenToRecoFlow", "Generated pairs through reconstruction;Stage;Generated pairs", HistType::kTH1D, {{11, 0.5, 11.5}});
-    auto* genToRecoAxis = registry.get<TH1>(HIST("hTccGenToRecoFlow"))->GetXaxis();
-    const std::array<const char*, 11> genToRecoLabels{
-      "Generated in daughter acceptance", "All five reco tracks", "Standalone D0 in skim",
-      "Both mesons in skim", "Standalone D0 candidate", "Both reco candidates",
-      "Same reco collision", "D* selected", "Correct D0 hypothesis selected",
-      "Pair rapidity", "Both MC match flags"};
-    for (std::size_t i = 0; i < genToRecoLabels.size(); ++i) {
-      genToRecoAxis->SetBinLabel(static_cast<int>(i + 1), genToRecoLabels[i]);
-    }
-
-    registry.add("hMassD0RecoSelected", "Selected reconstructed D^{0} and #bar{D}^{0};M(K#pi) (GeV/c^{2});Selected hypotheses", HistType::kTH1F, {{500, 1.4, 2.4}});
-    registry.add("hPtRecSig", " D^{0} D^{*} candidates (matched); #it{p}_{T}^{rec.} (GeV/#it{c}); entries", {HistType::kTH1F, {{200, 0., 100.}}});
-    registry.add("hMassDstarRecoSelected", "Selected reconstructed D*^{#pm};M(K#pi#pi_{s}) (GeV/c^{2});Candidates", HistType::kTH1F, {{600, 1.5, 2.7}});
-    registry.add("hMcPairTruthStatus", "Selected reconstructed pairs;Truth-match category;Hypotheses", HistType::kTH1F, {{4, -0.5, 3.5}});
-   
-    auto* pairTruthAxis = registry.get<TH1>(HIST("hMcPairTruthStatus"))->GetXaxis();
-    pairTruthAxis->SetBinLabel(1, "Neither matched");
-    pairTruthAxis->SetBinLabel(2, "Only D^{0} matched");
-    pairTruthAxis->SetBinLabel(3, "Only D* matched");
-    pairTruthAxis->SetBinLabel(4, "Both matched");
-
-    registry.add("hMassD0GenSelected", "Selected generated D^{0} and #bar{D}^{0};M(D^{0}) (GeV/c^{2});Particles", HistType::kTH1F, {{500, 1.4, 2.4}});
-    registry.add("hMassDstarGenSelected", "Selected generated D*^{#pm};M(D*) (GeV/c^{2});Particles", HistType::kTH1F, {{600, 1.5, 2.7}});
-    registry.add("hMassD0DstarGen", "Selected generated D0-Dstar pairs;#it{M}(D^{0}D*) (GeV/#it{c}^{2});Pairs", {HistType::kTH1D, {{1200, 3.6, 15.6}}});
-    registry.add("hPtD0DstarGen", "Selected generated D0-Dstar pairs;#it{p}_{T} (GeV/#it{c});Pairs", {HistType::kTH1D, {{200, 0., 100.}}});
-    registry.add("hMassVsPtD0DstarGen", "Selected generated D0-Dstar pairs;#it{M}(D^{0}D*) (GeV/#it{c}^{2});#it{p}_{T} (GeV/#it{c})", {HistType::kTH2D, {{1200, 3.6, 15.6}, {200, 0., 100.}}});
-    registry.add("hPtD0InSelectedGenPairs", "Independent D0 in selected generated pairs;#it{p}_{T}(D^{0}) (GeV/#it{c});Pairs", {HistType::kTH1D, {{200, 0., 100.}}}); 
-    registry.add("hPtDstarInSelectedGenPairs", "Dstar in selected generated pairs;#it{p}_{T}(D*) (GeV/#it{c});Pairs", {HistType::kTH1D, {{200, 0., 100.}}});
-    registry.add("hDeltaEtaGenPairs", "Selected generated D0-Dstar pairs;#Delta#eta = #eta(D^{0}) - #eta(D*);Pairs", {HistType::kTH1D, {{200, -2., 2.}}});
-    registry.add("hDeltaPhiGenPairs", "Selected generated D0-Dstar pairs;#Delta#varphi = #varphi(D^{0}) - #varphi(D*) (rad);Pairs", {HistType::kTH1D, {{64, -0.5 * o2::constants::math::PI, 1.5 * o2::constants::math::PI}}});
-    registry.add("hDeltaPhiVsDeltaEtaGenPairs", "Selected generated D0-Dstar pairs;#Delta#varphi (rad); #Delta#eta;", {HistType::kTH2D, {{64, -0.5 * o2::constants::math::PI, 1.5 * o2::constants::math::PI}, {200, -2., 2.}}});
-    registry.add("hTccPairFlowMc", "Reconstructed MC selection flow;Stage;Count", {HistType::kTH1D, {{8, 0.5, 8.5}}});
-
-    auto* recoFlowAxis = registry.get<TH1>(HIST("hTccPairFlowMc"))->GetXaxis();
-    recoFlowAxis->SetBinLabel(1, "Dstar input");
-    recoFlowAxis->SetBinLabel(2, "Dstar selected");
-    recoFlowAxis->SetBinLabel(3, "Soft-pion charge");
-    recoFlowAxis->SetBinLabel(4, "Same-collision pairs");
-    recoFlowAxis->SetBinLabel(5, "D0 decay flag");
-    recoFlowAxis->SetBinLabel(6, "D0 selection");
-    recoFlowAxis->SetBinLabel(7, "Distinct tracks");
-    recoFlowAxis->SetBinLabel(8, "Rapidity hypotheses");
-
-    registry.add("hTccPairFlowMcMatched", "Truth-matched reconstructed D^{0}D* cut flow;Stage;Matched pairs", HistType::kTH1D, {{4, 0.5, 4.5}});
-    auto* matchedPairAxis = registry.get<TH1>(HIST("hTccPairFlowMcMatched"))->GetXaxis();
-    matchedPairAxis->SetBinLabel(1, "Same reco collision");
-    matchedPairAxis->SetBinLabel(2, "Distinct tracks");
-    matchedPairAxis->SetBinLabel(3, "Correct D0 hypothesis selected");
-    matchedPairAxis->SetBinLabel(4, "Pair rapidity");
-
-    registry.add("hTccPairFlowMcDstarSelector", "Distinct-track matched pairs;D* selection stage;Matched combinations",HistType::kTH1D, {{2, 0.5, 2.5}});
-    auto* dstarSelectorPairAxis = registry.get<TH1>(HIST("hTccPairFlowMcDstarSelector"))->GetXaxis();
-    dstarSelectorPairAxis->SetBinLabel(1, "Before D* selector");
-    dstarSelectorPairAxis->SetBinLabel(2, "After D* selector");
-
-    //Registering Histograms for checking cuts
-    if (doprocessMcWithDCAFitterN || doprocessMcWithDCAFitterNCent || doprocessMcWithKFParticle ||
-    doprocessMcWithDCAFitterNMl || doprocessMcWithDCAFitterNMlCent || doprocessMcWithKFParticleMl) {
-
-      const AxisSpec axisPtD0QA{vbins, "D^{0} p_{T} (GeV/c)"};
-      const AxisSpec axisPtDstarQA{hf_cuts_dstar_to_d0_pi::vecBinsPt, "D* p_{T} (GeV/c)"};
-      const AxisSpec axisPtD0FromDstarQA{hf_cuts_d0_to_pi_k::vecBinsPt, "D^{0} daughter p_{T} (GeV/c)"};
-
-      // Standalone D0: signal and background.
-      registry.add("QA/D0/Sig/ptD0", "Truth-matched D^{0} before selection;D^{0} p_{T} (GeV/c);Candidates", HistType::kTH1F, {axisPtD0QA});
-      registry.add("QA/D0/Sig/ptD0Selected", "Truth-matched D^{0} after selection;D^{0} p_{T} (GeV/c);Candidates", HistType::kTH1F, {axisPtD0QA});
-      
-      registry.add("QA/D0/Sig/m", "D^{0} signal;|M(K#pi)-m_{D^{0}}| (GeV/c^{2});D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.75}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/m", "D^{0} background;|M(K#pi)-m_{D^{0}}| (GeV/c^{2});D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.75}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/DCA", "D^{0} signal;|DCA_{xy}(D^{0})| (cm);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.25}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/DCA", "D^{0} background;|DCA_{xy}(D^{0})| (cm);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.25}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/cosThetaStar", "D^{0} signal;|cos #theta*|;D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{100, 0., 1.001}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/cosThetaStar", "D^{0} background;|cos #theta*|;D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{100, 0., 1.001}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/ptK", "D^{0} signal;Kaon p_{T} (GeV/c);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/ptK", "D^{0} background;Kaon p_{T} (GeV/c);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/ptPi", "D^{0} signal;Pion p_{T} (GeV/c);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/ptPi", "D^{0} background;Pion p_{T} (GeV/c);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/d0K", "D^{0} signal;|d_{0}(K)| (cm);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.5}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/d0K", "D^{0} background;|d_{0}(K)| (cm);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.5}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/d0pi", "D^{0} signal;|d_{0}(#pi)| (cm);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.5}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/d0pi", "D^{0} background;|d_{0}(#pi)| (cm);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.5}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/d0d0", "D^{0} signal;d_{0,0} d_{0,1} (cm^{2});D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{300, -0.03, 0.03}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/d0d0", "D^{0} background;d_{0,0} d_{0,1} (cm^{2});D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{300, -0.03, 0.03}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/cpa", "D^{0} signal;cos pointing angle;D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/cpa", "D^{0} background;cos pointing angle;D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/cpaXY", "D^{0} signal;cos pointing angle in xy;D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/cpaXY", "D^{0} background;cos pointing angle in xy;D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/normDecLenXY", "D^{0} signal;L_{xy}/#sigma(L_{xy});D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 100.}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/normDecLenXY", "D^{0} background;L_{xy}/#sigma(L_{xy});D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 100.}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/decLen", "D^{0} signal;Decay length (cm);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/decLen", "D^{0} background;Decay length (cm);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/decLenXY", "D^{0} signal;L_{xy} (cm);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/decLenXY", "D^{0} background;L_{xy} (cm);D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0QA});
-
-      registry.add("QA/D0/Sig/normDauIPXY", "D^{0} signal;Smaller daughter |d_{0}/#sigma(d_{0})|;D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 40.}, axisPtD0QA});
-      registry.add("QA/D0/Bkg/normDauIPXY", "D^{0} background;Smaller daughter |d_{0}/#sigma(d_{0})|;D^{0} p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 40.}, axisPtD0QA});
-
-      // Dstar: signal and background.
-      registry.add("QA/Dstar/Sig/ptDstar", "D* signal;D* p_{T} (GeV/c);Candidates", HistType::kTH1F, {{240, 0., 60.}});
-      registry.add("QA/Dstar/Bkg/ptDstar", "D* background;D* p_{T} (GeV/c);Candidates", HistType::kTH1F, {{240, 0., 60.}});
-      registry.add("QA/Dstar/Sig/ptDstarSelected", "Truth-matched D* after selection;D* p_{T} (GeV/c);Candidates", HistType::kTH1F, {{240, 0., 60.}});
-
-      registry.add("QA/Dstar/Sig/deltaM", "D* signal;|M(K#pi#pi_{s})-M(K#pi)| (GeV/c^{2});D* p_{T} (GeV/c)", HistType::kTH2F, {{400, 0.12, 0.32}, axisPtDstarQA});
-      registry.add("QA/Dstar/Bkg/deltaM", "D* background;|M(K#pi#pi_{s})-M(K#pi)| (GeV/c^{2});D* p_{T} (GeV/c)", HistType::kTH2F, {{400, 0.12, 0.32}, axisPtDstarQA});
-
-      registry.add("QA/Dstar/Sig/ptSoftPi", "D* signal;Soft-pion p_{T} (GeV/c);D* p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 2.5}, axisPtDstarQA});
-      registry.add("QA/Dstar/Bkg/ptSoftPi", "D* background;Soft-pion p_{T} (GeV/c);D* p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 2.5}, axisPtDstarQA});
-
-      registry.add("QA/Dstar/Sig/d0SoftPi", "D* signal;Soft-pion |d_{0}| (cm);D* p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.5}, axisPtDstarQA});
-      registry.add("QA/Dstar/Bkg/d0SoftPi", "D* background;Soft-pion |d_{0}| (cm);D* p_{T} (GeV/c)", HistType::kTH2F, {{250, 0., 0.5}, axisPtDstarQA});
-
-      registry.add("QA/Dstar/Sig/d0SoftPiNormalised", "D* signal;Soft-pion |d_{0}/#sigma(d_{0})|;D* p_{T} (GeV/c)", HistType::kTH2F, {{240, 0., 60.}, axisPtDstarQA});
-      registry.add("QA/Dstar/Bkg/d0SoftPiNormalised", "D* background;Soft-pion |d_{0}/#sigma(d_{0})|;D* p_{T} (GeV/c)", HistType::kTH2F, {{240, 0., 60.}, axisPtDstarQA});
-    
-      //D0 from Dstar: Signal and Backrgound  
-      registry.add("QA/D0FromDstar/Sig/m", "D^{0} in matched D*;|M(K#pi)-m_{D^{0}}| (GeV/c^{2})", HistType::kTH2F, {{250, 0., 0.75}, axisPtDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/m", "D^{0} in background D*;|M(K#pi)-m_{D^{0}}| (GeV/c^{2})", HistType::kTH2F, {{250, 0., 0.75}, axisPtDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/DCA", "D^{0} in matched D*;|DCA_{xy}(D^{0})| (cm)", HistType::kTH2F, {{250, 0., 0.25}, axisPtD0FromDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/DCA", "D^{0} in background D*;|DCA_{xy}(D^{0})| (cm)", HistType::kTH2F, {{250, 0., 0.25}, axisPtD0FromDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/cosThetaStar", "D^{0} in matched D*;|cos #theta*|", HistType::kTH2F, {{100, 0., 1.001}, axisPtDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/cosThetaStar", "D^{0} in background D*;|cos #theta*|", HistType::kTH2F, {{100, 0., 1.001}, axisPtDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/ptK", "D^{0} in matched D*;Kaon p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/ptK", "D^{0} in background D*;Kaon p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/ptPi", "D^{0} in matched D*;Pion p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/ptPi", "D^{0} in background D*;Pion p_{T} (GeV/c)", HistType::kTH2F, {{200, 0., 20.}, axisPtDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/d0K", "D^{0} in matched D*;|d_{0}(K)| (cm)", HistType::kTH2F, {{250, 0., 0.5}, axisPtDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/d0K", "D^{0} in background D*;|d_{0}(K)| (cm)", HistType::kTH2F, {{250, 0., 0.5}, axisPtDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/d0pi", "D^{0} in matched D*;|d_{0}(#pi)| (cm)", HistType::kTH2F, {{250, 0., 0.5}, axisPtDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/d0pi", "D^{0} in background D*;|d_{0}(#pi)| (cm)", HistType::kTH2F, {{250, 0., 0.5}, axisPtDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/d0d0", "D^{0} in matched D*;d_{0,0} d_{0,1} (cm^{2})", HistType::kTH2F, {{300, -0.03, 0.03}, axisPtD0FromDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/d0d0", "D^{0} in background D*;d_{0,0} d_{0,1} (cm^{2})", HistType::kTH2F, {{300, -0.03, 0.03}, axisPtD0FromDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/cpa", "D^{0} in matched D*;cos pointing angle", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0FromDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/cpa", "D^{0} in background D*;cos pointing angle", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0FromDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/cpaXY", "D^{0} in matched D*;cos pointing angle in xy", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0FromDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/cpaXY", "D^{0} in background D*;cos pointing angle in xy", HistType::kTH2F, {{220, -1.001, 1.001}, axisPtD0FromDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/normDecLenXY", "D^{0} in matched D*;L_{xy}/#sigma(L_{xy})", HistType::kTH2F, {{250, 0., 100.}, axisPtD0FromDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/normDecLenXY", "D^{0} in background D*;L_{xy}/#sigma(L_{xy})", HistType::kTH2F, {{250, 0., 100.}, axisPtD0FromDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/decLen", "D^{0} in matched D*;Decay length (cm)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0FromDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/decLen", "D^{0} in background D*;Decay length (cm)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0FromDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/decLenXY", "D^{0} in matched D*;L_{xy} (cm)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0FromDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/decLenXY", "D^{0} in background D*;L_{xy} (cm)", HistType::kTH2F, {{250, 0., 2.}, axisPtD0FromDstarQA});
-
-      registry.add("QA/D0FromDstar/Sig/normDauIPXY", "D^{0} in matched D*;Smaller daughter |d_{0}/#sigma(d_{0})|", HistType::kTH2F, {{200, 0., 40.}, axisPtD0FromDstarQA});
-      registry.add("QA/D0FromDstar/Bkg/normDauIPXY", "D^{0} in background D*;Smaller daughter |d_{0}/#sigma(d_{0})|", HistType::kTH2F, {{200, 0., 40.}, axisPtD0FromDstarQA});
-    }
-    
     const AxisSpec thnAxisMass{thnConfigAxisMass, "inv. mass (#pi K) (GeV/#it{c}^{2})"};
     const AxisSpec thnAxisPt{thnConfigAxisPt, "#it{p}_{T} (GeV/#it{c})"};
     const AxisSpec thnAxisPtB{thnConfigAxisPtB, "#it{p}_{T}^{B} (GeV/#it{c})"};
@@ -637,114 +515,207 @@ struct HfTaskD0Dstar {
   }
 
   //Template function: Allows processData to work with different configurations
-  template <int ReconstructionType, bool ApplyMl, typename D0CandType, typename DstarCandType, typename CollType, typename BCsType>
-  void processData(D0CandType const& d0Candidates,
-                   DstarCandType const& dstarCandidates,
-                   CollType const& collisions,
+  template <int ReconstructionType, bool ApplyMl, typename CandType, typename CollType, typename BCsType>
+  void processData(CandType const& candidates,
+                   CollType const&,
                    aod::TracksWExtra const&,
                    BCsType const&)
   {
-    registry.fill(HIST("hTccInputs"), 0.);
-    registry.fill(HIST("hTccInputs"), 1., static_cast<double>(d0Candidates.size()));
-    registry.fill(HIST("hTccInputs"), 2., static_cast<double>(dstarCandidates.size()));
-    registry.fill(HIST("hCollisionsData"), 0., static_cast<double>(collisions.size()));
-    //Dstar Loop, first because its rarer
-    for (const auto& dstar : dstarCandidates) {
-
-      registry.fill(HIST("hTccDstarFlow"), 0);
-      //Check if candidate is flagged as correct Dstar, if not: skip
-      if (!dstar.isSelDstarToD0Pi()) {
+    //Loop over candidates, candidate is predefined join of tables
+    for (const auto& candidate : candidates) {
+      //Bitmask check: if candidate not flagged as D->K pi, skip it
+      if (!(candidate.hfflag() & 1 << aod::hf_cand_2prong::DecayType::D0ToPiK)) {
         continue;
       }
-      registry.fill(HIST("hTccDstarFlow"), 1);
-
-      //Check if there is a soft pion; if not: skip
-      const auto softPiSign = dstar.signSoftPi();
-      if (softPiSign == 0){
+      //Rapidity cut: is max rap > 0? and is rap between allowed values? if not, skip 
+      if (yCandRecoMax >= 0. && std::abs(HfHelper::yD0(candidate)) > yCandRecoMax) {
         continue;
       }
-      registry.fill(HIST("hTccDstarFlow"), 2);
 
-      //Get D0 from Dstar's collision
-      const auto d0s = d0Candidates.sliceBy(candD0PerCollision, dstar.collisionId());
+      //initialize D0 and anti-D0 masses
+      float massD0{0.f}, massD0bar{0.f};
+      //Which mass we use, checks at compile time? If we use KfP, use their mass. Else: use mass from candidate using HfHelper
+      if constexpr (ReconstructionType == aod::hf_cand::VertexerType::KfParticle) {
+        massD0 = candidate.kfGeoMassD0();
+        massD0bar = candidate.kfGeoMassD0bar();
+      } else {
+        massD0 = HfHelper::invMassD0ToPiK(candidate);
+        massD0bar = HfHelper::invMassD0barToKPi(candidate);
+      }
+      //retrieve D0 candidate p_T
+      auto ptCandidate = candidate.pt();
 
-      if (d0s.size() > 0) {
-        registry.fill(HIST("hTccDstarFlow"), 3);
+      //Fills histograms based on hypothesis, candidate can pass both!
+      //If passes D0 hypothesis, fill histograms
+      if (candidate.isSelD0() >= selectionFlagD0) {
+        registry.fill(HIST("hMass"), massD0, ptCandidate);
+        registry.fill(HIST("hMassFinerBinning"), massD0, ptCandidate);
+        registry.fill(HIST("hMassVsPhi"), massD0, ptCandidate, candidate.phi());
+      }
+      //If passes D0bar hypothesis, fill histograms
+      if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+        registry.fill(HIST("hMass"), massD0bar, ptCandidate);
+        registry.fill(HIST("hMassFinerBinning"), massD0bar, ptCandidate);
+        registry.fill(HIST("hMassVsPhi"), massD0bar, ptCandidate, candidate.phi());
+      }
+      //Fills a bunch of histograms for candidates that pass previous checks/cuts
+      //NOTE: does not check D0/D0bar hypothesis, histogram is filled once for each candidate
+      registry.fill(HIST("hPtCand"), ptCandidate);
+      registry.fill(HIST("hPtProng0"), candidate.ptProng0());
+      registry.fill(HIST("hPtProng1"), candidate.ptProng1());
+      registry.fill(HIST("hDecLength"), candidate.decayLength(), ptCandidate);
+      registry.fill(HIST("hDecLengthxy"), candidate.decayLengthXY(), ptCandidate);
+      registry.fill(HIST("hDecLenErr"), candidate.errorDecayLength(), ptCandidate);
+      registry.fill(HIST("hDecLenXYErr"), candidate.errorDecayLengthXY(), ptCandidate);
+      registry.fill(HIST("hNormalisedDecLength"), candidate.decayLengthNormalised(), ptCandidate);
+      registry.fill(HIST("hNormalisedDecLengthxy"), candidate.decayLengthXYNormalised(), ptCandidate);
+      registry.fill(HIST("hd0Prong0"), candidate.impactParameter0(), ptCandidate);
+      registry.fill(HIST("hd0Prong1"), candidate.impactParameter1(), ptCandidate);
+      registry.fill(HIST("hd0ErrProng0"), candidate.errorImpactParameter0(), ptCandidate);
+      registry.fill(HIST("hd0ErrProng1"), candidate.errorImpactParameter1(), ptCandidate);
+      registry.fill(HIST("hd0d0"), candidate.impactParameterProduct(), ptCandidate);
+      registry.fill(HIST("hCTS"), HfHelper::cosThetaStarD0(candidate), ptCandidate);
+      registry.fill(HIST("hCt"), HfHelper::ctD0(candidate), ptCandidate);
+      registry.fill(HIST("hCPA"), candidate.cpa(), ptCandidate);
+      registry.fill(HIST("hEta"), candidate.eta(), ptCandidate);
+      registry.fill(HIST("hSelectionStatus"), candidate.isSelD0() + (candidate.isSelD0bar() * 2), ptCandidate);
+      registry.fill(HIST("hDecLengthFinerBinning"), candidate.decayLength(), ptCandidate);
+      registry.fill(HIST("hDecLengthxyFinerBinning"), candidate.decayLengthXY(), ptCandidate);
+      registry.fill(HIST("hd0Prong0FinerBinning"), candidate.impactParameter0(), ptCandidate);
+      registry.fill(HIST("hd0Prong1FinerBinning"), candidate.impactParameter1(), ptCandidate);
+      registry.fill(HIST("hd0d0FinerBinning"), candidate.impactParameterProduct(), ptCandidate);
+      registry.fill(HIST("hCTSFinerBinning"), HfHelper::cosThetaStarD0(candidate), ptCandidate);
+      registry.fill(HIST("hCtFinerBinning"), HfHelper::ctD0(candidate), ptCandidate);
+      registry.fill(HIST("hCPAFinerBinning"), candidate.cpa(), ptCandidate);
+      registry.fill(HIST("hCPAXYFinerBinning"), candidate.cpaXY(), ptCandidate);
+
+      //Initialize centrality and occupancy values, default = -1 : means we dont use by default
+      float cent{-1.f};
+      float occ{-1.f};
+      float ir{-1.f};
+      int numPvContributors = -1;
+      //Only store this info, if either storer is active
+      if (storeCentrality || storeOccupancyAndIR) {
+        //Gets the collision the candidate came from
+        auto collision = candidate.template collision_as<CollType>();
+        //if cent storage and proper estimater are active: get that info
+        if (storeCentrality && centEstimator != CentralityEstimator::None) {
+          cent = getCentralityColl(collision, centEstimator);
+          numPvContributors = collision.numContrib();
+        }
+        //if OC & IR storage and estimator are active: get that info
+        if (storeOccupancyAndIR && occEstimator != OccupancyEstimator::None) {
+          occ = o2::hf_occupancy::getOccupancyColl(collision, occEstimator);
+          //gets the specific bunch crossing a collision came from
+          auto bc = collision.template foundBC_as<BCsType>();
+          ir = mRateFetcher.fetch(ccdb.service, bc.timestamp(), bc.runNumber(), irSource, true) * 1.e-3; // kHz
+        }
       }
 
-      //Loop over D0
-      for (const auto& d0 : d0s) {
-        registry.fill(HIST("hTccPairFlow"), 0);
-        //Check if D0 satisfies D0 -> K Pi flag
-        if (!(d0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK))) {
-          continue;
-        }
-        registry.fill(HIST("hTccPairFlow"), 1);
-
-        //Checks if Tetraquark has right charge
-        const bool isTccPlus = softPiSign > 0 && d0.isSelD0() >= selectionFlagD0;
-        const bool isTccMinus = softPiSign < 0 && d0.isSelD0bar() >= selectionFlagD0bar;
-        if (!isTccPlus && !isTccMinus) {
-          continue;
-        }
-        registry.fill(HIST("hTccPairFlow"), 2);
-
-        //Checks if no tracks overlap
-        if (d0.prong0Id() == dstar.prong0Id() ||
-          d0.prong0Id() == dstar.prong1Id() ||
-          d0.prong0Id() == dstar.prongPiId() ||
-          d0.prong1Id() == dstar.prong0Id() ||
-          d0.prong1Id() == dstar.prong1Id() ||
-          d0.prong1Id() == dstar.prongPiId()) {
-            continue;
+      auto trackPos = candidate.template prong0_as<o2::aod::TracksWExtra>(); // positive daughter
+      auto trackNeg = candidate.template prong1_as<o2::aod::TracksWExtra>(); // negative daughter
+      //Whichever prong has less ITS clusters, take that value
+      int const minItsClustersOfProngs = std::min(trackPos.itsNCls(), trackNeg.itsNCls());
+      //Whichever prong has less TPC crossed rows, take that value
+      int const minTpcCrossedRowsOfProngs = std::min(trackPos.tpcNClsCrossedRows(), trackNeg.tpcNClsCrossedRows());
+      //Fills histograms with ML info for different hypotheses and possible extra storage of Cent, IR, Occ, etc.
+      if constexpr (ApplyMl) {
+        if (storeCentrality && storeOccupancyAndIR) {
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, HfHelper::yD0(candidate), SigD0, cent, numPvContributors, occ, ir);
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0bar() ? ReflectedD0 : PureSigD0, cent, numPvContributors, occ, ir);
           }
-          registry.fill(HIST("hTccPairFlow"), 3);
-        
-        //Get D0 mass
-        double massD0;
-
-        //Ternary expression, we know if we have D0 or D0bar from charge of Tcc
-        if constexpr (ReconstructionType == aod::hf_cand::VertexerType::KfParticle){
-          massD0 = isTccPlus ? d0.kfGeoMassD0() : d0.kfGeoMassD0bar();
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, HfHelper::yD0(candidate), SigD0bar, cent, numPvContributors, occ, ir);
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0() ? ReflectedD0bar : PureSigD0bar, cent, numPvContributors, occ, ir);
+          }
+        } else if (storeCentrality && !storeOccupancyAndIR) {
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, HfHelper::yD0(candidate), SigD0, cent, numPvContributors);
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0bar() ? ReflectedD0 : PureSigD0, cent, numPvContributors);
+          }
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, HfHelper::yD0(candidate), SigD0bar, cent, numPvContributors);
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0() ? ReflectedD0bar : PureSigD0bar, cent, numPvContributors);
+          }
+        } else if (!storeCentrality && storeOccupancyAndIR) {
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, HfHelper::yD0(candidate), SigD0, occ, ir);
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0bar() ? ReflectedD0 : PureSigD0, occ, ir);
+          }
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, HfHelper::yD0(candidate), SigD0bar, occ, ir);
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0() ? ReflectedD0bar : PureSigD0bar, occ, ir);
+          }
+        } else if (storeTrackQuality) {
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, HfHelper::yD0(candidate), SigD0, minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0bar() ? ReflectedD0 : PureSigD0, minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+          }
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, HfHelper::yD0(candidate), SigD0bar, minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0() ? ReflectedD0bar : PureSigD0bar, minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+          }
+        } else {
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, HfHelper::yD0(candidate), SigD0);
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0bar() ? ReflectedD0 : PureSigD0);
+          }
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, HfHelper::yD0(candidate), SigD0bar);
+            registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0() ? ReflectedD0bar : PureSigD0bar);
+          }
         }
-        else {
-          massD0 = isTccPlus ? HfHelper::invMassD0ToPiK(d0) : HfHelper::invMassD0barToKPi(d0);
+      } else {
+        if (storeCentrality && storeOccupancyAndIR) {
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, HfHelper::yD0(candidate), SigD0, cent, numPvContributors, occ, ir);
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0bar() ? ReflectedD0 : PureSigD0, cent, numPvContributors, occ, ir);
+          }
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, HfHelper::yD0(candidate), SigD0bar, cent, numPvContributors, occ, ir);
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0() ? ReflectedD0bar : PureSigD0bar, cent, numPvContributors, occ, ir);
+          }
+        } else if (storeCentrality && !storeOccupancyAndIR) {
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, HfHelper::yD0(candidate), SigD0, cent, numPvContributors);
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0bar() ? ReflectedD0 : PureSigD0, cent, numPvContributors);
+          }
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, HfHelper::yD0(candidate), SigD0bar, cent, numPvContributors);
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0() ? ReflectedD0bar : PureSigD0bar, cent, numPvContributors);
+          }
+        } else if (!storeCentrality && storeOccupancyAndIR) {
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, HfHelper::yD0(candidate), SigD0, occ, ir);
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0bar() ? ReflectedD0 : PureSigD0, occ, ir);
+          }
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, HfHelper::yD0(candidate), SigD0bar, occ, ir);
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0() ? ReflectedD0bar : PureSigD0bar, occ, ir);
+          }
+        } else if (storeTrackQuality) {
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, HfHelper::yD0(candidate), SigD0, minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0bar() ? ReflectedD0 : PureSigD0, minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+          }
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, HfHelper::yD0(candidate), SigD0bar);
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0() ? ReflectedD0bar : PureSigD0bar);
+          }
+        } else {
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, HfHelper::yD0(candidate), SigD0);
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0bar() ? ReflectedD0 : PureSigD0);
+          }
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, HfHelper::yD0(candidate), SigD0bar);
+            registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, HfHelper::yD0(candidate), candidate.isSelD0() ? ReflectedD0bar : PureSigD0bar);
+          }
         }
-
-        //Get D* mass
-        const double massDstar = isTccPlus ? dstar.invMassDstar() : dstar.invMassAntiDstar();
-
-        //Get three momenta
-        const auto pD0 = d0.pVector();
-        const auto pDstar = dstar.pVector();
-
-        //Get four-momenta
-        const ROOT::Math::PxPyPzMVector fourVectorD0(pD0[0], pD0[1], pD0[2], massD0);
-        const ROOT::Math::PxPyPzMVector fourVectorDstar(pDstar[0], pDstar[1], pDstar[2], massDstar);
-
-        const auto fourVectorTcc = fourVectorD0 + fourVectorDstar; //Tcc 4 momentum
-
-        const double massTcc = fourVectorTcc.M(); //Tcc mass from 4-vector
-        const double ptTcc = fourVectorTcc.Pt(); //Tcc pT from 4-vector
-        const double yTcc = fourVectorTcc.Rapidity(); //Tcc rapidity from 4-vector
-
-        //Rapidity cut for TCC
-        if (yTccRecoMax >= 0. && std::abs(yTcc) > yTccRecoMax){
-          continue;
-        }
-        registry.fill(HIST("hTccPairFlow"), 4);
-
-        //Fills histograms
-        registry.fill(HIST("hMassTcc"), massTcc);
-        registry.fill(HIST("hPtTcc"), ptTcc);
-        registry.fill(HIST("hMassVsPtTcc"), massTcc, ptTcc);
-
       }
-
-
     }
   }
-
 
   template <bool FillMl, typename CollType, typename CandType, typename BCsType>
   void runAnalysisPerCollisionDataWithUpc(CollType const& collisions,
@@ -1000,865 +971,580 @@ struct HfTaskD0Dstar {
     }
   }
 
-  // DCAFitterN, without centrality.
-  void processDataWithDCAFitterN(D0Candidates const&, DstarCandidates const& dstarCandidates, Collisions const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
+  void processDataWithDCAFitterN(D0Candidates const&, Collisions const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
   {
-    processData<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0Candidates, dstarCandidates, collisions, tracks, bcs);
+    processData<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0Candidates, collisions, tracks, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processDataWithDCAFitterN, "Process reconstructed D0-D* pairs with DCAFitterN", true);
+  PROCESS_SWITCH(HfTaskD0, processDataWithDCAFitterN, "process taskD0 with DCAFitterN", true);
 
-  // DCAFitterN, with centrality tables.
-  void processDataWithDCAFitterNCent(D0Candidates const&, DstarCandidates const& dstarCandidates, CollisionsCent const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
+  void processDataWithDCAFitterNCent(D0Candidates const&, CollisionsCent const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
   {
-    processData<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0Candidates, dstarCandidates, collisions, tracks, bcs);
+    processData<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0Candidates, collisions, tracks, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processDataWithDCAFitterNCent, "Process reconstructed D0-D* pairs with DCAFitterN and centrality", false);
+  PROCESS_SWITCH(HfTaskD0, processDataWithDCAFitterNCent, "process taskD0 with DCAFitterN and centrality", false);
 
-  // KFParticle D0 reconstruction, without centrality.
-  void processDataWithKFParticle(D0CandidatesKF const&, DstarCandidates const& dstarCandidates, Collisions const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
+  void processDataWithKFParticle(D0CandidatesKF const&, Collisions const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
   {
-    processData<aod::hf_cand::VertexerType::KfParticle, false>(selectedD0CandidatesKF, dstarCandidates, collisions, tracks, bcs);
+    processData<aod::hf_cand::VertexerType::KfParticle, false>(selectedD0CandidatesKF, collisions, tracks, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processDataWithKFParticle, "Process reconstructed D0-D* pairs with KFParticle D0 reconstruction", false);
+  PROCESS_SWITCH(HfTaskD0, processDataWithKFParticle, "process taskD0 with KFParticle", false);
+  // TODO: add processKFParticleCent
 
-  // DCAFitterN with D0 ML information, without centrality.
-  void processDataWithDCAFitterNMl(D0CandidatesMl const&, DstarCandidates const& dstarCandidates, Collisions const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
+  void processDataWithDCAFitterNMl(D0CandidatesMl const&, Collisions const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
   {
-    processData<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMl, dstarCandidates, collisions, tracks, bcs);
+    processData<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMl, collisions, tracks, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processDataWithDCAFitterNMl, "Process reconstructed D0-D* pairs with DCAFitterN and D0 ML information", false);
+  PROCESS_SWITCH(HfTaskD0, processDataWithDCAFitterNMl, "process taskD0 with DCAFitterN and ML selections", false);
 
-  // DCAFitterN with D0 ML information and centrality.
-  void processDataWithDCAFitterNMlCent(D0CandidatesMl const&, DstarCandidates const& dstarCandidates, CollisionsCent const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
+  void processDataWithDCAFitterNMlCent(D0CandidatesMl const&, CollisionsCent const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
   {
-    processData<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMl, dstarCandidates, collisions, tracks, bcs);
+    processData<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMl, collisions, tracks, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processDataWithDCAFitterNMlCent, "Process reconstructed D0-D* pairs with DCAFitterN, D0 ML information and centrality", false);
+  PROCESS_SWITCH(HfTaskD0, processDataWithDCAFitterNMlCent, "process taskD0 with DCAFitterN and ML selections and centrality", false);
 
-  // KFParticle D0 reconstruction with D0 ML information.
-  void processDataWithKFParticleMl(D0CandidatesMlKF const&, DstarCandidates const& dstarCandidates, Collisions const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
+  void processDataWithKFParticleMl(D0CandidatesMlKF const&, Collisions const& collisions, aod::TracksWExtra const& tracks, aod::BcFullInfos const& bcs)
   {
-    processData<aod::hf_cand::VertexerType::KfParticle, true>(selectedD0CandidatesMlKF, dstarCandidates, collisions, tracks, bcs);
+    processData<aod::hf_cand::VertexerType::KfParticle, true>(selectedD0CandidatesMlKF, collisions, tracks, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processDataWithKFParticleMl, "Process reconstructed D0-D* pairs with KFParticle D0 reconstruction and D0 ML information", false);
+  PROCESS_SWITCH(HfTaskD0, processDataWithKFParticleMl, "process taskD0 with KFParticle and ML selections", false);
   // TODO: add processKFParticleMlCent
 
-  
-  //New ProcessMC function for Tcc
-  template <int ReconstructionType, bool ApplyML, typename D0CandType, typename DstarCandType, typename CollType, typename BCsType>
-  void processMc(D0CandType const& d0Candidates,
-                 DstarCandType const& dstarCandidates,
-                 aod::McParticles const& mcParticles,
-                 TracksSelQuality const& tracks,
+  //Template function to allow this processMc to work with different configurations
+  template <int ReconstructionType, bool ApplyMl, typename CandType, typename CollType, typename BCsType>
+  void processMc(CandType const& candidates,
+                 soa::Join<aod::McParticles, aod::HfCand2ProngMcGen> const& mcParticles,
+                 TracksSelQuality const&,
                  CollType const& collisions,
-                 McCollisionsWithCentrality const& mcCollisions,
-                 BCsType const& bcs,
-                 aod::Hf2Prongs const& skimD0s,
-                 aod::HfDstars const& skimDstars)
+                 McCollisionsWithCentrality const&,
+                 BCsType const&)
   {
-    //Count number of collisions
-    registry.fill(HIST("hCollisionsMcReco"), 0., static_cast<double>(collisions.size()));
-    registry.fill(HIST("hCollisionsMcGen"), 0., static_cast<double>(mcCollisions.size()));
+    // MC rec.
+    //Loop over reconstructed candidates
+    for (const auto& candidate : candidates) {
+      //Check if candidate passes HF flag, if not: skip
+      if (!(candidate.hfflag() & 1 << aod::hf_cand_2prong::DecayType::D0ToPiK)) {
+        continue;
+      }
+      //Check if candidate is within correctly set rapidity values, if not: skip
+      if (yCandRecoMax >= 0. && std::abs(HfHelper::yD0(candidate)) > yCandRecoMax) {
+        continue;
+      }
 
-    //Get the desired decay channels of D0 - > K pi and Dstar - > D0 pi -> pi K pi
-    constexpr int channelD0 = static_cast<int>(o2::hf_decay::hf_cand_2prong::DecayChannelMain::D0ToPiK);
-    constexpr int channelDstar = static_cast<int>(o2::hf_decay::hf_cand_dstar::DecayChannelMain::DstarToPiKPi);
+      //Initialize centrality, occupancy, IR, etc. info, default = -1 : dont use
+      float cent{-1.f};
+      float occ{-1.f};
+      float ir{-1.f};
+      //get collision that candidate came from
+      auto collision = candidate.template collision_as<CollType>();
+      auto numPvContributors = collision.numContrib();
+      //If centrality storage and estimator are active, get info
+      if (storeCentrality && centEstimator != CentralityEstimator::None) {
+        cent = getCentralityColl(collision, centEstimator);
+      }
+      //If Occupancy and IR storage and estimator are active, get info
+      if (storeOccupancyAndIR && occEstimator != OccupancyEstimator::None) {
+        occ = o2::hf_occupancy::getOccupancyColl(collision, occEstimator);
+        //get Bunch-Crossing where collision came from
+        auto bc = collision.template foundBC_as<BCsType>();
+        ir = mRateFetcher.fetch(ccdb.service, bc.timestamp(), bc.runNumber(), irSource, true) * 1.e-3; // kHz
+      }
+      //Initialize D0/D0bar mass
+      float massD0{0.f}, massD0bar{0.f};
+      //If using KfParticle RecoType, get mass from that 
+      if constexpr (ReconstructionType == aod::hf_cand::VertexerType::KfParticle) {
+        massD0 = candidate.kfGeoMassD0();
+        massD0bar = candidate.kfGeoMassD0bar();
+      //If using DCAFitterN, get mass from candidate using HfHelper
+      } else {
+        massD0 = HfHelper::invMassD0ToPiK(candidate);
+        massD0bar = HfHelper::invMassD0barToKPi(candidate);
+      }
+      auto trackPos = candidate.template prong0_as<TracksSelQuality>(); // positive daughter
+      auto trackNeg = candidate.template prong1_as<TracksSelQuality>(); // negative daughter
+      //Check if reconstructed candidate is actual D0->piK using MC truth info
+      if (std::abs(candidate.flagMcMatchRec()) == o2::hf_decay::hf_cand_2prong::DecayChannelMain::D0ToPiK) {
+        // Get the corresponding MC particle.
+        auto indexMother = RecoDecay::getMother(mcParticles, trackPos.template mcParticle_as<soa::Join<aod::McParticles, aod::HfCand2ProngMcGen>>(), o2::constants::physics::Pdg::kD0, true);
+        auto particleMother = mcParticles.rawIteratorAt(indexMother);
+        auto ptGen = particleMother.pt();                                                   // gen. level pT
+        auto yGen = RecoDecay::y(particleMother.pVector(), o2::constants::physics::MassD0); // gen. level y
+        registry.fill(HIST("hPtGenSig"), ptGen);                                            // gen. level pT
+        auto ptRec = candidate.pt();
+        auto yRec = HfHelper::yD0(candidate);
+        //Checks if reconstructed particle satisfied HF flag
+        if (candidate.isRecoHfFlag() >= selectionFlagHf) {
+          //Fills generated vs reconstructed obsverables histograms
+          registry.fill(HIST("hPtVsYRecSigRecoHFFlag"), ptRec, yRec);
+          registry.fill(HIST("hPtGenVsPtRecSig"), ptGen, ptRec);
+          registry.fill(HIST("hYGenVsYRecSig"), yGen, yRec);
+          if (candidate.isSelD0() >= selectionFlagD0) {
+            //If candidate satisfies D0 hypothesis, fill 3d histogram
+            registry.fill(HIST("hMassVsPtGenVsPtRecSig"), massD0, ptGen, ptRec);
+          }
+          //If candidate satisfies D0bar hypothesis, fill 3d histogram
+          if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hMassVsPtGenVsPtRecSig"), massD0bar, ptGen, ptRec);
+          }
+        }
+        //If candidate passes Topolofical Selection, fill histogram
+        if (candidate.isRecoTopol() >= selectionTopol) {
+          registry.fill(HIST("hPtVsYRecSigRecoTopol"), ptRec, yRec);
+        }
+        //If candidate passes Candidate/hypothesis selection, fill histogram
+        if (candidate.isRecoCand() >= selectionCand) {
+          registry.fill(HIST("hPtVsYRecSigRecoCand"), ptRec, yRec);
+        }
+        //If candidate passes Particle-ID selection, fill histogram 
+        if (candidate.isRecoPid() >= selectionPid) {
+          registry.fill(HIST("hPtVsYRecSig_RecoPID"), ptRec, yRec);
+        }
+        //If particle passes D0 or D0bar hyptohesis, fill histograms
+        if (candidate.isSelD0() >= selectionFlagD0 || candidate.isSelD0bar() >= selectionFlagD0bar) {
+          registry.fill(HIST("hPtVsYRecSigReco"), ptRec, yRec); // rec. level pT
+          registry.fill(HIST("hPtRecSig"), ptRec // rec. level pT spectrum
+        }
+        //Check if candidate is prompt
+        if (candidate.originMcRec() == RecoDecay::OriginType::Prompt) {
+          //If candidate passes HF reconstruction selection, fill histogram
+          if (candidate.isRecoHfFlag() >= selectionFlagHf) {
+            registry.fill(HIST("hPtVsYRecSigPromptRecoHFFlag"), ptRec, yRec);
+          }
+          //If candidate passes Topolofical Selection, fill histogram
+          if (candidate.isRecoTopol() >= selectionTopol) {
+            registry.fill(HIST("hPtVsYRecSigPromptRecoTopol"), ptRec, yRec);
+          }
+          //If candidate passes Candidate/hypothesis selection, fill histogram
+          if (candidate.isRecoCand() >= selectionCand) {
+            registry.fill(HIST("hPtVsYRecSigPromptRecoCand"), ptRec, yRec);
+          }
+          //If candidate passes Particle-ID selection, fill histogram 
+          if (candidate.isRecoPid() >= selectionPid) {
+            registry.fill(HIST("hPtVsYRecSigPromptRecoPID"), ptRec, yRec);
+          }
+          //If particle satisfies D0 or D0bar hypothesis, fill histograms
+          if (candidate.isSelD0() >= selectionFlagD0 || candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hPtVsYRecSigPromptReco"), ptRec, yRec); // rec. level pT, prompt
+            registry.fill(HIST("hPtRecSigPrompt"), ptRec); //rec. level prompt pT spectrum
+          }
+        //Same as everything in preceding if-statement, but for non-prompt
+        } else {
+          if (candidate.isRecoHfFlag() >= selectionFlagHf) {
+            registry.fill(HIST("hPtVsYRecSigNonPromptRecoHFFlag"), ptRec, yRec);
+          }
+          if (candidate.isRecoTopol() >= selectionTopol) {
+            registry.fill(HIST("hPtVsYRecSigNonPromptRecoTopol"), ptRec, yRec);
+          }
+          if (candidate.isRecoCand() >= selectionCand) {
+            registry.fill(HIST("hPtVsYRecSigNonPromptRecoCand"), ptRec, yRec);
+          }
+          if (candidate.isRecoPid() >= selectionPid) {
+            registry.fill(HIST("hPtVsYRecSigNonPromptRecoPID"), ptRec, yRec);
+          }
+          if (candidate.isSelD0() >= selectionFlagD0 || candidate.isSelD0bar() >= selectionFlagD0bar) {
+            registry.fill(HIST("hPtVsYRecSigNonPromptReco"), ptRec, yRec); // rec. level pT, non-prompt
+            registry.fill(HIST("hPtRecSigNonPrompt"), ptRec);
+          }
+        }
+        //Fill reconstructed CPA and Eta signal
+        registry.fill(HIST("hCPARecSig"), candidate.cpa());
+        registry.fill(HIST("hEtaRecSig"), candidate.eta());
+      } 
+      //If not checked a true D0->piK, fill as background
+      else { 
+        registry.fill(HIST("hPtRecBg"), candidate.pt());
+        registry.fill(HIST("hCPARecBg"), candidate.cpa());
+        registry.fill(HIST("hEtaRecBg"), candidate.eta());
+      }
+      //Initialize observables to fill into histograms
+      auto ptCandidate = candidate.pt(); //rec. candidate pT
+      auto ptProng0 = candidate.ptProng0(); //rec. candidate pT prong0
+      auto ptProng1 = candidate.ptProng1(); //rec. candidate pT prong1
+      auto rapidityCandidate = HfHelper::yD0(candidate); // rec. candidate rapidity
+      auto declengthCandidate = candidate.decayLength(); // rec. candidate decay length
+      auto declengthxyCandidate = candidate.decayLengthXY(); // rec. candidate transverse decay length
+      auto normaliseddeclengthCandidate = candidate.decayLengthNormalised(); // rec. candidate normalized decay length
+      auto normaliseddeclengthxyCandidate = candidate.decayLengthXYNormalised(); // rec. candidate normalized transverse decay length
+      auto d0Prong0 = candidate.impactParameter0(); // rec. impact parameter prong0
+      auto d0Prong1 = candidate.impactParameter1(); // rec. impact parameter prong1
+      auto d0d0Candidate = candidate.impactParameterProduct(); // rec. product of impact parameters
+      auto ctsCandidate = HfHelper::cosThetaStarD0(candidate); // rec. candidate Cos theta*
+      auto ctCandidate = HfHelper::ctD0(candidate); // rec. candidate lifetime * c
+      auto cpaCandidate = candidate.cpa(); // rec. candidate Cos of pointing angle
+      auto cpaxyCandidate = candidate.cpaXY(); // rec. candidate Cos of pointing angle in transverse plane
+      
+      //Whichever prong has less clusters in ITS, take that value
+      int const minItsClustersOfProngs = std::min(trackPos.itsNCls(), trackNeg.itsNCls()); 
+      //Whichever prong hass less crossed rows in TPC, take that value
+      int const minTpcCrossedRowsOfProngs = std::min(trackPos.tpcNClsCrossedRows(), trackNeg.tpcNClsCrossedRows());
 
-    //Stuff for finding where we lose generated D0 D* pairs
-    struct RecoTraceCandidate {
-      int64_t collisionId;
-      bool selected;
-      bool matched;
-      ROOT::Math::PxPyPzMVector p4;
-    };
-    struct RecoTraceMeson {
-      int sign;
-      bool skimmed = false;
-      std::vector<RecoTraceCandidate> candidates{};
-    };
-    using D0DaughterKey = std::array<int, 2>;
-    using DstarDaughterKey = std::array<int, 3>;
-    std::map<D0DaughterKey, RecoTraceMeson> traceD0;
-    std::map<DstarDaughterKey, RecoTraceMeson> traceDstar;
-    std::vector<std::pair<D0DaughterKey, DstarDaughterKey>> tracePairs;
-    std::unordered_set<int> wantedDaughters;
+      //If candidate pass D0 hypothesis, fill histograms
+      if (candidate.isSelD0() >= selectionFlagD0) {
+        //Combines signal and background
+        registry.fill(HIST("hMassSigBkgD0"), massD0, ptCandidate, rapidityCandidate);
+        //Truth match, if candidate really is D0->piK, fill histograms
+        if (candidate.flagMcMatchRec() == o2::hf_decay::hf_cand_2prong::DecayChannelMain::D0ToPiK) {
+          registry.fill(HIST("hPtProng0Sig"), ptProng0, rapidityCandidate);
+          registry.fill(HIST("hPtProng1Sig"), ptProng1, rapidityCandidate);
+          registry.fill(HIST("hDecLengthSig"), declengthCandidate, rapidityCandidate);
+          registry.fill(HIST("hDecLengthXYSig"), declengthxyCandidate, rapidityCandidate);
+          registry.fill(HIST("hNormalisedDecLengthSig"), normaliseddeclengthCandidate, rapidityCandidate);
+          registry.fill(HIST("hNormalisedDecLengthXYSig"), normaliseddeclengthxyCandidate, rapidityCandidate);
+          registry.fill(HIST("hd0Prong0Sig"), d0Prong0, rapidityCandidate);
+          registry.fill(HIST("hd0Prong1Sig"), d0Prong1, rapidityCandidate);
+          registry.fill(HIST("hd0d0Sig"), d0d0Candidate, rapidityCandidate);
+          registry.fill(HIST("hCTSSig"), ctsCandidate, rapidityCandidate);
+          registry.fill(HIST("hCtSig"), ctCandidate, rapidityCandidate);
+          registry.fill(HIST("hCPASig"), cpaCandidate, rapidityCandidate);
+          registry.fill(HIST("hCPAxySig"), cpaxyCandidate, rapidityCandidate);
+          registry.fill(HIST("hd0Prong0VsPtSig"), d0Prong0, ptCandidate);
+          registry.fill(HIST("hd0Prong1VsPtSig"), d0Prong1, ptCandidate);
+          registry.fill(HIST("hd0d0VsPtSig"), d0d0Candidate, ptCandidate);
+          registry.fill(HIST("hCTSVsPtSig"), ctsCandidate, ptCandidate);
+          registry.fill(HIST("hCPAVsPtSig"), cpaCandidate, ptCandidate);
+          registry.fill(HIST("hCPAXYVsPtSig"), cpaxyCandidate, ptCandidate);
+          registry.fill(HIST("hNormalisedDecLengthxyVsPtSig"), normaliseddeclengthxyCandidate, ptCandidate);
+          registry.fill(HIST("hDecLengthVsPtSig"), declengthCandidate, ptCandidate);
+          registry.fill(HIST("hDecLengthxyVsPtSig"), declengthxyCandidate, ptCandidate);
+          registry.fill(HIST("hMassSigD0"), massD0, ptCandidate, rapidityCandidate);
+          
+          //Fill histograms if ML is active
+          if constexpr (ApplyMl) {
+            if (storeCentrality && storeOccupancyAndIR) {
+              registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, rapidityCandidate, SigD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors, occ, ir);
+            } else if (storeCentrality && !storeOccupancyAndIR) {
+              registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, rapidityCandidate, SigD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors);
+            } else if (!storeCentrality && storeOccupancyAndIR) {
+              registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, rapidityCandidate, SigD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), occ, ir);
+            } else if (storeTrackQuality) {
+              registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, rapidityCandidate, SigD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+            } else {
+              registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, rapidityCandidate, SigD0, candidate.ptBhadMotherPart(), candidate.originMcRec());
+            }
+          } else {
+            if (storeCentrality && storeOccupancyAndIR) {
+              registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, rapidityCandidate, SigD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors, occ, ir);
+            } else if (storeCentrality && !storeOccupancyAndIR) {
+              registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, rapidityCandidate, SigD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors);
+            } else if (!storeCentrality && storeOccupancyAndIR) {
+              registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, rapidityCandidate, SigD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), occ, ir);
+            } else if (storeTrackQuality) {
+              registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, rapidityCandidate, SigD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+            } else {
+              registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, rapidityCandidate, SigD0, candidate.ptBhadMotherPart(), candidate.originMcRec());
+            }
+          }
+        } 
+        //If not truth matched as real D0->piK, fill background histograms
+        else {
+          registry.fill(HIST("hPtProng0Bkg"), ptProng0, rapidityCandidate);
+          registry.fill(HIST("hPtProng1Bkg"), ptProng1, rapidityCandidate);
+          registry.fill(HIST("hDecLengthBkg"), declengthCandidate, rapidityCandidate);
+          registry.fill(HIST("hDecLengthXYBkg"), declengthxyCandidate, rapidityCandidate);
+          registry.fill(HIST("hNormalisedDecLengthBkg"), normaliseddeclengthCandidate, rapidityCandidate);
+          registry.fill(HIST("hNormalisedDecLengthXYBkg"), normaliseddeclengthxyCandidate, rapidityCandidate);
+          registry.fill(HIST("hd0Prong0Bkg"), d0Prong0, rapidityCandidate);
+          registry.fill(HIST("hd0Prong1Bkg"), d0Prong1, rapidityCandidate);
+          registry.fill(HIST("hd0d0Bkg"), d0d0Candidate, rapidityCandidate);
+          registry.fill(HIST("hCTSBkg"), ctsCandidate, rapidityCandidate);
+          registry.fill(HIST("hCtBkg"), ctCandidate, rapidityCandidate);
+          registry.fill(HIST("hCPABkg"), cpaCandidate, rapidityCandidate);
+          registry.fill(HIST("hCPAxyBkg"), cpaxyCandidate, rapidityCandidate);
+          registry.fill(HIST("hMassBkgD0"), massD0, ptCandidate, rapidityCandidate);
+          //Checks if candidate is truth matched to D0bar, if so = reflection background
+          if (candidate.flagMcMatchRec() == -o2::hf_decay::hf_cand_2prong::DecayChannelMain::D0ToPiK) {
+            registry.fill(HIST("hMassReflBkgD0"), massD0, ptCandidate, rapidityCandidate);
+            if constexpr (ApplyMl) {
+              if (storeCentrality && storeOccupancyAndIR) {
+                registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, rapidityCandidate, ReflectedD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors, occ, ir);
+              } else if (storeCentrality && !storeOccupancyAndIR) {
+                registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, rapidityCandidate, ReflectedD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors);
+              } else if (!storeCentrality && storeOccupancyAndIR) {
+                registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, rapidityCandidate, ReflectedD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), occ, ir);
+              } else if (storeTrackQuality) {
+                registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, rapidityCandidate, ReflectedD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+              } else {
+                registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0()[0], candidate.mlProbD0()[1], candidate.mlProbD0()[2], massD0, ptCandidate, rapidityCandidate, ReflectedD0, candidate.ptBhadMotherPart(), candidate.originMcRec());
+              }
+            } else {
+              if (storeCentrality && storeOccupancyAndIR) {
+                registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, rapidityCandidate, ReflectedD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors, occ, ir);
+              } else if (storeCentrality && !storeOccupancyAndIR) {
+                registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, rapidityCandidate, ReflectedD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors);
+              } else if (!storeCentrality && storeOccupancyAndIR) {
+                registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, rapidityCandidate, ReflectedD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), occ, ir);
+              } else if (storeTrackQuality) {
+                registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, rapidityCandidate, ReflectedD0, candidate.ptBhadMotherPart(), candidate.originMcRec(), minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+              } else {
+                registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0, ptCandidate, rapidityCandidate, ReflectedD0, candidate.ptBhadMotherPart(), candidate.originMcRec());
+              }
+            }
+          }
+        }
+      }
+      //Fill histograms for D0bar hypothesis candidates
+      if (candidate.isSelD0bar() >= selectionFlagD0bar) {
+        registry.fill(HIST("hMassSigBkgD0bar"), massD0bar, ptCandidate, rapidityCandidate);
+        if (candidate.flagMcMatchRec() == -o2::hf_decay::hf_cand_2prong::DecayChannelMain::D0ToPiK) {
+          registry.fill(HIST("hMassSigD0bar"), massD0bar, ptCandidate, rapidityCandidate);
+          if constexpr (ApplyMl) {
+            if (storeCentrality && storeOccupancyAndIR) {
+              registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, rapidityCandidate, SigD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors, occ, ir);
+            } else if (storeCentrality && !storeOccupancyAndIR) {
+              registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, rapidityCandidate, SigD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors);
+            } else if (!storeCentrality && storeOccupancyAndIR) {
+              registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, rapidityCandidate, SigD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), occ, ir);
+            } else if (storeTrackQuality) {
+              registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, rapidityCandidate, SigD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+            } else {
+              registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, rapidityCandidate, SigD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec());
+            }
+          } else {
+            if (storeCentrality && storeOccupancyAndIR) {
+              registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, rapidityCandidate, SigD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors, occ, ir);
+            } else if (storeCentrality && !storeOccupancyAndIR) {
+              registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, rapidityCandidate, SigD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors);
+            } else if (!storeCentrality && storeOccupancyAndIR) {
+              registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, rapidityCandidate, SigD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), occ, ir);
+            } else if (storeTrackQuality) {
+              registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, rapidityCandidate, SigD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+            } else {
+              registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, rapidityCandidate, SigD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec());
+            }
+          }
+        } 
+        //Fills background for D0bar
+        else {
+          registry.fill(HIST("hMassBkgD0bar"), massD0bar, ptCandidate, rapidityCandidate);
+          if (candidate.flagMcMatchRec() == o2::hf_decay::hf_cand_2prong::DecayChannelMain::D0ToPiK) {
+            registry.fill(HIST("hMassReflBkgD0bar"), massD0bar, ptCandidate, rapidityCandidate);
+            if constexpr (ApplyMl) {
+              if (storeCentrality && storeOccupancyAndIR) {
+                registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, rapidityCandidate, ReflectedD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors, occ, ir);
+              } else if (storeCentrality && !storeOccupancyAndIR) {
+                registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, rapidityCandidate, ReflectedD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors);
+              } else if (!storeCentrality && storeOccupancyAndIR) {
+                registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, rapidityCandidate, ReflectedD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), numPvContributors, occ, ir);
+              } else if (storeTrackQuality) {
+                registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, rapidityCandidate, ReflectedD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), numPvContributors, minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+              } else {
+                registry.fill(HIST("hBdtScoreVsMassVsPtVsPtBVsYVsOriginVsD0Type"), candidate.mlProbD0bar()[0], candidate.mlProbD0bar()[1], candidate.mlProbD0bar()[2], massD0bar, ptCandidate, rapidityCandidate, ReflectedD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), numPvContributors);
+              }
+            } else {
+              if (storeCentrality && storeOccupancyAndIR) {
+                registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, rapidityCandidate, ReflectedD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors, occ, ir);
+              } else if (storeCentrality && !storeOccupancyAndIR) {
+                registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, rapidityCandidate, ReflectedD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), cent, numPvContributors);
+              } else if (!storeCentrality && storeOccupancyAndIR) {
+                registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, rapidityCandidate, ReflectedD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), occ, ir);
+              } else if (storeTrackQuality) {
+                registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, rapidityCandidate, ReflectedD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec(), minItsClustersOfProngs, minTpcCrossedRowsOfProngs);
+              } else {
+                registry.fill(HIST("hMassVsPtVsPtBVsYVsOriginVsD0Type"), massD0bar, ptCandidate, rapidityCandidate, ReflectedD0bar, candidate.ptBhadMotherPart(), candidate.originMcRec());
+              }
+            }
+          }
+        }
+      }
+    }
+    // Classify reco associations once per collision, not once per generated particle.
+    // The task's hfEvSel.* configuration must match the candidate creator's cuts.
+    std::unordered_map<int64_t, int> recoEventStatus;
+    if (fillEventStatus) {
+      for (const auto& collision : collisions) {
+        if (!collision.has_mcCollision()) {
+          continue;
+        }
+        float unusedCentrality{-1.f};
+        const auto rejectionMask = hfEvSel.getHfCollisionRejectionMask<true, CentralityEstimator::None, BCsType>(collision, unusedCentrality, ccdb, registry);
+        bool selected = rejectionMask == 0;
+        if constexpr (std::is_same_v<CollType, CollisionsWithMcLabelsCent>) {
+          if (centEstimator != CentralityEstimator::None) {
+            const auto recoCentrality = getCentralityColl(collision, centEstimator);
+            selected = selected && recoCentrality >= hfEvSel.centralityMin && recoCentrality <= hfEvSel.centralityMax;
+          }
+        }
+        auto& status = recoEventStatus[collision.mcCollisionId()];
+        const int currentStatus = selected ? SelectedRecoCollision : NoSelectedRecoCollision;
+        status = std::max(status, currentStatus);
+      }
+    }
 
-    const auto daughterKey = [](int first, int second) -> D0DaughterKey {
-      return {std::min(first, second), std::max(first, second)};
-    };
+    // MC gen. Each particle is filled once, even for split or unreconstructed events.
+    // Upstream event rejection can clear flagMcMatchGen: this is not an unfiltered truth sample.
+    // Loop over true (MC truth info) particles
+    for (const auto& particle : mcParticles) {
+      //Check if generated particle matches D0->piK decay
+      if (std::abs(particle.flagMcMatchGen()) == o2::hf_decay::hf_cand_2prong::DecayChannelMain::D0ToPiK) {
+        //Rapidity cut
+        if (yCandGenMax >= 0. && std::abs(RecoDecay::y(particle.pVector(), o2::constants::physics::MassD0)) > yCandGenMax) {
+          continue;
+        }
+        
+        float ptGenB = -1; //Beauty mother pT initialized, default = -1, because prompt have no beauty mother
+        auto ptGen = particle.pt(); //Gen. level pT
+        auto yGen = RecoDecay::y(particle.pVector(), o2::constants::physics::MassD0); //gen. level rapidity
+        registry.fill(HIST("hPtGen"), ptGen);
+        registry.fill(HIST("hPtVsYGen"), ptGen, yGen);
 
-    const auto sharesD0DstarTracks = [](const auto& d0, const auto& dstar) {
-      return d0.prong0Id() == dstar.prong0Id() ||
-            d0.prong0Id() == dstar.prong1Id() ||
-            d0.prong0Id() == dstar.prongPiId() ||
-            d0.prong1Id() == dstar.prong0Id() ||
-            d0.prong1Id() == dstar.prong1Id() ||
-            d0.prong1Id() == dstar.prongPiId();
+        //Initializes NoRecoCollision = 0
+        int eventStatus = NoRecoCollision;
+
+        //Initialized maximum number of contributions, cannot be negative
+        unsigned maxNumContrib = 0;
+
+        //Initialize centrality and occupancy, default = -1, for if not used
+        float cent{-1.f};
+        float occ{-1.f};
+        //If collision table includes reconstructed centrality info, enter if statement
+        if constexpr (std::is_same_v<CollType, CollisionsWithMcLabelsCent>) {
+          //Group generated collision by collision ID
+          const auto& recoCollsPerMcCollCent = collisions.sliceBy(colPerMcCollisionCent, particle.mcCollisionId());
+          //Loop through reconstructed collision
+          for (const auto& recCol : recoCollsPerMcCollCent) {
+            //Whichever is bigger, take as maxNumContrib
+            maxNumContrib = recCol.numContrib() > maxNumContrib ? recCol.numContrib() : maxNumContrib;
+          }
+          //If Centrality, Occupancy, IR storage and estimators are active, get info
+          if (storeCentrality && centEstimator != CentralityEstimator::None) {
+            cent = getCentralityGenColl(recoCollsPerMcCollCent, centEstimator);
+          }
+          if (storeOccupancyAndIR && occEstimator != OccupancyEstimator::None) {
+            occ = o2::hf_occupancy::getOccupancyGenColl(recoCollsPerMcCollCent, occEstimator);
+          }
+        } 
+        //If there are no centrality columns: same as above, but without cent, occ, IR.
+        else {
+          //Group generated collision by collision ID
+          const auto& recoCollsPerMcColl = collisions.sliceBy(colPerMcCollision, particle.mcCollisionId());
+          //Loop through reconstructed collisions
+          for (const auto& recCol : recoCollsPerMcColl) {
+            maxNumContrib = recCol.numContrib() > maxNumContrib ? recCol.numContrib() : maxNumContrib;
+          }
+        }
+
+        if (fillEventStatus) {
+          //Get collision of current MC particle, with gen. level centrality quantities
+          const auto mcCollision = particle.template mcCollision_as<McCollisionsWithCentrality>();
+          const auto eventEntry = recoEventStatus.find(mcCollision.globalIndex());
+          //eventstatus takes actual even status from reco event, or NoRecoCollision if there is none
+          eventStatus = eventEntry == recoEventStatus.end() ? NoRecoCollision : eventEntry->second;
+          // Replace the existing centrality coordinate, including zero-reco events.
+          cent = centEstimator == CentralityEstimator::FT0C ? mcCollision.centFT0C() : mcCollision.centFT0M();
+        }
+        //Lambda function: fills Sparse THN based on if fillEventStatus is true or false
+        const auto fillGeneratedSparse = [&](auto... coordinates) {
+          if (fillEventStatus) {
+            registry.fill(HIST("hSparseAcc"), coordinates..., eventStatus);
+          } else {
+            registry.fill(HIST("hSparseAcc"), coordinates...);
+          }
         };
 
-    //For cut analysis of independant D0
-    for (const auto& d0 : d0Candidates) {
-      if (!(d0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK))) {
-        continue;
-      }
-
-      //get D0 observables
-      const double ptD0 = d0.pt();
-      const double dcaD0 = std::abs(d0.impactParameterXY());
-      const double normDauIPXY = std::min(std::abs(d0.impactParameterNormalised0()), std::abs(d0.impactParameterNormalised1()));
-
-      //Check if particle is D0 or background
-      const int matchFlag = static_cast<int>(d0.flagMcMatchRec());
-      const bool matchedD0Candidate = std::abs(matchFlag) == channelD0;
-
-      // These eight quantities have one value per candidate.
-      if (matchedD0Candidate) {
-        registry.fill(HIST("QA/D0/Sig/DCA"), dcaD0, ptD0);
-        registry.fill(HIST("QA/D0/Sig/d0d0"), d0.impactParameterProduct(), ptD0);
-        registry.fill(HIST("QA/D0/Sig/cpa"), d0.cpa(), ptD0);
-        registry.fill(HIST("QA/D0/Sig/cpaXY"), d0.cpaXY(), ptD0);
-        registry.fill(HIST("QA/D0/Sig/normDecLenXY"), d0.decayLengthXYNormalised(), ptD0);
-        registry.fill(HIST("QA/D0/Sig/decLen"), d0.decayLength(), ptD0);
-        registry.fill(HIST("QA/D0/Sig/decLenXY"), d0.decayLengthXY(), ptD0);
-        registry.fill(HIST("QA/D0/Sig/normDauIPXY"), normDauIPXY, ptD0);
-      } else {
-        registry.fill(HIST("QA/D0/Bkg/DCA"), dcaD0, ptD0);
-        registry.fill(HIST("QA/D0/Bkg/d0d0"), d0.impactParameterProduct(), ptD0);
-        registry.fill(HIST("QA/D0/Bkg/cpa"), d0.cpa(), ptD0);
-        registry.fill(HIST("QA/D0/Bkg/cpaXY"), d0.cpaXY(), ptD0);
-        registry.fill(HIST("QA/D0/Bkg/normDecLenXY"), d0.decayLengthXYNormalised(), ptD0);
-        registry.fill(HIST("QA/D0/Bkg/decLen"), d0.decayLength(), ptD0);
-        registry.fill(HIST("QA/D0/Bkg/decLenXY"), d0.decayLengthXY(), ptD0);
-        registry.fill(HIST("QA/D0/Bkg/normDauIPXY"), normDauIPXY, ptD0);
-      }
-
-      //Positive and negative D0 daughters
-      const auto pos = d0.template prong0_as<TracksSelQuality>();
-      const auto neg = d0.template prong1_as<TracksSelQuality>();
-
-      // These six quantities depend on which daughter is assigned the kaon mass.
-      for (const int sign : {1, -1}) {
-        const bool isD0 = sign > 0;
-        const bool matchedHypothesis = matchFlag == sign * channelD0;
-
-        const auto& pion = isD0 ? pos : neg;
-        const auto& kaon = isD0 ? neg : pos;
-
-        //get particle mass
-        double mass;
-        if constexpr (ReconstructionType == aod::hf_cand::VertexerType::KfParticle) {
-          mass = isD0 ? d0.kfGeoMassD0() : d0.kfGeoMassD0bar();
-        } else {
-          mass = isD0 ? HfHelper::invMassD0ToPiK(d0) : HfHelper::invMassD0barToKPi(d0);
-        }
-
-        //Check if D0 passes selection
-        const bool passesD0Selection = isD0 ? d0.isSelD0() >= selectionFlagD0 : d0.isSelD0bar() >= selectionFlagD0bar;
-
-        //If D0 passes selection, plot its mass
-        if (passesD0Selection) {
-          registry.fill(HIST("hMassD0RecoSelected"), mass);
-        }
-
-        //If agreed with correct charge hypothesis, get pT before and after selection
-        if (matchedHypothesis) {
-          registry.fill(HIST("QA/D0/Sig/ptD0"), ptD0);
-          if (passesD0Selection) {
-            registry.fill(HIST("QA/D0/Sig/ptD0Selected"), ptD0);
-          }
-        }
-
-        //Values that are plotted
-        const double massDifference = std::abs(mass - o2::constants::physics::MassD0);
-        const double absCosThetaStar = std::abs(isD0 ? HfHelper::cosThetaStarD0(d0) : HfHelper::cosThetaStarD0bar(d0));
-
-        //Plots D0 QA histograms
-        if (matchedHypothesis) {
-          registry.fill(HIST("QA/D0/Sig/m"), massDifference, ptD0);
-          registry.fill(HIST("QA/D0/Sig/cosThetaStar"), absCosThetaStar, ptD0);
-          registry.fill(HIST("QA/D0/Sig/ptK"), kaon.pt(), ptD0);
-          registry.fill(HIST("QA/D0/Sig/ptPi"), pion.pt(), ptD0);
-          registry.fill(HIST("QA/D0/Sig/d0K"), std::abs(kaon.dcaXY()), ptD0);
-          registry.fill(HIST("QA/D0/Sig/d0pi"), std::abs(pion.dcaXY()), ptD0);
-        } else {
-          registry.fill(HIST("QA/D0/Bkg/m"), massDifference, ptD0);
-          registry.fill(HIST("QA/D0/Bkg/cosThetaStar"), absCosThetaStar, ptD0);
-          registry.fill(HIST("QA/D0/Bkg/ptK"), kaon.pt(), ptD0);
-          registry.fill(HIST("QA/D0/Bkg/ptPi"), pion.pt(), ptD0);
-          registry.fill(HIST("QA/D0/Bkg/d0K"), std::abs(kaon.dcaXY()), ptD0);
-          registry.fill(HIST("QA/D0/Bkg/d0pi"), std::abs(pion.dcaXY()), ptD0);
-        }
-      }
-    }//End cut analysis
-
-    //Reconstructed Level
-    for (const auto& dstar : dstarCandidates) {
-      registry.fill(HIST("hTccPairFlowMc"), 1.);
-
-      //Cut analysis for Dstar and it's daughter D0
-      if (dstar.isRecoD0Flag() && dstar.signSoftPi() != 0) {
-        //Plotted variables for Dstar
-        const int qaDstarSign = dstar.signSoftPi() > 0 ? 1 : -1;
-        const bool qaMatchedDstar = static_cast<int>(dstar.flagMcMatchRec()) == qaDstarSign * channelDstar;
-
-        const double qaPtDstar = dstar.pt();
-        const double qaMassDstar = qaDstarSign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
-        const double qaMassD0 = qaDstarSign > 0 ? dstar.invMassD0() : dstar.invMassD0Bar();
-        const double qaDeltaM = std::abs(qaMassDstar - qaMassD0);
-
-        //Plotted variables for D0 from Dstar
-        const double qaPtD0 = dstar.ptD0();
-        const bool qaDstarPlus = qaDstarSign > 0;
-        const auto qaProng0 = dstar.template prong0_as<TracksSelQuality>();
-        const auto qaProng1 = dstar.template prong1_as<TracksSelQuality>();
-
-        const double qaD0MassDiff = std::abs(qaMassD0 - o2::constants::physics::MassD0);
-        const double qaD0AbsCosTheta = std::abs(qaDstarPlus ? dstar.cosThetaStarD0() : dstar.cosThetaStarD0Bar());
-        const double qaKaonPt = qaDstarPlus ? qaProng1.pt() : qaProng0.pt();
-        const double qaPionPt = qaDstarPlus ? qaProng0.pt() : qaProng1.pt();
-        const double qaKaonDca = std::abs(qaDstarPlus ? dstar.impactParameter1() : dstar.impactParameter0());
-        const double qaPionDca = std::abs(qaDstarPlus ? dstar.impactParameter0() : dstar.impactParameter1());
-        const double qaD0NormDauIPXY = std::min(std::abs(dstar.impactParameterNormalised0()), std::abs(dstar.impactParameterNormalised1()));
-
-        if (qaMatchedDstar) {
-          registry.fill(HIST("QA/Dstar/Sig/ptDstar"), qaPtDstar);
-          registry.fill(HIST("QA/Dstar/Sig/deltaM"), qaDeltaM, qaPtDstar);
-          registry.fill(HIST("QA/Dstar/Sig/ptSoftPi"), dstar.ptSoftPi(), qaPtDstar);
-          registry.fill(HIST("QA/Dstar/Sig/d0SoftPi"), std::abs(dstar.impParamSoftPi()), qaPtDstar);
-          registry.fill(HIST("QA/Dstar/Sig/d0SoftPiNormalised"), std::abs(dstar.normalisedImpParamSoftPi()), qaPtDstar);
-
-          registry.fill(HIST("QA/D0FromDstar/Sig/m"), qaD0MassDiff, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Sig/DCA"), std::abs(dstar.impactParameterXYD0()), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Sig/cosThetaStar"), qaD0AbsCosTheta, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Sig/ptK"), qaKaonPt, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Sig/ptPi"), qaPionPt, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Sig/d0K"), qaKaonDca, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Sig/d0pi"), qaPionDca, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Sig/d0d0"), dstar.impactParameterProductD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Sig/cpa"), dstar.cpaD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Sig/cpaXY"), dstar.cpaXYD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Sig/normDecLenXY"), dstar.decayLengthXYNormalisedD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Sig/decLen"), dstar.decayLengthD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Sig/decLenXY"), dstar.decayLengthXYD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Sig/normDauIPXY"), qaD0NormDauIPXY, qaPtD0);
-        } else {
-          registry.fill(HIST("QA/Dstar/Bkg/ptDstar"), qaPtDstar);
-          registry.fill(HIST("QA/Dstar/Bkg/deltaM"), qaDeltaM, qaPtDstar);
-          registry.fill(HIST("QA/Dstar/Bkg/ptSoftPi"), dstar.ptSoftPi(), qaPtDstar);
-          registry.fill(HIST("QA/Dstar/Bkg/d0SoftPi"), std::abs(dstar.impParamSoftPi()), qaPtDstar);
-          registry.fill(HIST("QA/Dstar/Bkg/d0SoftPiNormalised"), std::abs(dstar.normalisedImpParamSoftPi()), qaPtDstar);
-
-          registry.fill(HIST("QA/D0FromDstar/Bkg/m"), qaD0MassDiff, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/DCA"), std::abs(dstar.impactParameterXYD0()), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/cosThetaStar"), qaD0AbsCosTheta, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/ptK"), qaKaonPt, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/ptPi"), qaPionPt, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/d0K"), qaKaonDca, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/d0pi"), qaPionDca, qaPtDstar);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/d0d0"), dstar.impactParameterProductD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/cpa"), dstar.cpaD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/cpaXY"), dstar.cpaXYD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/normDecLenXY"), dstar.decayLengthXYNormalisedD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/decLen"), dstar.decayLengthD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/decLenXY"), dstar.decayLengthXYD0(), qaPtD0);
-          registry.fill(HIST("QA/D0FromDstar/Bkg/normDauIPXY"), qaD0NormDauIPXY, qaPtD0);
-        }
-      }//End cut analysis for Dstar and it's daughter D0
-
-      //Get Dstar charge sign from softPi sign
-      const auto softPiSign = dstar.signSoftPi();
-      const int expectedDstarSign = softPiSign > 0 ? 1 : -1;
-      const bool dstarMatchesPairSign = softPiSign != 0 && static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar;
-
-      if (!dstar.isSelDstarToD0Pi()) {
-        // Only scan for partners of a truth-matched D* rejected by the selector.
-        if (dstarMatchesPairSign) {
-          const auto d0s = d0Candidates.sliceBy(candD0PerCollision, dstar.collisionId());
-          for (const auto& d0 : d0s) {
-            if (!(d0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK)) ||
-                std::abs(static_cast<int>(d0.flagMcMatchRec())) != channelD0 ||
-                sharesD0DstarTracks(d0, dstar)) {
-              continue;
-            }
-
-            registry.fill(HIST("hTccPairFlowMcDstarSelector"), 1.);
-          }
-        }
-        continue;
-      }
-      registry.fill(HIST("hTccPairFlowMc"), 2.);
-
-      if (softPiSign == 0) {
-        continue;
-      }
-      registry.fill(HIST("hTccPairFlowMc"), 3.);
-
-      const double massDstar = expectedDstarSign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
-      registry.fill(HIST("hMassDstarRecoSelected"), massDstar);
-
-      if (dstar.isRecoD0Flag() && dstarMatchesPairSign) {
-        registry.fill(HIST("QA/Dstar/Sig/ptDstarSelected"), dstar.pt());
-      }
-
-      const auto pDstar = dstar.pVector();
-
-      const ROOT::Math::PxPyPzMVector fourVectorDstar(pDstar[0], pDstar[1], pDstar[2], massDstar);
-
-      //Get D0 candidates in D*'s collision
-      const auto d0s = d0Candidates.sliceBy(candD0PerCollision, dstar.collisionId());
-
-      for (const auto& d0 : d0s) {
-        registry.fill(HIST("hTccPairFlowMc"), 4.);
-        
-        //Check if D0 -> K Pi flag is satisfied
-        if (!(d0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK))) {
-          continue;
-        }
-        registry.fill(HIST("hTccPairFlowMc"), 5.);
-
-        const int d0MatchFlagForPair = dstarMatchesPairSign ? static_cast<int>(d0.flagMcMatchRec()) : 0;
-        const bool bothConstituentsMatch = std::abs(d0MatchFlagForPair) == channelD0;
-        if (bothConstituentsMatch) {
-          registry.fill(HIST("hTccPairFlowMcMatched"), 1.);
-        }
-
-        const bool passesD0 = d0.isSelD0() >= selectionFlagD0;
-        const bool passesD0bar = d0.isSelD0bar() >= selectionFlagD0bar;
-        const bool passesEitherD0 = passesD0 || passesD0bar;
-
-        if (passesEitherD0) {
-          registry.fill(HIST("hTccPairFlowMc"), 6.);
-        } else if (!bothConstituentsMatch) {
-          continue;
-        }
-
-        // Test track sharing for the matched diagnostics even when the D0 failed selection.
-        const bool sharesTracks = d0.prong0Id() == dstar.prong0Id() ||
-                                  d0.prong0Id() == dstar.prong1Id() ||
-                                  d0.prong0Id() == dstar.prongPiId() ||
-                                  d0.prong1Id() == dstar.prong0Id() ||
-                                  d0.prong1Id() == dstar.prong1Id() ||
-                                  d0.prong1Id() == dstar.prongPiId();
-        if (sharesTracks) {
-          continue;
-        }
-
-        if (bothConstituentsMatch) {
-          registry.fill(HIST("hTccPairFlowMcMatched"), 2.);
-          if (d0MatchFlagForPair > 0 ? passesD0 : passesD0bar) {
-            registry.fill(HIST("hTccPairFlowMcMatched"), 3.);
-          }
-        }
-
-        if (!passesEitherD0) {
-          continue;
-        }
-        registry.fill(HIST("hTccPairFlowMc"), 7.);
-
-        //Reconstructed constituent masses
-        const auto pD0 = d0.pVector();
-
-        for (const int expectedD0Sign : {1, -1}) {
-          if ((expectedD0Sign > 0 && !passesD0) || (expectedD0Sign < 0 && !passesD0bar)){
-            continue;
-          }
-
-          double massD0;
-
-          if constexpr (ReconstructionType == aod::hf_cand::VertexerType::KfParticle) {
-            massD0 = expectedD0Sign > 0 ? d0.kfGeoMassD0() : d0.kfGeoMassD0bar();
+        //Enters if statement if generated particle is prompt
+        if (particle.originMcGen() == RecoDecay::OriginType::Prompt) {
+          registry.fill(HIST("hPtGenPrompt"), ptGen);
+          registry.fill(HIST("hYGenPrompt"), yGen);
+          registry.fill(HIST("hPtVsYGenPrompt"), ptGen, yGen);
+          //If cent, Occ, IR is stored, fill sparse histogram
+          if (storeCentrality && storeOccupancyAndIR) {
+            fillGeneratedSparse(ptGen, ptGenB, yGen, 1, maxNumContrib, cent, occ);
+          } else if (storeCentrality && !storeOccupancyAndIR) {
+            fillGeneratedSparse(ptGen, ptGenB, yGen, 1, maxNumContrib, cent);
+          } else if (!storeCentrality && storeOccupancyAndIR) {
+            fillGeneratedSparse(ptGen, ptGenB, yGen, 1, maxNumContrib, occ);
           } else {
-            massD0 = expectedD0Sign > 0 ? HfHelper::invMassD0ToPiK(d0) : HfHelper::invMassD0barToKPi(d0);
+            fillGeneratedSparse(ptGen, ptGenB, yGen, 1, maxNumContrib);
           }
-
-          const ROOT::Math::PxPyPzMVector fourVectorD0(pD0[0], pD0[1], pD0[2], massD0);
-
-          const auto fourVectorTcc = fourVectorD0 + fourVectorDstar;
-
-          const double massTcc = fourVectorTcc.M();
-          const double ptTcc = fourVectorTcc.Pt();
-          const double yTcc = fourVectorTcc.Rapidity();
-
-          if (yTccRecoMax >= 0. && std::abs(yTcc) > yTccRecoMax) {
-            continue;
-          }
-          registry.fill(HIST("hTccPairFlowMc"), 8.);
-
-          if (d0MatchFlagForPair == expectedD0Sign * channelD0) {
-            registry.fill(HIST("hTccPairFlowMcMatched"), 4.);
-          }
-
-          //Inclusive reconstructed pairs
-          registry.fill(HIST("hMassTcc"), massTcc);
-          registry.fill(HIST("hMassD0VsMassDstarRecoPairs"), massDstar, massD0);
-          registry.fill(HIST("hPtTcc"), ptTcc);
-          registry.fill(HIST("hMassVsPtTcc"), massTcc, ptTcc);
-
-          const bool matchedD0 = static_cast<int>(d0.flagMcMatchRec()) == expectedD0Sign * channelD0;
-          const bool matchedDstar = static_cast<int>(dstar.flagMcMatchRec()) == expectedDstarSign * channelDstar;
-          registry.fill(HIST("hMcPairTruthStatus"), static_cast<int>(matchedD0) + 2 * static_cast<int>(matchedDstar));
-           
-          if (matchedD0 && matchedDstar) {
-            registry.fill(HIST("hPtRecSig"), ptTcc);
-          }
-
-        } //Close flavour-hypothesis loop
-      } //Close D0 candidate Loop
-    } //Close Dstar candidate loop
-
-    //Generated level
-    //Generated D0 D* pairs without common parent
-
-    struct GenD0DecayInfo {
-      bool matched = false;
-      std::vector<int> daughterIds;
-    };
-
-    std::unordered_map<int64_t, std::vector<int64_t>> genD0IdsByCollision;
-    std::unordered_map<int64_t, GenD0DecayInfo> genD0DecayCache;
-
-    for (const auto& genD0 : mcParticles) {
-      if (std::abs(genD0.pdgCode()) != o2::constants::physics::Pdg::kD0) {
-        continue;
-      }
-      if (genD0.mcCollisionId() < 0) {
-        continue;
-      }
-
-      // Keep every D0 here so the existing generated pair cut-flow keeps its denominator.
-      genD0IdsByCollision[genD0.mcCollisionId()].push_back(genD0.globalIndex());
-
-      auto& decayInfo = genD0DecayCache[genD0.globalIndex()];
-      decayInfo.matched = RecoDecay::isMatchedMCGen(
-        mcParticles, genD0, o2::constants::physics::Pdg::kD0,
-        std::array<int, 2>{+kPiPlus, -kKPlus},
-        true, nullptr, 1, &decayInfo.daughterIds);
-
-      if (!decayInfo.matched) {
-        continue;
-      }
-
-      const double eta = genD0.eta();
-      if (!std::isfinite(eta) || (etaGenMesonMax >= 0. && std::abs(eta) >= etaGenMesonMax)) {
-        continue;
-      }
-
-      const ROOT::Math::PxPyPzEVector p4D0(genD0.px(), genD0.py(), genD0.pz(), genD0.e());
-      registry.fill(HIST("hMassD0GenSelected"), p4D0.M());
-    }
-
-    for (const auto& genDstar : mcParticles) {
-      if (std::abs(genDstar.pdgCode()) != o2::constants::physics::Pdg::kDStar) {
-        continue;
-      }
-
-      const auto collisionIt = genD0IdsByCollision.find(genDstar.mcCollisionId());
-
-      if (collisionIt == genD0IdsByCollision.end()) {
-        continue;
-      }
-
-      //Check Dstar -> D0 pi and get its daugthers
-      std::vector<int> dstarDaughterIds;
-
-      const bool matchesDstarDecay = RecoDecay::isMatchedMCGen(mcParticles, genDstar, o2::constants::physics::Pdg::kDStar,
-                    std::array<int, 2>{o2::constants::physics::Pdg::kD0, +kPiPlus}, true, nullptr, 1, &dstarDaughterIds);
-
-      int internalD0Id = -1;
-      int softPiId = -1;
-
-      if (matchesDstarDecay) {
-        for (const int daughterId : dstarDaughterIds) {
-          const auto daughter = mcParticles.rawIteratorAt(daughterId - mcParticles.offset());
-
-          if (std::abs(daughter.pdgCode()) == o2::constants::physics::Pdg::kD0) {
-            internalD0Id = daughterId;
-          } else if (std::abs(daughter.pdgCode()) == kPiPlus) {
-            softPiId = daughterId;
+        } 
+        //Do the same if generated particle is non-prompt
+        else {
+          //Save also pT of non-prompts beauty mother
+          ptGenB = mcParticles.rawIteratorAt(particle.idxBhadMotherPart()).pt();
+          registry.fill(HIST("hPtGenNonPrompt"), ptGen);
+          registry.fill(HIST("hYGenNonPrompt"), yGen);
+          registry.fill(HIST("hPtVsYGenNonPrompt"), ptGen, yGen);
+          if (storeCentrality && storeOccupancyAndIR) {
+            fillGeneratedSparse(ptGen, ptGenB, yGen, 2, maxNumContrib, cent, occ);
+          } else if (storeCentrality && !storeOccupancyAndIR) {
+            fillGeneratedSparse(ptGen, ptGenB, yGen, 2, maxNumContrib, cent);
+          } else if (!storeCentrality && storeOccupancyAndIR) {
+            fillGeneratedSparse(ptGen, ptGenB, yGen, 2, maxNumContrib, occ);
+          } else {
+            fillGeneratedSparse(ptGen, ptGenB, yGen, 2, maxNumContrib);
           }
         }
-      }
-
-      //Check the Dstar's internal D0 -> pi K decay
-      std::vector<int> internalD0DaughterIds;
-      bool matchesInternalD0Decay = false;
-
-      if (matchesDstarDecay && internalD0Id >= 0 && softPiId >= 0) {
-        const auto internalD0 = mcParticles.rawIteratorAt(internalD0Id - mcParticles.offset());
-
-        matchesInternalD0Decay = RecoDecay::isMatchedMCGen(mcParticles, internalD0, o2::constants::physics::Pdg::kD0,
-                                    std::array<int, 2>{+kPiPlus, -kKPlus}, true, nullptr, 1, &internalD0DaughterIds);
-        }
-
-        //Construct Dstar 4-momentum once outside loop to save computing time
-        const ROOT::Math::PxPyPzEVector fourVectorGenDstar(
-            genDstar.px(), genDstar.py(), genDstar.pz(), genDstar.e());
-
-        const double etaGenDstar = genDstar.eta();
-        const bool passesDstarEta = std::isfinite(etaGenDstar) && (etaGenMesonMax < 0. || std::abs(etaGenDstar) < etaGenMesonMax);
-
-        if (matchesDstarDecay && matchesInternalD0Decay && passesDstarEta) {
-          registry.fill(HIST("hMassDstarGenSelected"), fourVectorGenDstar.M());
-        }
-
-        //Pair with every generated D0 in the same MC collision
-        for (const int64_t genD0Id : collisionIt->second) {
-          const auto genD0 = mcParticles.rawIteratorAt(genD0Id - mcParticles.offset());
-
-          //Stage 1: same collision mesons
-          registry.fill(HIST("hTccPairFlowGen"), 1.);
-
-          //Stage 2: exclude Dstar's own direct D0 daugther
-          bool isDstarDaughter = false;
-
-          for (const auto motherId : genD0.mothersIds()) {
-            if (motherId == genDstar.globalIndex()) {
-              isDstarDaughter = true;
-              break;
-            }
-          }
-
-          if (isDstarDaughter) {
-            continue;
-          }
-
-          registry.fill(HIST("hTccPairFlowGen"), 2.);
-
-          //Stage 3: require full decay chain
-          if (!matchesDstarDecay || !matchesInternalD0Decay) {
-            continue;
-          }
-
-          const auto& decayInfo = genD0DecayCache.at(genD0.globalIndex());
-
-          if (!decayInfo.matched) {
-            continue;
-          }
-
-          const auto& independentD0DaughterIds = decayInfo.daughterIds;
-
-          registry.fill(HIST("hTccPairFlowGen"), 3.);
-
-          //Stage 4: check no shared-track selection
-          std::array<int, 5> finalDaughterIds{
-            independentD0DaughterIds[0],
-            independentD0DaughterIds[1],
-            internalD0DaughterIds[0],
-            internalD0DaughterIds[1],
-            softPiId};
-
-          std::sort(finalDaughterIds.begin(), finalDaughterIds.end());
-
-          if (std::adjacent_find(finalDaughterIds.begin(), finalDaughterIds.end()) != finalDaughterIds.end()) {
-            continue;
-          }
-
-          registry.fill(HIST("hTccPairFlowGen"), 4.);
-
-          //construct the pair from generated momenta and energies
-          const ROOT::Math::PxPyPzEVector fourVectorGenD0(
-            genD0.px(), genD0.py(), genD0.pz(), genD0.e());
-
-          const auto fourVectorGenPair = fourVectorGenD0 + fourVectorGenDstar;
-
-          //Stage 5: generated pair rapidity selection
-          if (yTccGenMax >= 0. && std::abs(fourVectorGenPair.Rapidity()) > yTccGenMax) {
-            continue;
-          }
-
-          registry.fill(HIST("hTccPairFlowGen"), 5.);
-
-          // Stage 6: both generated mesons inside the eta acceptance.
-          const double etaD0 = genD0.eta();
-          const double etaDstar = genDstar.eta();
-
-          if (!std::isfinite(etaD0) || !std::isfinite(etaDstar)) {
-            continue;
-          }
-
-          if (etaGenMesonMax >= 0. && (std::abs(etaD0) >= etaGenMesonMax || std::abs(etaDstar) >= etaGenMesonMax)) {
-            continue;
-          }
-
-          registry.fill(HIST("hTccPairFlowGen"), 6.);
-
-          //Stage 7: All tracks within |Eta| < 0.8 limit
-
-          const bool allDaughtersInEta = std::all_of(
-            finalDaughterIds.begin(), finalDaughterIds.end(),
-            [&mcParticles](int daughterId) {
-              const auto daughter = mcParticles.rawIteratorAt(daughterId - mcParticles.offset());
-              const double eta = daughter.eta();
-              return std::isfinite(eta) && std::abs(eta) < 0.8;
-            });
-
-          if (allDaughtersInEta) {
-            registry.fill(HIST("hTccPairFlowGen"), 7.);
-            const auto d0Key = daughterKey(independentD0DaughterIds[0], independentD0DaughterIds[1]);
-            const auto internalKey = daughterKey(internalD0DaughterIds[0], internalD0DaughterIds[1]);
-            const DstarDaughterKey dstarKey{internalKey[0], internalKey[1], softPiId};
-
-            traceD0.try_emplace(d0Key, RecoTraceMeson{genD0.pdgCode() > 0 ? 1 : -1});
-            traceDstar.try_emplace(dstarKey, RecoTraceMeson{genDstar.pdgCode() > 0 ? 1 : -1});
-            tracePairs.emplace_back(d0Key, dstarKey);
-            wantedDaughters.insert(finalDaughterIds.begin(), finalDaughterIds.end());
-          }
-
-          const double deltaEtaGen = genD0.eta() - genDstar.eta();
-          const double deltaPhiGen = RecoDecay::constrainAngle(static_cast<double>(genD0.phi()) - genDstar.phi(), -0.5 * o2::constants::math::PI);
-
-          //D0 and D* momenta and pair observables
-          registry.fill(HIST("hPtD0InSelectedGenPairs"), genD0.pt());
-          registry.fill(HIST("hPtDstarInSelectedGenPairs"), genDstar.pt());
-          registry.fill(HIST("hMassD0DstarGen"), fourVectorGenPair.M());
-          registry.fill(HIST("hPtD0DstarGen"), fourVectorGenPair.Pt());
-          registry.fill(HIST("hMassVsPtD0DstarGen"), fourVectorGenPair.M(), fourVectorGenPair.Pt());
-          registry.fill(HIST("hDeltaEtaGenPairs"), deltaEtaGen);
-          registry.fill(HIST("hDeltaPhiGenPairs"), deltaPhiGen);
-          registry.fill(HIST("hDeltaPhiVsDeltaEtaGenPairs"), deltaPhiGen, deltaEtaGen);
-
-        }
-    }
-
-    if (tracePairs.empty()) {
-      return;
-    }
-
-    std::unordered_map<int64_t, int> mcIdByTrack;
-    std::unordered_set<int> daughtersWithTracks;
-    for (const auto& track : tracks) {
-      if (!track.has_mcParticle()) {
-        continue;
-      }
-      const int mcId = track.mcParticleId();
-      if (wantedDaughters.find(mcId) != wantedDaughters.end()) {
-        mcIdByTrack.emplace(track.globalIndex(), mcId);
-        daughtersWithTracks.insert(mcId);
-      }
-    }
-
-    const auto mcIdOf = [&mcIdByTrack](int64_t trackId) {
-      const auto it = mcIdByTrack.find(trackId);
-      return it == mcIdByTrack.end() ? -1 : it->second;
-    };
-
-    for (const auto& skimD0 : skimD0s) {
-      if (!(skimD0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK))) {
-        continue;
-      }
-      const auto key = daughterKey(mcIdOf(skimD0.prong0Id()), mcIdOf(skimD0.prong1Id()));
-      if (auto match = traceD0.find(key); match != traceD0.end()) {
-        match->second.skimmed = true;
-      }
-    }
-
-    for (const auto& skimDstar : skimDstars) {
-      const int softPiMcId = mcIdOf(skimDstar.prong0Id());
-      if (softPiMcId < 0) {
-        continue;
-      }
-      const auto skimD0 = skimD0s.rawIteratorAt(skimDstar.prongD0Id() - skimD0s.offset());
-      const auto key = daughterKey(mcIdOf(skimD0.prong0Id()), mcIdOf(skimD0.prong1Id()));
-      if (auto match = traceDstar.find({key[0], key[1], softPiMcId}); match != traceDstar.end()) {
-        match->second.skimmed = true;
-      }
-    }
-
-    for (const auto& d0 : d0Candidates) {
-      const auto key = daughterKey(mcIdOf(d0.prong0Id()), mcIdOf(d0.prong1Id()));
-      const auto match = traceD0.find(key);
-      if (match == traceD0.end()) {
-        continue;
-      }
-
-      const int sign = match->second.sign;
-      const bool selected = sign > 0 ? d0.isSelD0() >= selectionFlagD0
-                                    : d0.isSelD0bar() >= selectionFlagD0bar;
-      double mass;
-      if constexpr (ReconstructionType == aod::hf_cand::VertexerType::KfParticle) {
-        mass = sign > 0 ? d0.kfGeoMassD0() : d0.kfGeoMassD0bar();
-      } else {
-        mass = sign > 0 ? HfHelper::invMassD0ToPiK(d0) : HfHelper::invMassD0barToKPi(d0);
-      }
-
-      const auto p = d0.pVector();
-      match->second.candidates.push_back({
-        d0.collisionId(), selected,
-        static_cast<int>(d0.flagMcMatchRec()) == sign * channelD0,
-        ROOT::Math::PxPyPzMVector{p[0], p[1], p[2], mass}});
-    }
-
-    for (const auto& dstar : dstarCandidates) {
-      const int softPiMcId = mcIdOf(dstar.prongPiId());
-      if (softPiMcId < 0) {
-        continue;
-      }
-      const auto key = daughterKey(mcIdOf(dstar.prong0Id()), mcIdOf(dstar.prong1Id()));
-      const auto match = traceDstar.find({key[0], key[1], softPiMcId});
-      if (match == traceDstar.end()) {
-        continue;
-      }
-
-      const int sign = match->second.sign;
-      const bool selected = dstar.isSelDstarToD0Pi() && dstar.signSoftPi() * sign > 0;
-      const double mass = sign > 0 ? dstar.invMassDstar() : dstar.invMassAntiDstar();
-      const auto p = dstar.pVector();
-      match->second.candidates.push_back({
-        dstar.collisionId(), selected,
-        static_cast<int>(dstar.flagMcMatchRec()) == sign * channelDstar,
-        ROOT::Math::PxPyPzMVector{p[0], p[1], p[2], mass}});
-    }
-
-    const auto hasTrack = [&daughtersWithTracks](int mcId) {
-      return daughtersWithTracks.find(mcId) != daughtersWithTracks.end();
-    };
-
-    for (const auto& [d0Key, dstarKey] : tracePairs) {
-      registry.fill(HIST("hTccGenToRecoFlow"), 1.);
-      if (!std::all_of(d0Key.begin(), d0Key.end(), hasTrack) ||
-          !std::all_of(dstarKey.begin(), dstarKey.end(), hasTrack)) {
-        continue;
-      }
-      registry.fill(HIST("hTccGenToRecoFlow"), 2.);
-
-      const auto& d0 = traceD0.at(d0Key);
-      const auto& dstar = traceDstar.at(dstarKey);
-      if (!d0.skimmed) {
-        continue;
-      }
-      registry.fill(HIST("hTccGenToRecoFlow"), 3.);
-      if (!dstar.skimmed) {
-        continue;
-      }
-      registry.fill(HIST("hTccGenToRecoFlow"), 4.);
-      if (d0.candidates.empty()) {
-        continue;
-      }
-      registry.fill(HIST("hTccGenToRecoFlow"), 5.);
-      if (dstar.candidates.empty()) {
-        continue;
-      }
-      registry.fill(HIST("hTccGenToRecoFlow"), 6.);
-
-      int lastStage = 6;
-      for (const auto& recoD0 : d0.candidates) {
-        for (const auto& recoDstar : dstar.candidates) {
-          if (recoD0.collisionId != recoDstar.collisionId) {
-            continue;
-          }
-          lastStage = std::max(lastStage, 7);
-          if (!recoDstar.selected) {
-            continue;
-          }
-          lastStage = std::max(lastStage, 8);
-          if (!recoD0.selected) {
-            continue;
-          }
-          lastStage = std::max(lastStage, 9);
-          const double y = (recoD0.p4 + recoDstar.p4).Rapidity();
-          if (yTccRecoMax >= 0. && std::abs(y) > yTccRecoMax) {
-            continue;
-          }
-          lastStage = std::max(lastStage, 10);
-          if (recoD0.matched && recoDstar.matched) {
-            lastStage = 11;
-          }
-        }
-      }
-
-      for (int stage = 7; stage <= lastStage; ++stage) {
-        registry.fill(HIST("hTccGenToRecoFlow"), static_cast<double>(stage));
+        //Fill Eta histogram for generated level D0
+        registry.fill(HIST("hEtaGen"), particle.eta());
       }
     }
   }
-  
-
-
 
   void processMcWithDCAFitterN(D0CandidatesMc const&,
-                            DstarCandidatesMc const& dstarCandidates,
-                            aod::McParticles const& mcParticles,
-                            TracksSelQuality const& tracks,
-                            CollisionsWithMcLabels const& collisions,
-                            McCollisionsWithCentrality const& mcCollisions,
-                            aod::BcFullInfos const& bcs,
-                            aod::Hf2Prongs const& skimD0s,
-                            aod::HfDstars const& skimDstars)
+                               soa::Join<aod::McParticles, aod::HfCand2ProngMcGen> const& mcParticles,
+                               TracksSelQuality const& tracks,
+                               CollisionsWithMcLabels const& collisions,
+                               McCollisionsWithCentrality const& mcCollisions,
+                               aod::BcFullInfos const& bcs)
   {
-    processMc<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0CandidatesMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
+    processMc<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0CandidatesMc, mcParticles, tracks, collisions, mcCollisions, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processMcWithDCAFitterN, "Process MC D0-Dstar pairs with DCAFitterN", false);
+  PROCESS_SWITCH(HfTaskD0, processMcWithDCAFitterN, "Process MC with DCAFitterN", false);
 
   void processMcWithDCAFitterNCent(D0CandidatesMc const&,
-                                  DstarCandidatesMc const& dstarCandidates,
-                                  aod::McParticles const& mcParticles,
-                                  TracksSelQuality const& tracks,
-                                  CollisionsWithMcLabelsCent const& collisions,
-                                  McCollisionsWithCentrality const& mcCollisions,
-                                  aod::BcFullInfos const& bcs,
-                                  aod::Hf2Prongs const& skimD0s,
-                                  aod::HfDstars const& skimDstars)
+                                   soa::Join<aod::McParticles, aod::HfCand2ProngMcGen> const& mcParticles,
+                                   TracksSelQuality const& tracks,
+                                   CollisionsWithMcLabelsCent const& collisions,
+                                   McCollisionsWithCentrality const& mcCollisions,
+                                   aod::BcFullInfos const& bcs)
   {
-    processMc<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0CandidatesMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
+    processMc<aod::hf_cand::VertexerType::DCAFitter, false>(selectedD0CandidatesMc, mcParticles, tracks, collisions, mcCollisions, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processMcWithDCAFitterNCent, "Process MC D0-Dstar pairs with DCAFitterN and centrality", false);
+  PROCESS_SWITCH(HfTaskD0, processMcWithDCAFitterNCent, "Process MC with DCAFitterN and centrality", false);
 
   void processMcWithKFParticle(D0CandidatesMcKF const&,
-                              DstarCandidatesMc const& dstarCandidates,
-                              aod::McParticles const& mcParticles,
-                              TracksSelQuality const& tracks,
-                              CollisionsWithMcLabels const& collisions,
-                              McCollisionsWithCentrality const& mcCollisions,
-                              aod::BcFullInfos const& bcs,
-                              aod::Hf2Prongs const& skimD0s,
-                              aod::HfDstars const& skimDstars)
+                               soa::Join<aod::McParticles, aod::HfCand2ProngMcGen> const& mcParticles,
+                               TracksSelQuality const& tracks,
+                               CollisionsWithMcLabels const& collisions,
+                               McCollisionsWithCentrality const& mcCollisions,
+                               aod::BcFullInfos const& bcs)
   {
-    processMc<aod::hf_cand::VertexerType::KfParticle, false>(selectedD0CandidatesMcKF, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
+    processMc<aod::hf_cand::VertexerType::KfParticle, false>(selectedD0CandidatesMcKF, mcParticles, tracks, collisions, mcCollisions, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processMcWithKFParticle, "Process MC D0-Dstar pairs with KFParticle D0 reconstruction", false);
-  // TODO: add processMcWithKFParticleCent
+  PROCESS_SWITCH(HfTaskD0, processMcWithKFParticle, "Process MC with KFParticle", false);
+  // TODO: add the processMcWithKFParticleCent
 
   void processMcWithDCAFitterNMl(D0CandidatesMlMc const&,
-                                DstarCandidatesMc const& dstarCandidates,
-                                aod::McParticles const& mcParticles,
-                                TracksSelQuality const& tracks,
-                                CollisionsWithMcLabels const& collisions,
-                                McCollisionsWithCentrality const& mcCollisions,
-                                aod::BcFullInfos const& bcs,
-                                aod::Hf2Prongs const& skimD0s,
-                                aod::HfDstars const& skimDstars)
+                                 soa::Join<aod::McParticles, aod::HfCand2ProngMcGen> const& mcParticles,
+                                 TracksSelQuality const& tracks,
+                                 CollisionsWithMcLabels const& collisions,
+                                 McCollisionsWithCentrality const& mcCollisions,
+                                 aod::BcFullInfos const& bcs)
   {
-    processMc<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMlMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
+    processMc<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMlMc, mcParticles, tracks, collisions, mcCollisions, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processMcWithDCAFitterNMl, "Process MC D0-Dstar pairs with DCAFitterN and D0 ML information", false);
+  PROCESS_SWITCH(HfTaskD0, processMcWithDCAFitterNMl, "Process MC with DCAFitterN and ML selection", false);
 
   void processMcWithDCAFitterNMlCent(D0CandidatesMlMc const&,
-                                    DstarCandidatesMc const& dstarCandidates,
-                                    aod::McParticles const& mcParticles,
-                                    TracksSelQuality const& tracks,
-                                    CollisionsWithMcLabelsCent const& collisions,
-                                    McCollisionsWithCentrality const& mcCollisions,
-                                    aod::BcFullInfos const& bcs,
-                                    aod::Hf2Prongs const& skimD0s,
-                                    aod::HfDstars const& skimDstars)
+                                     soa::Join<aod::McParticles, aod::HfCand2ProngMcGen> const& mcParticles,
+                                     TracksSelQuality const& tracks,
+                                     CollisionsWithMcLabelsCent const& collisions,
+                                     McCollisionsWithCentrality const& mcCollisions,
+                                     aod::BcFullInfos const& bcs)
   {
-    processMc<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMlMc, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
+    processMc<aod::hf_cand::VertexerType::DCAFitter, true>(selectedD0CandidatesMlMc, mcParticles, tracks, collisions, mcCollisions, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processMcWithDCAFitterNMlCent, "Process MC D0-Dstar pairs with DCAFitterN, D0 ML information and centrality", false);
+  PROCESS_SWITCH(HfTaskD0, processMcWithDCAFitterNMlCent, "Process MC with DCAFitterN and ML selection and centrality", false);
 
   void processMcWithKFParticleMl(D0CandidatesMlMcKF const&,
-                                DstarCandidatesMc const& dstarCandidates,
-                                aod::McParticles const& mcParticles,
-                                TracksSelQuality const& tracks,
-                                CollisionsWithMcLabels const& collisions,
-                                McCollisionsWithCentrality const& mcCollisions,
-                                aod::BcFullInfos const& bcs,
-                                aod::Hf2Prongs const& skimD0s,
-                                aod::HfDstars const& skimDstars)
+                                 soa::Join<aod::McParticles, aod::HfCand2ProngMcGen> const& mcParticles,
+                                 TracksSelQuality const& tracks,
+                                 CollisionsWithMcLabels const& collisions,
+                                 McCollisionsWithCentrality const& mcCollisions,
+                                 aod::BcFullInfos const& bcs)
   {
-    processMc<aod::hf_cand::VertexerType::KfParticle, true>(selectedD0CandidatesMlMcKF, dstarCandidates, mcParticles, tracks, collisions, mcCollisions, bcs, skimD0s, skimDstars);
+    processMc<aod::hf_cand::VertexerType::KfParticle, true>(selectedD0CandidatesMlMcKF, mcParticles, tracks, collisions, mcCollisions, bcs);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processMcWithKFParticleMl, "Process MC D0-Dstar pairs with KFParticle D0 reconstruction and D0 ML information", false);
+  PROCESS_SWITCH(HfTaskD0, processMcWithKFParticleMl, "Process MC with KFParticle and ML selections", false);
   // TODO: add the processMcWithKFParticleMlCent
 
   void processDataWithDCAFitterNWithUpc(soa::Join<aod::Collisions, aod::EvSels, aod::PVMults> const& collisions,
@@ -1874,7 +1560,7 @@ struct HfTaskD0Dstar {
   {
     runAnalysisPerCollisionDataWithUpc<false>(collisions, selectedD0Candidates, bcs, ft0s, fv0as, fdds, tracks);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processDataWithDCAFitterNWithUpc, "Process real data with DCAFitterN w/o ML with UPC", false);
+  PROCESS_SWITCH(HfTaskD0, processDataWithDCAFitterNWithUpc, "Process real data with DCAFitterN w/o ML with UPC", false);
 
   void processDataWithDCAFitterNMlWithUpc(soa::Join<aod::Collisions, aod::EvSels, aod::PVMults> const& collisions,
                                           aod::BcFullInfos const& bcs,
@@ -1888,10 +1574,10 @@ struct HfTaskD0Dstar {
   {
     runAnalysisPerCollisionDataWithUpc<true>(collisions, selectedD0CandidatesMl, bcs, ft0s, fv0as, fdds, tracks);
   }
-  PROCESS_SWITCH(HfTaskD0Dstar, processDataWithDCAFitterNMlWithUpc, "Process real data with DCAFitterN and ML with UPC", false);
+  PROCESS_SWITCH(HfTaskD0, processDataWithDCAFitterNMlWithUpc, "Process real data with DCAFitterN and ML with UPC", false);
 };
 
 WorkflowSpec defineDataProcessing(ConfigContext const& cfgc)
 {
-  return WorkflowSpec{adaptAnalysisTask<HfTaskD0Dstar>(cfgc, TaskName{"hf-task-d0-dstar"})};
+  return WorkflowSpec{adaptAnalysisTask<HfTaskD0>(cfgc)};
 }
