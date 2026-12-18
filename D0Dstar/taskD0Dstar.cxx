@@ -1428,7 +1428,7 @@ struct HfTaskD0Dstar {
             }
             if (storeOccupancyAndIR) {
               values[next++] = occ;
-              values[nest] = ir;
+              values[next] = ir;
             }
 
             registry.get<THnSparse>(HIST("hSparseTccReco"))->Fill(values.data());
