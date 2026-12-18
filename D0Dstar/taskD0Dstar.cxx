@@ -1491,6 +1491,16 @@ struct HfTaskD0Dstar {
            
           if (matchedD0 && matchedDstar) {
             registry.fill(HIST("hPtRecSig"), ptTcc);
+
+            registry.fill(HIST("hMassD0InMatchedRecoPairs"), massD0);
+            registry.fill(HIST("hPtD0InMatchedRecoPairs"), d0.pt());
+            registry.fill(HIST("hEtaD0InMatchedRecoPairs"), d0.eta());
+            registry.fill(HIST("hYD0InMatchedRecoPairs"), fourVectorD0.Rapidity());
+
+            registry.fill(HIST("hMassDstarInMatchedRecoPairs"), massDstar);
+            registry.fill(HIST("hPtDstarInMatchedRecoPairs"), dstar.pt());
+            registry.fill(HIST("hEtaDstarInMatchedRecoPairs"), dstar.eta());
+            registry.fill(HIST("hYDstarInMatchedRecoPairs"), fourVectorDstar.Rapidity());
           }
 
         } //Close flavour-hypothesis loop
