@@ -215,13 +215,6 @@ struct HfTaskD0Dstar {
   
   void init(InitContext&)
   {
-    // LOGP(info, "Registry: DCAFitterN={} Cent={}", ic.options().get<bool>("processDataWithDCAFitterN"), ic.options().get<bool>("processDataWithDCAFitterNCent"));
-    // LOGP(info, "Members: DCAFitterN={} Cent={}", static_cast<bool>(doprocessDataWithDCAFitterN), static_cast<bool>(doprocessDataWithDCAFitterNCent));
-
-    // // Keep your existing initialization below.
-    // LOGP(info, "Active switches: DCAFitterN={}, DCAFitterNCent={}",
-    //  static_cast<bool>(doprocessDataWithDCAFitterN),
-    //  static_cast<bool>(doprocessDataWithDCAFitterNCent));
     std::array<bool, 14> doprocess{doprocessDataWithDCAFitterN, doprocessDataWithDCAFitterNCent, doprocessDataWithKFParticle, doprocessMcWithDCAFitterN, doprocessMcWithDCAFitterNCent, doprocessMcWithKFParticle, doprocessDataWithDCAFitterNMl, doprocessDataWithDCAFitterNMlCent, doprocessDataWithKFParticleMl, doprocessMcWithDCAFitterNMl, doprocessMcWithDCAFitterNMlCent, doprocessMcWithKFParticleMl, doprocessDataWithDCAFitterNWithUpc, doprocessDataWithDCAFitterNMlWithUpc};
     if ((std::accumulate(doprocess.begin(), doprocess.end(), 0)) == 0) {
       LOGP(fatal, "At least one process function should be enabled at a time.");
@@ -236,56 +229,40 @@ struct HfTaskD0Dstar {
       LOGP(fatal, "Can't enable the storeZdcEnergy and storeZdcTime without UPC process");
     }
 
-    auto vbins = static_cast<std::vector<double>>(binsPt);
-    registry.add("hMass", "2-prong candidates;inv. mass (#pi K) (GeV/#it{c}^{2});entries", {HistType::kTH2F, {{500, 0., 5.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
-    registry.add("hMassVsPhi", "2-prong candidates vs phi;inv. mass (#pi K) (GeV/#it{c}^{2});phi (rad);entries", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {vbins, "#it{p}_{T} (GeV/#it{c})"}, {32, 0, o2::constants::math::TwoPI}}});
-    registry.add("hMassFinerBinning", "2-prong candidates;inv. mass (#pi K) (GeV/#it{c}^{2});entries", {HistType::kTH2F, {{120, 1.5848, 2.1848}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
-
-    //New plots Silas
-    registry.add("hCollisionsData", "Input collisions in processData;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
-    registry.add("hCollisionsMcReco", "Input reconstructed collisions in processMc;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
-    registry.add("hCollisionsMcGen", "Input generated collisions in processMc;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
-    registry.add("hMassTcc", "Selected reconstructed D0-Dstar pairs;M(D^{0}D*) (GeV/c^{2});Entries", {HistType::kTH1F, {{1300, 3., 16.}}});
-    registry.add("hMassD0VsMassDstarRecoPairs", "Selected reconstructed D^{0}D* pairs;M(D*) (GeV/#it{c}^{2});M(D^{0}) (GeV/#it{c}^{2})", HistType::kTH2F, {{300, 1.30, 2.80}, {250, 1.25, 2.50}});
-    registry.add("hMassVsPtTcc", "Selected reconstructed D0-Dstar pairs;M(D^{0}D*) (GeV/c^{2});p_{T} (GeV/c)", {HistType::kTH2F, {{1300, 3., 16.}, {200, 0., 100.}}});
-    registry.add("hPtTcc", "Selected D0-D* pairs; #it{p}_{T}(D^{0}D*) (GeV/#it{c});entries", {HistType::kTH1F, {{200, 0., 100.}}});
-    registry.add("hTccInputs", "Input counts;counter;count", {HistType::kTH1D, {{3, -0.5, 2.5}}});
-    registry.add("hTccDstarFlow", "D* selection for pairing;stage;count", {HistType::kTH1D, {{4, -0.5, 3.5}}});
-    registry.add("hTccPairFlow", "D0-D* pairing selections;stage;count", {HistType::kTH1D, {{5, -0.5, 4.5}}});
-    registry.add("hTccPairFlowGen", "Generated D0-Dstar pair cut flow;Stage;Pairs", {HistType::kTH1D, {{7, 0.5, 7.5}}});
-
-    auto* genPairFlowAxis = registry.get<TH1>(HIST("hTccPairFlowGen"))->GetXaxis();
-    genPairFlowAxis->SetBinLabel(1, "Same collision");
-    genPairFlowAxis->SetBinLabel(2, "Independent D0");
-    genPairFlowAxis->SetBinLabel(3, "Decay channels");
-    genPairFlowAxis->SetBinLabel(4, "Distinct daughters");
-    genPairFlowAxis->SetBinLabel(5, "Rapidity");
-    genPairFlowAxis->SetBinLabel(6, "Meson eta");
-    genPairFlowAxis->SetBinLabel(7, "All five daughters |#eta| < 0.9");
-
-    registry.add("hTccGenToRecoFlow", "Generated pairs through reconstruction;Stage;Generated pairs", HistType::kTH1D, {{11, 0.5, 11.5}});
-    registry.add("hTccRecoEfficiencyVsPt", "D^{0}D* reconstruction and selection efficiency in daughter acceptance;Generated pair #it{p}_{T} (GeV/#it{c});Efficiency", HistType::kTProfile, {{50, 0., 100.}});
-    auto* genToRecoAxis = registry.get<TH1>(HIST("hTccGenToRecoFlow"))->GetXaxis();
-    const std::array<const char*, 11> genToRecoLabels{
-      "Generated in daughter acceptance", "All five reco tracks", "Standalone D0 in skim",
-      "Both mesons in skim", "Standalone D0 candidate", "Both reco candidates",
-      "Same reco collision", "D* selected", "Correct D0 hypothesis selected",
-      "Pair rapidity", "Both MC match flags"};
-    for (std::size_t i = 0; i < genToRecoLabels.size(); ++i) {
-      genToRecoAxis->SetBinLabel(static_cast<int>(i + 1), genToRecoLabels[i]);
+    if (doprocessDataWithDCAFitterN || 
+        doprocessDataWithDCAFitterNCent || 
+        doprocessDataWithKFParticle || 
+        doprocessDataWithKFParticleCent || 
+        doprocessDataWithDCAFitterNMl || 
+        doprocessDataWithDCAFitterNMlCent || 
+        doprocessDataWithKFParticleMl) {
+      registry.add("hTccInputs", "Input counts;counter;count", {HistType::kTH1D, {{3, -0.5, 2.5}}});
+      registry.add("hCollisionsData", "Input collisions in processData;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
+      registry.add("hTccDstarFlow", "D* selection for pairing;stage;count", {HistType::kTH1D, {{4, -0.5, 3.5}}});
+      registry.add("hTccPairFlow", "D0-D* pairing selections;stage;count", {HistType::kTH1D, {{5, -0.5, 4.5}}});
+      registry.add("hMassTcc", "Selected reconstructed D0-Dstar pairs;M(D^{0}D*) (GeV/c^{2});Entries", {HistType::kTH1F, {{1300, 3., 16.}}});
+      registry.add("hPtTcc", "Selected D0-D* pairs; #it{p}_{T}(D^{0}D*) (GeV/#it{c});entries", {HistType::kTH1F, {{200, 0., 100.}}});
+      registry.add("hMassVsPtTcc", "Selected reconstructed D0-Dstar pairs;M(D^{0}D*) (GeV/c^{2});p_{T} (GeV/c)", {HistType::kTH2F, {{1300, 3., 16.}, {200, 0., 100.}}});
     }
 
+    if (doprocessMcWithDCAFitterN ||
+        doprocessMcWithDCAFitterNCent ||
+        doprocessMcWithKFParticle ||
+        doprocessMcWithKFParticleCent ||
+        doprocessMcWithDCAFitterNMl ||
+        doprocessMcWithDCAFitterNMlCent ||
+        doprocessMcWithKFParticleMl) {
+    registry.add("hCollisionsMcReco", "Input reconstructed collisions in processMc;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
+    registry.add("hCollisionsMcGen", "Input generated collisions in processMc;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
     registry.add("hMassD0RecoSelected", "Selected reconstructed D^{0} and #bar{D}^{0};M(K#pi) (GeV/c^{2});Selected hypotheses", HistType::kTH1F, {{500, 1.4, 2.4}});
-    registry.add("hPtRecSig", " D^{0} D^{*} candidates (matched); #it{p}_{T}^{rec.} (GeV/#it{c}); entries", {HistType::kTH1F, {{200, 0., 100.}}});
+    registry.add("hTccPairFlowMc", "Reconstructed MC selection flow;Stage;Count", {HistType::kTH1D, {{8, 0.5, 8.5}}});
     registry.add("hMassDstarRecoSelected", "Selected reconstructed D*^{#pm};M(K#pi#pi_{s}) (GeV/c^{2});Candidates", HistType::kTH1F, {{600, 1.5, 2.7}});
+    registry.add("hTccPairFlowMcMatched", "Truth-matched reconstructed D^{0}D* cut flow;Stage;Matched pairs", HistType::kTH1D, {{4, 0.5, 4.5}});
+    registry.add("hMassTcc", "Selected reconstructed D0-Dstar pairs;M(D^{0}D*) (GeV/c^{2});Entries", {HistType::kTH1F, {{1300, 3., 16.}}});
+    registry.add("hPtTcc", "Selected D0-D* pairs; #it{p}_{T}(D^{0}D*) (GeV/#it{c});entries", {HistType::kTH1F, {{200, 0., 100.}}});
+    registry.add("hMassD0VsMassDstarRecoPairs", "Selected reconstructed D^{0}D* pairs;M(D*) (GeV/#it{c}^{2});M(D^{0}) (GeV/#it{c}^{2})", HistType::kTH2F, {{300, 1.30, 2.80}, {250, 1.25, 2.50}});
+    registry.add("hPtRecSig", " D^{0} D^{*} candidates (matched); #it{p}_{T}^{rec.} (GeV/#it{c}); entries", {HistType::kTH1F, {{200, 0., 100.}}});
     registry.add("hMcPairTruthStatus", "Selected reconstructed pairs;Truth-match category;Hypotheses", HistType::kTH1F, {{4, -0.5, 3.5}});
-   
-    auto* pairTruthAxis = registry.get<TH1>(HIST("hMcPairTruthStatus"))->GetXaxis();
-    pairTruthAxis->SetBinLabel(1, "Neither matched");
-    pairTruthAxis->SetBinLabel(2, "Only D^{0} matched");
-    pairTruthAxis->SetBinLabel(3, "Only D* matched");
-    pairTruthAxis->SetBinLabel(4, "Both matched");
-
     registry.add("hMassD0GenSelected", "Selected generated D^{0} and #bar{D}^{0};M(D^{0}) (GeV/c^{2});Particles", HistType::kTH1F, {{500, 1.4, 2.4}});
     registry.add("hMassDstarGenSelected", "Selected generated D*^{#pm};M(D*) (GeV/c^{2});Particles", HistType::kTH1F, {{600, 1.5, 2.7}});
     registry.add("hMassD0DstarGen", "Selected generated D0-Dstar pairs;#it{M}(D^{0}D*) (GeV/#it{c}^{2});Pairs", {HistType::kTH1D, {{1200, 3.6, 15.6}}});
@@ -296,7 +273,34 @@ struct HfTaskD0Dstar {
     registry.add("hDeltaEtaGenPairs", "Selected generated D0-Dstar pairs;#Delta#eta = #eta(D^{0}) - #eta(D*);Pairs", {HistType::kTH1D, {{200, -2., 2.}}});
     registry.add("hDeltaPhiGenPairs", "Selected generated D0-Dstar pairs;#Delta#varphi = #varphi(D^{0}) - #varphi(D*) (rad);Pairs", {HistType::kTH1D, {{64, -0.5 * o2::constants::math::PI, 1.5 * o2::constants::math::PI}}});
     registry.add("hDeltaPhiVsDeltaEtaGenPairs", "Selected generated D0-Dstar pairs;#Delta#varphi (rad); #Delta#eta;", {HistType::kTH2D, {{64, -0.5 * o2::constants::math::PI, 1.5 * o2::constants::math::PI}, {200, -2., 2.}}});
-    registry.add("hTccPairFlowMc", "Reconstructed MC selection flow;Stage;Count", {HistType::kTH1D, {{8, 0.5, 8.5}}});
+    registry.add("hTccPairFlowGen", "Generated D0-Dstar pair cut flow;Stage;Pairs", {HistType::kTH1D, {{7, 0.5, 7.5}}});
+    registry.add("hTccGenToRecoFlow", "Generated pairs through reconstruction;Stage;Generated pairs", HistType::kTH1D, {{11, 0.5, 11.5}});
+    registry.add("hTccRecoEfficiencyVsPt", "D^{0}D* reconstruction and selection efficiency in daughter acceptance;Generated pair #it{p}_{T} (GeV/#it{c});Efficiency", HistType::kTProfile, {{50, 0., 100.}});
+       
+    auto* pairTruthAxis = registry.get<TH1>(HIST("hMcPairTruthStatus"))->GetXaxis();
+    pairTruthAxis->SetBinLabel(1, "Neither matched");
+    pairTruthAxis->SetBinLabel(2, "Only D^{0} matched");
+    pairTruthAxis->SetBinLabel(3, "Only D* matched");
+    pairTruthAxis->SetBinLabel(4, "Both matched");
+    
+    auto* genToRecoAxis = registry.get<TH1>(HIST("hTccGenToRecoFlow"))->GetXaxis();
+    const std::array<const char*, 11> genToRecoLabels{
+      "Generated in daughter acceptance", "All five reco tracks", "Standalone D0 in skim",
+      "Both mesons in skim", "Standalone D0 candidate", "Both reco candidates",
+      "Same reco collision", "D* selected", "Correct D0 hypothesis selected",
+      "Pair rapidity", "Both MC match flags"};
+    for (std::size_t i = 0; i < genToRecoLabels.size(); ++i) {
+      genToRecoAxis->SetBinLabel(static_cast<int>(i + 1), genToRecoLabels[i]);
+    }
+
+    auto* genPairFlowAxis = registry.get<TH1>(HIST("hTccPairFlowGen"))->GetXaxis();
+    genPairFlowAxis->SetBinLabel(1, "Same collision");
+    genPairFlowAxis->SetBinLabel(2, "Independent D0");
+    genPairFlowAxis->SetBinLabel(3, "Decay channels");
+    genPairFlowAxis->SetBinLabel(4, "Distinct daughters");
+    genPairFlowAxis->SetBinLabel(5, "Rapidity");
+    genPairFlowAxis->SetBinLabel(6, "Meson eta");
+    genPairFlowAxis->SetBinLabel(7, "All five daughters |#eta| < 0.9");
 
     auto* recoFlowAxis = registry.get<TH1>(HIST("hTccPairFlowMc"))->GetXaxis();
     recoFlowAxis->SetBinLabel(1, "Dstar input");
@@ -308,12 +312,18 @@ struct HfTaskD0Dstar {
     recoFlowAxis->SetBinLabel(7, "Distinct tracks");
     recoFlowAxis->SetBinLabel(8, "Rapidity hypotheses");
 
-    registry.add("hTccPairFlowMcMatched", "Truth-matched reconstructed D^{0}D* cut flow;Stage;Matched pairs", HistType::kTH1D, {{4, 0.5, 4.5}});
     auto* matchedPairAxis = registry.get<TH1>(HIST("hTccPairFlowMcMatched"))->GetXaxis();
     matchedPairAxis->SetBinLabel(1, "Same reco collision");
     matchedPairAxis->SetBinLabel(2, "Distinct tracks");
     matchedPairAxis->SetBinLabel(3, "Correct D0 hypothesis selected");
     matchedPairAxis->SetBinLabel(4, "Pair rapidity");
+    }
+
+    //Existing plots for UPC
+    auto vbins = static_cast<std::vector<double>>(binsPt);
+    registry.add("hMass", "2-prong candidates;inv. mass (#pi K) (GeV/#it{c}^{2});entries", {HistType::kTH2F, {{500, 0., 5.}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});
+    registry.add("hMassVsPhi", "2-prong candidates vs phi;inv. mass (#pi K) (GeV/#it{c}^{2});phi (rad);entries", {HistType::kTH3F, {{120, 1.5848, 2.1848}, {vbins, "#it{p}_{T} (GeV/#it{c})"}, {32, 0, o2::constants::math::TwoPI}}});
+    registry.add("hMassFinerBinning", "2-prong candidates;inv. mass (#pi K) (GeV/#it{c}^{2});entries", {HistType::kTH2F, {{120, 1.5848, 2.1848}, {vbins, "#it{p}_{T} (GeV/#it{c})"}}});  
 
     //Registering Histograms for checking cuts
     if (doprocessMcWithDCAFitterN || doprocessMcWithDCAFitterNCent || doprocessMcWithKFParticle ||
@@ -1669,7 +1679,7 @@ struct HfTaskD0Dstar {
             if constexpr (std::is_same_v<CollType, CollisionsWithMcLabelsCent>) {
               return collisions.sliceBy(colPerMcCollisionCent, genDstar.mcCollisionId());
             } else {
-              return collisions.sliceBy(colPerMcCollision, genDstar.mcCollisionsId());
+              return collisions.sliceBy(colPerMcCollision, genDstar.mcCollisionId());
             }
           }();
 
@@ -1678,7 +1688,7 @@ struct HfTaskD0Dstar {
           unsigned numPvContributors = 0;
 
           //Use associated reconstructed collision with most PV contributors
-          for (const auto& collision : recoCollision) {
+          for (const auto& collision : recoCollisions) {
             if (collision.numContrib() <= numPvContributors) {
               continue;
             }
@@ -1701,7 +1711,7 @@ struct HfTaskD0Dstar {
             values[next] = occ;
           }
 
-          registry.get<THnSpare>(HIST("hSparseTccGen"))->Fill(values.data());
+          registry.get<THnSparse>(HIST("hSparseTccGen"))->Fill(values.data());
         }
       }
     }
