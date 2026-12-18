@@ -67,6 +67,7 @@
 #include <map>
 #include <unordered_set>
 #include <utility>
+#include <type_traits>
 
 using namespace o2;
 using namespace o2::analysis;
@@ -77,7 +78,7 @@ using namespace o2::hf_occupancy;
 using namespace o2::hf_evsel;
 using namespace o2::analysis::hf_upc;
 
-/// D0 analysis task
+/// D0-D* analysis task
 namespace
 {
 enum CandTypeSel {
@@ -456,6 +457,25 @@ struct HfTaskD0Dstar {
     const AxisSpec thnAxisEtaProngs{thnConfigAxisEtaProng, "Eta of prongs"};
 
     if (doprocessMcWithDCAFitterN || doprocessMcWithDCAFitterNCent || doprocessMcWithKFParticle || doprocessMcWithDCAFitterNMl || doprocessMcWithDCAFitterNMlCent || doprocessMcWithKFParticleMl) {
+      if (storeCentrality || storeOccupancyAndIR) {
+        std::vector<AxisSpec> recoPairAxes{{1300, 3., 16., "M(D^{0}D*) (GeV/#it{c}^{2})"}, {200, 0., 100., "#it{p}_{T}(D^{0}D*) (GeV/#it{c})"}, thnAxisY};
+        std::vector<AxisSpec> genPairAxes{{1300, 3., 16., "M(D^{0}D*) (GeV/#it{c}^{2})"}, {200, 0., 100., "#it{p}_{T}(D^{0}D*) (GeV/#it{c})"}, thnAxisY};
+        if (storeCentrality) {
+          recoPairAxes.push_back(thnAxisCent);
+          recoPairAxes.push_back(thnAxisNumPvContr);
+          genPairAxes.push_back(thnAxisCent);
+          genPairAxes.push_back(thnAxisNumPvContr);
+        }
+        if (storeOccupancyAndIR) {
+          recoPairAxes.push_back(thnAxisOccupancy);
+          recoPairAxes.emplace_back(thnConfigAxisIR, "Interaction rate (kHz)");
+          genPairAxes.push_back(thnAxisOccupancy);
+        }
+
+        registry.add("hSparseTccReco", "Selected reconstructed D0-Dstar pairs", HistType::kTHnSparseD, recoPairAxes);
+        registry.add("hSparseTccGen", "Selected generated D0-Dstar pairs", HistType::kTHnSparseD, genPairAxes);
+      }
+      
       std::vector<AxisSpec> axesAcc = {thnAxisGenPtD, thnAxisGenPtB, thnAxisY, thnAxisOrigin, thnAxisNumPvContr};
 
       if (storeCentrality) {
@@ -1090,15 +1110,6 @@ struct HfTaskD0Dstar {
       return {std::min(first, second), std::max(first, second)};
     };
 
-    const auto sharesD0DstarTracks = [](const auto& d0, const auto& dstar) {
-      return d0.prong0Id() == dstar.prong0Id() ||
-            d0.prong0Id() == dstar.prong1Id() ||
-            d0.prong0Id() == dstar.prongPiId() ||
-            d0.prong1Id() == dstar.prong0Id() ||
-            d0.prong1Id() == dstar.prong1Id() ||
-            d0.prong1Id() == dstar.prongPiId();
-        };
-
     //For cut analysis of independant D0
     for (const auto& d0 : d0Candidates) {
       if (!(d0.hfflag() & (1 << aod::hf_cand_2prong::DecayType::D0ToPiK))) {
@@ -1405,8 +1416,22 @@ struct HfTaskD0Dstar {
             if (storeOccupancyAndIR && occEstimator != OccupancyEstimator::None) {
               occ = getOccupancyColl(collision, occEstimator);
               const auto bc = collision.template bc_as<BCsType>();
-              ir = mRateFetcher.fetch(ccdb.service, bc.timestamp(), bc.runNumber(), irSource, true) * 1.e-3 //kHz
+              ir = mRateFetcher.fetch(ccdb.service, bc.timestamp(), bc.runNumber(), irSource, true) * 1.e-3; //kHz
             }
+
+            std::array<double, 7> values{massTcc, ptTcc, yTcc};
+            std::size_t next = 3;
+
+            if (storeCentrality) {
+              values[next++] = cent;
+              values[next++] = static_cast<double>(numPvContributors);
+            }
+            if (storeOccupancyAndIR) {
+              values[next++] = occ;
+              values[nest] = ir;
+            }
+
+            registry.get<THnSparse>(HIST("hSparseTccReco"))->Fill(values.data());
 
           }
 
@@ -1511,136 +1536,174 @@ struct HfTaskD0Dstar {
 
         matchesInternalD0Decay = RecoDecay::isMatchedMCGen(mcParticles, internalD0, o2::constants::physics::Pdg::kD0,
                                     std::array<int, 2>{+kPiPlus, -kKPlus}, true, nullptr, 1, &internalD0DaughterIds);
+      }
+
+      //Construct Dstar 4-momentum once outside loop to save computing time
+      const ROOT::Math::PxPyPzEVector fourVectorGenDstar(genDstar.px(), genDstar.py(), genDstar.pz(), genDstar.e());
+
+      const double etaGenDstar = genDstar.eta();
+      const bool passesDstarEta = std::isfinite(etaGenDstar) && (etaGenMesonMax < 0. || std::abs(etaGenDstar) < etaGenMesonMax);
+
+      if (matchesDstarDecay && matchesInternalD0Decay && passesDstarEta) {
+        registry.fill(HIST("hMassDstarGenSelected"), fourVectorGenDstar.M());
+      }
+
+      //Pair with every generated D0 in the same MC collision
+      for (const int64_t genD0Id : collisionIt->second) {
+        const auto genD0 = mcParticles.rawIteratorAt(genD0Id - mcParticles.offset());
+
+        //Stage 1: same collision mesons
+        registry.fill(HIST("hTccPairFlowGen"), 1.);
+
+        //Stage 2: exclude Dstar's own direct D0 daugther
+        bool isDstarDaughter = false;
+
+        for (const auto motherId : genD0.mothersIds()) {
+          if (motherId == genDstar.globalIndex()) {
+            isDstarDaughter = true;
+            break;
+          }
         }
 
-        //Construct Dstar 4-momentum once outside loop to save computing time
-        const ROOT::Math::PxPyPzEVector fourVectorGenDstar(
-            genDstar.px(), genDstar.py(), genDstar.pz(), genDstar.e());
-
-        const double etaGenDstar = genDstar.eta();
-        const bool passesDstarEta = std::isfinite(etaGenDstar) && (etaGenMesonMax < 0. || std::abs(etaGenDstar) < etaGenMesonMax);
-
-        if (matchesDstarDecay && matchesInternalD0Decay && passesDstarEta) {
-          registry.fill(HIST("hMassDstarGenSelected"), fourVectorGenDstar.M());
+        if (isDstarDaughter) {
+          continue;
         }
 
-        //Pair with every generated D0 in the same MC collision
-        for (const int64_t genD0Id : collisionIt->second) {
-          const auto genD0 = mcParticles.rawIteratorAt(genD0Id - mcParticles.offset());
+        registry.fill(HIST("hTccPairFlowGen"), 2.);
 
-          //Stage 1: same collision mesons
-          registry.fill(HIST("hTccPairFlowGen"), 1.);
+        //Stage 3: require full decay chain
+        if (!matchesDstarDecay || !matchesInternalD0Decay) {
+          continue;
+        }
 
-          //Stage 2: exclude Dstar's own direct D0 daugther
-          bool isDstarDaughter = false;
+        const auto& decayInfo = genD0DecayCache.at(genD0.globalIndex());
 
-          for (const auto motherId : genD0.mothersIds()) {
-            if (motherId == genDstar.globalIndex()) {
-              isDstarDaughter = true;
-              break;
+        if (!decayInfo.matched) {
+          continue;
+        }
+
+        const auto& independentD0DaughterIds = decayInfo.daughterIds;
+
+        registry.fill(HIST("hTccPairFlowGen"), 3.);
+
+        //Stage 4: check no shared-track selection
+        std::array<int, 5> finalDaughterIds{
+          independentD0DaughterIds[0],
+          independentD0DaughterIds[1],
+          internalD0DaughterIds[0],
+          internalD0DaughterIds[1],
+          softPiId};
+
+        std::sort(finalDaughterIds.begin(), finalDaughterIds.end());
+
+        if (std::adjacent_find(finalDaughterIds.begin(), finalDaughterIds.end()) != finalDaughterIds.end()) {
+          continue;
+        }
+
+        registry.fill(HIST("hTccPairFlowGen"), 4.);
+
+        //construct the pair from generated momenta and energies
+        const ROOT::Math::PxPyPzEVector fourVectorGenD0(
+          genD0.px(), genD0.py(), genD0.pz(), genD0.e());
+
+        const auto fourVectorGenPair = fourVectorGenD0 + fourVectorGenDstar;
+
+        //Stage 5: generated pair rapidity selection
+        if (yTccGenMax >= 0. && std::abs(fourVectorGenPair.Rapidity()) > yTccGenMax) {
+          continue;
+        }
+
+        registry.fill(HIST("hTccPairFlowGen"), 5.);
+
+        // Stage 6: both generated mesons inside the eta acceptance.
+        const double etaD0 = genD0.eta();
+        const double etaDstar = genDstar.eta();
+
+        if (!std::isfinite(etaD0) || !std::isfinite(etaDstar)) {
+          continue;
+        }
+
+        if (etaGenMesonMax >= 0. && (std::abs(etaD0) >= etaGenMesonMax || std::abs(etaDstar) >= etaGenMesonMax)) {
+          continue;
+        }
+
+        registry.fill(HIST("hTccPairFlowGen"), 6.);
+
+        //Stage 7: All tracks within |Eta| < 0.9 limit
+
+        const bool allDaughtersInEta = std::all_of(
+          finalDaughterIds.begin(), finalDaughterIds.end(),
+          [&mcParticles](int daughterId) {
+            const auto daughter = mcParticles.rawIteratorAt(daughterId - mcParticles.offset());
+            const double eta = daughter.eta();
+            return std::isfinite(eta) && std::abs(eta) < 0.9;
+          });
+
+        if (allDaughtersInEta) {
+          registry.fill(HIST("hTccPairFlowGen"), 7.);
+          const auto d0Key = daughterKey(independentD0DaughterIds[0], independentD0DaughterIds[1]);
+          const auto internalKey = daughterKey(internalD0DaughterIds[0], internalD0DaughterIds[1]);
+          const DstarDaughterKey dstarKey{internalKey[0], internalKey[1], softPiId};
+
+          traceD0.try_emplace(d0Key, RecoTraceMeson{genD0.pdgCode() > 0 ? 1 : -1});
+          traceDstar.try_emplace(dstarKey, RecoTraceMeson{genDstar.pdgCode() > 0 ? 1 : -1});
+          tracePairs.push_back({d0Key, dstarKey, fourVectorGenPair.Pt()});
+          wantedDaughters.insert(finalDaughterIds.begin(), finalDaughterIds.end());
+        }
+
+        const double deltaEtaGen = genD0.eta() - genDstar.eta();
+        const double deltaPhiGen = RecoDecay::constrainAngle(static_cast<double>(genD0.phi()) - genDstar.phi(), -0.5 * o2::constants::math::PI);
+
+        //D0 and D* momenta and pair observables
+        registry.fill(HIST("hPtD0InSelectedGenPairs"), genD0.pt());
+        registry.fill(HIST("hPtDstarInSelectedGenPairs"), genDstar.pt());
+        registry.fill(HIST("hMassD0DstarGen"), fourVectorGenPair.M());
+        registry.fill(HIST("hPtD0DstarGen"), fourVectorGenPair.Pt());
+        registry.fill(HIST("hMassVsPtD0DstarGen"), fourVectorGenPair.M(), fourVectorGenPair.Pt());
+        registry.fill(HIST("hDeltaEtaGenPairs"), deltaEtaGen);
+        registry.fill(HIST("hDeltaPhiGenPairs"), deltaPhiGen);
+        registry.fill(HIST("hDeltaPhiVsDeltaEtaGenPairs"), deltaPhiGen, deltaEtaGen);
+
+        if (storeCentrality || storeOccupancyAndIR) {
+          const auto recoCollisions = [&]() {
+            if constexpr (std::is_same_v<CollType, CollisionsWithMcLabelsCent>) {
+              return collisions.sliceBy(colPerMcCollisionCent, genDstar.mcCollisionId());
+            } else {
+              return collisions.sliceBy(colPerMcCollision, genDstar.mcCollisionsId());
+            }
+          }();
+
+          double cent{-1.f};
+          double occ{-1.f};
+          unsigned numPvContributors = 0;
+
+          //Use associated reconstructed collision with most PV contributors
+          for (const auto& collision : recoCollision) {
+            if (collision.numContrib() <= numPvContributors) {
+              continue;
+            }
+            numPvContributors = collision.numContrib();
+            if (storeCentrality) {
+              cent = getCentralityColl(collision, centEstimator);
+            }
+            if (storeOccupancyAndIR) {
+              occ = getOccupancyColl(collision, occEstimator);
             }
           }
 
-          if (isDstarDaughter) {
-            continue;
+          std::array<double, 6> values {fourVectorGenPair.M(), fourVectorGenPair.Pt(), fourVectorGenPair.Rapidity()};
+          std::size_t next = 3;
+          if (storeCentrality) {
+            values[next++] = cent;
+            values[next++] = static_cast<double>(numPvContributors);
+          }
+          if (storeOccupancyAndIR) {
+            values[next] = occ;
           }
 
-          registry.fill(HIST("hTccPairFlowGen"), 2.);
-
-          //Stage 3: require full decay chain
-          if (!matchesDstarDecay || !matchesInternalD0Decay) {
-            continue;
-          }
-
-          const auto& decayInfo = genD0DecayCache.at(genD0.globalIndex());
-
-          if (!decayInfo.matched) {
-            continue;
-          }
-
-          const auto& independentD0DaughterIds = decayInfo.daughterIds;
-
-          registry.fill(HIST("hTccPairFlowGen"), 3.);
-
-          //Stage 4: check no shared-track selection
-          std::array<int, 5> finalDaughterIds{
-            independentD0DaughterIds[0],
-            independentD0DaughterIds[1],
-            internalD0DaughterIds[0],
-            internalD0DaughterIds[1],
-            softPiId};
-
-          std::sort(finalDaughterIds.begin(), finalDaughterIds.end());
-
-          if (std::adjacent_find(finalDaughterIds.begin(), finalDaughterIds.end()) != finalDaughterIds.end()) {
-            continue;
-          }
-
-          registry.fill(HIST("hTccPairFlowGen"), 4.);
-
-          //construct the pair from generated momenta and energies
-          const ROOT::Math::PxPyPzEVector fourVectorGenD0(
-            genD0.px(), genD0.py(), genD0.pz(), genD0.e());
-
-          const auto fourVectorGenPair = fourVectorGenD0 + fourVectorGenDstar;
-
-          //Stage 5: generated pair rapidity selection
-          if (yTccGenMax >= 0. && std::abs(fourVectorGenPair.Rapidity()) > yTccGenMax) {
-            continue;
-          }
-
-          registry.fill(HIST("hTccPairFlowGen"), 5.);
-
-          // Stage 6: both generated mesons inside the eta acceptance.
-          const double etaD0 = genD0.eta();
-          const double etaDstar = genDstar.eta();
-
-          if (!std::isfinite(etaD0) || !std::isfinite(etaDstar)) {
-            continue;
-          }
-
-          if (etaGenMesonMax >= 0. && (std::abs(etaD0) >= etaGenMesonMax || std::abs(etaDstar) >= etaGenMesonMax)) {
-            continue;
-          }
-
-          registry.fill(HIST("hTccPairFlowGen"), 6.);
-
-          //Stage 7: All tracks within |Eta| < 0.9 limit
-
-          const bool allDaughtersInEta = std::all_of(
-            finalDaughterIds.begin(), finalDaughterIds.end(),
-            [&mcParticles](int daughterId) {
-              const auto daughter = mcParticles.rawIteratorAt(daughterId - mcParticles.offset());
-              const double eta = daughter.eta();
-              return std::isfinite(eta) && std::abs(eta) < 0.9;
-            });
-
-          if (allDaughtersInEta) {
-            registry.fill(HIST("hTccPairFlowGen"), 7.);
-            const auto d0Key = daughterKey(independentD0DaughterIds[0], independentD0DaughterIds[1]);
-            const auto internalKey = daughterKey(internalD0DaughterIds[0], internalD0DaughterIds[1]);
-            const DstarDaughterKey dstarKey{internalKey[0], internalKey[1], softPiId};
-
-            traceD0.try_emplace(d0Key, RecoTraceMeson{genD0.pdgCode() > 0 ? 1 : -1});
-            traceDstar.try_emplace(dstarKey, RecoTraceMeson{genDstar.pdgCode() > 0 ? 1 : -1});
-            tracePairs.push_back({d0Key, dstarKey, fourVectorGenPair.Pt()});
-            wantedDaughters.insert(finalDaughterIds.begin(), finalDaughterIds.end());
-          }
-
-          const double deltaEtaGen = genD0.eta() - genDstar.eta();
-          const double deltaPhiGen = RecoDecay::constrainAngle(static_cast<double>(genD0.phi()) - genDstar.phi(), -0.5 * o2::constants::math::PI);
-
-          //D0 and D* momenta and pair observables
-          registry.fill(HIST("hPtD0InSelectedGenPairs"), genD0.pt());
-          registry.fill(HIST("hPtDstarInSelectedGenPairs"), genDstar.pt());
-          registry.fill(HIST("hMassD0DstarGen"), fourVectorGenPair.M());
-          registry.fill(HIST("hPtD0DstarGen"), fourVectorGenPair.Pt());
-          registry.fill(HIST("hMassVsPtD0DstarGen"), fourVectorGenPair.M(), fourVectorGenPair.Pt());
-          registry.fill(HIST("hDeltaEtaGenPairs"), deltaEtaGen);
-          registry.fill(HIST("hDeltaPhiGenPairs"), deltaPhiGen);
-          registry.fill(HIST("hDeltaPhiVsDeltaEtaGenPairs"), deltaPhiGen, deltaEtaGen);
-
+          registry.get<THnSpare>(HIST("hSparseTccGen"))->Fill(values.data());
         }
+      }
     }
 
     if (tracePairs.empty()) {
@@ -1705,10 +1768,7 @@ struct HfTaskD0Dstar {
       }
 
       const auto p = d0.pVector();
-      match->second.candidates.push_back({
-        d0.collisionId(), selected,
-        static_cast<int>(d0.flagMcMatchRec()) == sign * channelD0,
-        ROOT::Math::PxPyPzMVector{p[0], p[1], p[2], mass}});
+      match->second.candidates.push_back({d0.collisionId(), selected, static_cast<int>(d0.flagMcMatchRec()) == sign * channelD0, ROOT::Math::PxPyPzMVector{p[0], p[1], p[2], mass}});
     }
 
     for (const auto& dstar : dstarCandidates) {
@@ -1797,7 +1857,6 @@ struct HfTaskD0Dstar {
       }
 
       recordOutcome(lastStage);
-      }
     }
   }
   
