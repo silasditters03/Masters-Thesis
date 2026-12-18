@@ -269,7 +269,6 @@ struct HfTaskD0Dstar {
     registry.add("hPtDstarInMatchedRecoPairs", "D* in truth-matched reconstructed pairs;#it{p}_{T} (GeV/#it{c});Pairs", HistType::kTH1D, {{200, 0., 100.}});
     registry.add("hEtaDstarInMatchedRecoPairs", "D* in truth-matched reconstructed pairs;#eta;Pairs", HistType::kTH1D, {{100, -2., 2.}});
     registry.add("hYDstarInMatchedRecoPairs", "D* in truth-matched reconstructed pairs;Rapidity;Pairs", HistType::kTH1D, {{100, -2., 2.}});
-   
     registry.add("hMassD0RecoSelected", "Selected reconstructed D^{0} and #bar{D}^{0};M(K#pi) (GeV/c^{2});Selected hypotheses", HistType::kTH1F, {{500, 1.4, 2.4}});
     registry.add("hTccPairFlowMc", "Reconstructed MC selection flow;Stage;Count", {HistType::kTH1D, {{8, 0.5, 8.5}}});
     registry.add("hMassDstarRecoSelected", "Selected reconstructed D*^{#pm};M(K#pi#pi_{s}) (GeV/c^{2});Candidates", HistType::kTH1F, {{600, 1.5, 2.7}});
@@ -280,6 +279,14 @@ struct HfTaskD0Dstar {
     registry.add("hMassD0VsMassDstarRecoPairs", "Selected reconstructed D^{0}D* pairs;M(D*) (GeV/#it{c}^{2});M(D^{0}) (GeV/#it{c}^{2})", HistType::kTH2F, {{300, 1.30, 2.80}, {250, 1.25, 2.50}});
     registry.add("hPtRecSig", " D^{0} D^{*} candidates (matched); #it{p}_{T}^{rec.} (GeV/#it{c}); entries", {HistType::kTH1F, {{200, 0., 100.}}});
     registry.add("hMcPairTruthStatus", "Selected reconstructed pairs;Truth-match category;Hypotheses", HistType::kTH1F, {{4, -0.5, 3.5}});
+    
+    registry.add("hCollisionsMcGen", "Input generated collisions in processMc;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
+    registry.add("hMassD0InSelectedGenPairs", "D^{0} in generated pairs;Mass (GeV/#it{c}^{2});Pairs", HistType::kTH1D, {{500, 1.4, 2.4}});
+    registry.add("hEtaD0InSelectedGenPairs", "D^{0} in generated pairs;#eta;Pairs", HistType::kTH1D, {{100, -2., 2.}});
+    registry.add("hYD0InSelectedGenPairs", "D^{0} in generated pairs;Rapidity;Pairs", HistType::kTH1D, {{100, -2., 2.}});
+    registry.add("hMassDstarInSelectedGenPairs", "D* in generated pairs;Mass (GeV/#it{c}^{2});Pairs", HistType::kTH1D, {{600, 1.5, 2.7}});
+    registry.add("hEtaDstarInSelectedGenPairs", "D* in generated pairs;#eta;Pairs", HistType::kTH1D, {{100, -2., 2.}});
+    registry.add("hYDstarInSelectedGenPairs", "D* in generated pairs;Rapidity;Pairs", HistType::kTH1D, {{100, -2., 2.}});
     registry.add("hMassD0GenSelected", "Selected generated D^{0} and #bar{D}^{0};M(D^{0}) (GeV/c^{2});Particles", HistType::kTH1F, {{500, 1.4, 2.4}});
     registry.add("hMassDstarGenSelected", "Selected generated D*^{#pm};M(D*) (GeV/c^{2});Particles", HistType::kTH1F, {{600, 1.5, 2.7}});
     registry.add("hMassD0DstarGen", "Selected generated D0-Dstar pairs;#it{M}(D^{0}D*) (GeV/#it{c}^{2});Pairs", {HistType::kTH1D, {{1200, 3.6, 15.6}}});
@@ -293,17 +300,6 @@ struct HfTaskD0Dstar {
     registry.add("hTccPairFlowGen", "Generated D0-Dstar pair cut flow;Stage;Pairs", {HistType::kTH1D, {{7, 0.5, 7.5}}});
     registry.add("hTccGenToRecoFlow", "Generated pairs through reconstruction;Stage;Generated pairs", HistType::kTH1D, {{11, 0.5, 11.5}});
     registry.add("hTccRecoEfficiencyVsPt", "D^{0}D* reconstruction and selection efficiency in daughter acceptance;Generated pair #it{p}_{T} (GeV/#it{c});Efficiency", HistType::kTProfile, {{50, 0., 100.}});
-       
-    
-    registry.add("hCollisionsMcGen", "Input generated collisions in processMc;Counter;Collisions", {HistType::kTH1D, {{1, -0.5, 0.5}}});
-
-    registry.add("hMassD0InSelectedGenPairs", "D^{0} in generated pairs;Mass (GeV/#it{c}^{2});Pairs", HistType::kTH1D, {{500, 1.4, 2.4}});
-    registry.add("hEtaD0InSelectedGenPairs", "D^{0} in generated pairs;#eta;Pairs", HistType::kTH1D, {{100, -2., 2.}});
-    registry.add("hYD0InSelectedGenPairs", "D^{0} in generated pairs;Rapidity;Pairs", HistType::kTH1D, {{100, -2., 2.}});
-
-    registry.add("hMassDstarInSelectedGenPairs", "D* in generated pairs;Mass (GeV/#it{c}^{2});Pairs", HistType::kTH1D, {{600, 1.5, 2.7}});
-    registry.add("hEtaDstarInSelectedGenPairs", "D* in generated pairs;#eta;Pairs", HistType::kTH1D, {{100, -2., 2.}});
-    registry.add("hYDstarInSelectedGenPairs", "D* in generated pairs;Rapidity;Pairs", HistType::kTH1D, {{100, -2., 2.}});
 
     auto* pairTruthAxis = registry.get<TH1>(HIST("hMcPairTruthStatus"))->GetXaxis();
     pairTruthAxis->SetBinLabel(1, "Neither matched");
